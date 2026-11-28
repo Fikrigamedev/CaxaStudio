@@ -123,7 +123,7 @@ nav .dot{top:2px;right:calc(50% - 22px);background:var(--danger);color:#fff}
       <div class="chips" id="chips"></div>
       <div class="sec"><h2 id="secT">Diskusi Terbaru</h2><button class="link" id="all">Lihat semua ›</button></div>
       <div id="feed"></div>
-      <p class="note">Data diskusi masih contoh lokal. Diskusi dari Firestore dibuat di Tahap 3.</p>
+      <p class="note" id="srcNote"></p>
     </section>
     <section class="view" id="v-act"></section>
     <section class="view" id="v-com"></section>
@@ -187,6 +187,7 @@ const DEMO_POSTS=[
  {id:"d5",n:"Pendidikan",t:"Tips belajar menghadapi ujian akhir",i:"book",tm:"15.10",b:0,age:290,l:52},
  {id:"d6",n:"Hobi",t:"Hunting foto sore ini, siapa ikut?",i:"cam",tm:"Kemarin",b:0,age:1500,l:23}];
 const DataService={
+  source:"demo", /* "demo" = array lokal; ganti ke "firestore" di Tahap 3 */
   listPosts(){return new Promise(r=>setTimeout(()=>r(DEMO_POSTS.slice()),450))}
 };
 
@@ -216,6 +217,7 @@ function renderFeed(){
   feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}"><div class="av">${IC[p.i]||IC.chat}</div><div class="body"><div class="top"><span class="who">${esc(p.n)}</span><span class="time">${esc(p.tm)}</span></div><div class="row"><span class="snip">${esc(p.t)}</span>${p.b?`<span class="badge">${p.b}</span>`:""}</div></div></article>`).join("");
 }
 async function loadFeed(){
+  $("#srcNote").textContent=DataService.source==="demo"?"Data diskusi masih contoh lokal. Diskusi dari Firestore dibuat di Tahap 3.":"";
   state.loading=true;renderFeed();
   try{state.posts=await DataService.listPosts()}catch(e){state.posts=[];toast("Gagal memuat diskusi. Coba lagi.")}
   state.loading=false;renderFeed();
@@ -280,7 +282,6 @@ function getFB(){
 const MSG={
  "auth/popup-closed-by-user":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
  "auth/cancelled-popup-request":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
- "app/native-cancelled":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
  "auth/network-request-failed":"Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.",
  "app/sdk-load":"Firebase gagal dimuat. Periksa koneksi internet lalu coba lagi.",
  "auth/unauthorized-domain":"Domain aplikasi ini belum diizinkan di Firebase (Authorized domains).",
@@ -288,37 +289,33 @@ const MSG={
  "auth/user-disabled":"Akun ini dinonaktifkan.",
  "auth/too-many-requests":"Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
  "auth/web-storage-unsupported":"Penyimpanan browser diblokir. Aktifkan cookie dan penyimpanan situs.",
- "app/webview-unsupported":"Login Google tidak bisa dibuka di dalam WebView. Aplikasi Android perlu menyediakan jembatan login native (lihat panduan).",
- "app/native-timeout":"Login Google tidak merespons. Coba lagi.",
- "app/native-failed":"Login Google di aplikasi gagal. Coba lagi.",
  "app/bad-origin":"Buka aplikasi lewat alamat http(s), bukan file://. Login Google tidak berjalan dari file lokal.",
  "permission-denied":"Profil gagal dibuat: aturan Firestore menolak akses. Pasang Security Rules dari panduan.",
  "unavailable":"Server tidak dapat dijangkau. Periksa koneksi lalu coba lagi."
 };
 const errText=e=>MSG[e&&e.code]||("Terjadi kesalahan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.");
 
-/* Android WebView: Google memblokir OAuth di WebView, jadi memakai jembatan native */
-const UA=navigator.userAgent;
-const IS_WEBVIEW=/; wv\)/.test(UA)||(/Android/.test(UA)&&/Version\/\d/.test(UA));
-let nativeWait=null;
-window.PrampassAuth={onNativeResult(idToken,errorCode){
-  if(!nativeWait)return;const w=nativeWait;nativeWait=null;clearTimeout(w.t);
-  if(idToken)w.res(String(idToken));else w.rej({code:errorCode==="cancelled"?"app/native-cancelled":"app/native-failed"});
-}};
-function nativeToken(){return new Promise((res,rej)=>{
-  const t=setTimeout(()=>{nativeWait=null;rej({code:"app/native-timeout"})},120000);
-  nativeWait={res,rej,t};
-  try{window.PrampassNative.signInWithGoogle()}catch(e){clearTimeout(t);nativeWait=null;rej({code:"app/native-failed"})}
-})}
-
-/* Profil: dibuat sekali (dokumen = UID), tidak ditulis ulang saat login berikutnya */
-async function ensureProfile(fb,user){
-  const ref=fb.F.doc(fb.db,"profiles",user.uid);
-  await fb.F.runTransaction(fb.db,async tx=>{
-    if((await tx.get(ref)).exists())return;
-    tx.set(ref,{uid:user.uid,displayName:(user.displayName||(user.email||"Pengguna").split("@")[0]).slice(0,80),email:user.email||"",photoURL:user.photoURL||null,createdAt:fb.F.serverTimestamp(),updatedAt:fb.F.serverTimestamp()});
-  });
-}
+/* Profil: publik (profiles/{uid}) dan privat (private_profiles/{uid}, berisi email).
+   Dibuat sekali; dokumen yang sudah ada tidak ditimpa saat login berikutnya. */
+const ProfileService={
+  async ensure(fb,user){
+    const {F,db}=fb;
+    const pub=F.doc(db,"profiles",user.uid),prv=F.doc(db,"private_profiles",user.uid);
+    return F.runTransaction(db,async tx=>{
+      const a=await tx.get(pub),b=await tx.get(prv);
+      let data;
+      if(a.exists())data=a.data();
+      else{
+        data={uid:user.uid,
+          displayName:(user.displayName||(user.email||"Pengguna").split("@")[0]).slice(0,80),
+          photoURL:/^https:\/\//.test(user.photoURL||"")?user.photoURL.slice(0,2048):null};
+        tx.set(pub,{...data,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+      }
+      if(!b.exists())tx.set(prv,{uid:user.uid,email:user.email||"",createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+      return {displayName:data.displayName,photoURL:data.photoURL||null};
+    });
+  }
+};
 
 /* Tampilan auth */
 let sessionUid=null,pendingErr="",busy=false;
@@ -335,45 +332,40 @@ function avatarHTML(u){
   return ok?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" data-i="${esc(initial(u))}">`:esc(initial(u));
 }
 document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.i&&t.parentNode)t.parentNode.textContent=t.dataset.i},true);
-function renderProfile(u){
-  const name=u.displayName||(u.email||"Pengguna").split("@")[0];
-  $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML(u)}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
+function renderProfile(u,p){
+  const name=p.displayName||(u.email||"Pengguna").split("@")[0];
+  $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:name,email:u.email,photoURL:p.photoURL})}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
 }
-function enterApp(u){
-  const first=(u.displayName||"").trim().split(/\s+/)[0]||"Passone";
+function enterApp(u,p){
+  const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
   $("#greet").textContent="Halo, "+first+"!";
-  renderProfile(u);
+  renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
   setBusy(false);go("forum");loadFeed();
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;showLogin();return}
+  if(!user){sessionUid=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
   sessionUid=user.uid;
-  try{await ensureProfile(fb,user)}
+  let prof;
+  try{prof=await ProfileService.ensure(fb,user)}
   catch(e){
     sessionUid=null;pendingErr=errText(e);
     try{await fb.Au.signOut(fb.auth)}catch(_){showLogin()}
     return;
   }
-  enterApp(user);
+  enterApp(user,prof);
 }
 async function signIn(){
   if(busy)return;
   setBusy(true);$("#loginErr").hidden=true;
   try{
+    if(!/^https?:$/.test(location.protocol))throw {code:"app/bad-origin"};
     const fb=await getFB();
-    if(IS_WEBVIEW){
-      if(!window.PrampassNative)throw {code:"app/webview-unsupported"};
-      const idToken=await nativeToken();
-      await fb.Au.signInWithCredential(fb.auth,fb.Au.GoogleAuthProvider.credential(idToken));
-    }else{
-      if(!/^https?:$/.test(location.protocol))throw {code:"app/bad-origin"};
-      try{await fb.Au.signInWithPopup(fb.auth,fb.provider)}
-      catch(e){
-        if(e.code==="auth/popup-blocked"){await fb.Au.signInWithRedirect(fb.auth,fb.provider);return}
-        throw e;
-      }
+    try{await fb.Au.signInWithPopup(fb.auth,fb.provider)}
+    catch(e){
+      if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){await fb.Au.signInWithRedirect(fb.auth,fb.provider);return}
+      throw e;
     }
   }catch(e){showLogin(errText(e))}
 }
@@ -384,6 +376,7 @@ async function logout(){
 $("#bGoogle").addEventListener("click",signIn);
 $("#v-pro").addEventListener("click",e=>{if(e.target.closest("#bOut"))dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout})});
 async function initAuth(){
+  setTimeout(()=>{if(!$("#boot").hidden)showLogin("Pemeriksaan sesi terlalu lama. Periksa koneksi lalu masuk kembali.")},12000);
   try{
     const fb=await getFB();
     fb.Au.onAuthStateChanged(fb.auth,u=>{onUser(fb,u)},e=>showLogin(errText(e)));
