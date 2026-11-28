@@ -120,6 +120,13 @@ textarea.fld{min-height:160px}
 .dbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.55}
 .app.compose nav{display:none}
 .app.compose main{padding-bottom:28px}
+.btn.danger{background:var(--danger);color:#fff}
+.kebab{flex:none;width:36px;height:36px;margin:0 -6px 0 0;display:grid;place-items:center;background:none;border:0;border-radius:50%}
+.kebab svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.menu{position:absolute;z-index:15;min-width:200px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh);padding:4px}
+.menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;background:none;border:0;border-radius:var(--r-sm);text-align:left;font-size:15px}
+.menu .dng{color:var(--danger)}
+.dh .kebab{margin-left:auto}
 </style>
 </head>
 <body>
@@ -145,7 +152,7 @@ textarea.fld{min-height:160px}
     <section class="view" id="v-com"></section>
     <section class="view" id="v-pro"></section>
     <section class="view" id="v-new">
-      <div class="subhead"><button class="ibtn" id="nBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Buat diskusi</h2></div>
+      <div class="subhead"><button class="ibtn" id="nBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2 id="nHead">Buat diskusi</h2></div>
       <span class="lbl" id="nCatL">Kategori</span>
       <div class="chips wrap" id="nCats" role="group" aria-labelledby="nCatL"></div>
       <label class="lbl" for="nTitle">Judul</label>
@@ -167,6 +174,7 @@ textarea.fld{min-height:160px}
     </section>
   </main>
 
+  <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="mEdit">Edit Postingan</button><button role="menuitem" id="mDel" class="dng">Hapus Postingan</button></div>
   <nav id="nav">
     <button data-v="forum" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 12.5h5"/></svg>Forum</button>
     <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot">3</span>Aktivitas</button>
@@ -218,18 +226,51 @@ const DataService={
       }));
     },onErr);
   },
-  async createPost(fb,input){
+  newId(fb){return fb.F.doc(fb.F.collection(fb.db,"posts")).id},
+  /* Memakai transaksi (tidak diantrekan saat offline) dan ID dokumen tetap: hasilnya pasti,
+     dan mengirim ulang dengan ID yang sama aman (jika sudah tersimpan, tidak dibuat lagi). */
+  async createPost(fb,input,id){
     const {F,db,auth}=fb;
     const u=auth.currentUser;
     if(!u)throw {code:"app/no-user"};
-    const ps=await F.getDoc(F.doc(db,"profiles",u.uid));
-    if(!ps.exists())throw {code:"app/no-profile"};
-    const pr=ps.data();
-    const write=F.addDoc(F.collection(db,"posts"),{
-      authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
-      category:input.category,title:input.title,content:input.content,
-      createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
-    return Promise.race([write,new Promise((_,r)=>setTimeout(()=>r({code:"app/timeout"}),20000))]);
+    let pr;
+    try{
+      const ps=await F.getDoc(F.doc(db,"profiles",u.uid));
+      if(!ps.exists())throw {code:"app/no-profile"};
+      pr=ps.data();
+    }catch(e){throw {code:e.code||"unavailable",pre:true}}
+    const ref=F.doc(db,"posts",id);
+    return F.runTransaction(db,async tx=>{
+      if((await tx.get(ref)).exists())return "exists";
+      tx.set(ref,{authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
+        category:input.category,title:input.title,content:input.content,
+        createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+      return "created";
+    });
+  },
+  async updatePost(fb,id,input){
+    const {F,db,auth}=fb;
+    const u=auth.currentUser;
+    if(!u)throw {code:"app/no-user"};
+    const ref=F.doc(db,"posts",id);
+    await F.runTransaction(db,async tx=>{
+      const s=await tx.get(ref);
+      if(!s.exists())throw {code:"app/not-found"};
+      if(s.data().authorUid!==u.uid)throw {code:"permission-denied"};
+      tx.update(ref,{category:input.category,title:input.title,content:input.content,updatedAt:F.serverTimestamp()});
+    });
+  },
+  async deletePost(fb,id){
+    const {F,db,auth}=fb;
+    const u=auth.currentUser;
+    if(!u)throw {code:"app/no-user"};
+    const ref=F.doc(db,"posts",id);
+    await F.runTransaction(db,async tx=>{
+      const s=await tx.get(ref);
+      if(!s.exists())return;
+      if(s.data().authorUid!==u.uid)throw {code:"permission-denied"};
+      tx.delete(ref);
+    });
   }
 };
 
@@ -238,13 +279,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastTimer=0;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2200)}
-let lastFocus=null,dlgAction=null;
-function dialog(title,text,o={}){lastFocus=document.activeElement;$("#dT").textContent=title;$("#dP").textContent=text;$("#dOk").textContent=o.ok||"Mengerti";$("#dNo").hidden=!o.cancel;$("#dNo").textContent=o.cancel||"Batal";dlgAction=o.onOk||null;$("#scrim").classList.add("on");$("#dOk").focus()}
-function closeDialog(){dlgAction=null;$("#scrim").classList.remove("on");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+let lastFocus=null,dlgAction=null,dlgKeep=false,dlgBusy=false,dlgBusyLabel="";
+function dialog(title,text,o={}){lastFocus=document.activeElement;$("#dT").textContent=title;$("#dP").textContent=text;$("#dOk").textContent=o.ok||"Mengerti";$("#dNo").hidden=!o.cancel;$("#dNo").textContent=o.cancel||"Batal";dlgAction=o.onOk||null;dlgKeep=!!o.keep;dlgBusy=false;dlgBusyLabel=o.busy||"Memproses...";$("#dOk").disabled=false;$("#dNo").disabled=false;$("#dOk").classList.toggle("danger",!!o.danger);$("#scrim").classList.add("on");$("#dOk").focus()}
+function closeDialog(){dlgAction=null;dlgKeep=false;$("#scrim").classList.remove("on");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 
 /* ===== 4. FORUM ===== */
 const FILTERS=["Semua","Terbaru","Populer","Mengikuti"];
-const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum"};
+const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null};
 function renderChips(){$("#chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f===state.filter?"on":""}" data-f="${f}">${f}</button>`).join("")}
 function fmtTime(d){
   if(!d)return "";
@@ -270,41 +311,91 @@ function renderFeed(){
     feed.innerHTML=q?emptyBlock(ICS,"Diskusi tidak ditemukan","Coba kata kunci lain."):emptyBlock('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>',"Belum ada diskusi","Jadilah yang pertama memulai diskusi.",'<div style="margin-top:14px"><button class="btn" id="emptyNew">Buat diskusi</button></div>');
     return;
   }
-  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div></div></article>`).join("");
+  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div></div>${kebabBtn(p)}</article>`).join("");
 }
-let unsubFeed=null;
-function stopFeed(){if(unsubFeed){unsubFeed();unsubFeed=null}}
+let unsubFeed=null,feedGen=0;
+function stopFeed(){feedGen++;if(unsubFeed){unsubFeed();unsubFeed=null}}
 function startFeed(fb){
-  stopFeed();state.loading=true;state.feedErr=null;state.posts=[];renderFeed();
+  stopFeed();const g=feedGen;
+  state.loading=true;state.feedErr=null;state.posts=[];renderFeed();
   $("#srcNote").textContent="Menampilkan hingga 50 diskusi terbaru.";
-  unsubFeed=DataService.listenPosts(fb,list=>{state.posts=list;state.loading=false;state.feedErr=null;renderFeed()},err=>{console.warn("Feed error",err);state.loading=false;state.feedErr=err;renderFeed()});
+  unsubFeed=DataService.listenPosts(fb,list=>{
+    if(g!==feedGen)return;
+    closeMenu();state.posts=list;state.loading=false;state.feedErr=null;renderFeed();
+    if(state.view==="detail")refreshDetail();
+  },err=>{if(g!==feedGen)return;console.warn("Feed error",err);state.loading=false;state.feedErr=err;renderFeed()});
 }
 setInterval(()=>{if(state.view==="forum"&&!state.loading&&!state.feedErr)renderFeed()},60000);
 
 /* Detail diskusi */
-function openDetail(id){
-  const p=state.posts.find(x=>x.id===id);if(!p)return;
+const KEB='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const kebabBtn=p=>p.authorUid&&p.authorUid===state.uid?`<button class="kebab" data-menu="${esc(p.id)}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
+function renderDetail(p){
   const when=p.createdAt?p.createdAt.toLocaleString("id-ID",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
-  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div></div><span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>`;
-  go("detail");
+  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div><span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>`;
+}
+function openDetail(id){const p=state.posts.find(x=>x.id===id);if(!p)return;state.detailId=id;renderDetail(p);go("detail")}
+function refreshDetail(){
+  const id=state.detailId,p=state.posts.find(x=>x.id===id);
+  if(p){renderDetail(p);return}
+  state.detailId=null;go("forum");
+  if(state.deletedByMe!==id)toast("Postingan ini sudah dihapus");
 }
 
-/* Buat diskusi */
+/* Menu postingan (tiga titik) */
+let menuId=null;
+function closeMenu(){const m=$("#menu");if(m)m.hidden=true;menuId=null}
+function openMenu(btn,id){
+  const m=$("#menu");
+  if(!m.hidden&&menuId===id){closeMenu();return}
+  menuId=id;m.hidden=false;m.style.left="auto";
+  const a=$("#app").getBoundingClientRect(),r=btn.getBoundingClientRect(),mh=m.offsetHeight,below=r.bottom-a.top+4;
+  m.style.right=Math.max(8,a.right-r.right)+"px";
+  m.style.top=(below+mh>a.height-80?Math.max(8,r.top-a.top-mh-4):below)+"px";
+  $("#mEdit").focus();
+}
+
+/* Buat dan edit diskusi (satu form) */
 const CATS=["Diskusi Umum","Teknologi & Informatika","Berbagi Pengetahuan","Event & Kegiatan","Pendidikan","Hobi"];
-const compose={cat:"",posting:false};
+const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found"]);
+const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum"};
+const isEdit=()=>!!compose.editId;
 function renderCats(){$("#nCats").innerHTML=CATS.map(c=>`<button type="button" class="chip ${c===compose.cat?"on":""}" data-c="${esc(c)}" aria-pressed="${c===compose.cat}">${esc(c)}</button>`).join("")}
 function updCnt(){$("#nTc").textContent=$("#nTitle").value.length+"/120";$("#nBc").textContent=$("#nBody").value.length+"/5000"}
-function setPosting(b){compose.posting=b;$("#nPub").disabled=b;$("#nCancel").disabled=b;$("#nPub").textContent=b?"Memublikasikan...":"Publikasikan"}
-function resetCompose(){compose.cat="";$("#nTitle").value="";$("#nBody").value="";$("#nErr").hidden=true;updCnt();renderCats();setPosting(false)}
-const composeDirty=()=>compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim();
-function openCompose(){setSearch(false);go("new")}
+function pubLabel(){if(compose.posting)return isEdit()?"Menyimpan...":"Memublikasikan...";if(compose.uncertain)return "Periksa & kirim ulang";return isEdit()?"Simpan Perubahan":"Publikasikan"}
+function setPosting(b){compose.posting=b;$("#nPub").disabled=b;$("#nCancel").disabled=b;$("#nBack").disabled=b;$("#nPub").textContent=pubLabel()}
+function setLock(b){compose.uncertain=b;$("#nTitle").readOnly=b;$("#nBody").readOnly=b;$("#nPub").textContent=pubLabel()}
+function resetCompose(){
+  Object.assign(compose,{cat:"",id:null,editId:null,orig:null});
+  $("#nTitle").value="";$("#nBody").value="";$("#nErr").hidden=true;$("#nHead").textContent="Buat diskusi";
+  setLock(false);updCnt();renderCats();setPosting(false);
+}
+function composeDirty(){
+  if(isEdit()){const o=compose.orig;return compose.cat!==o.category||$("#nTitle").value.trim()!==o.title||$("#nBody").value.trim()!==o.content}
+  return !!(compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim());
+}
+function openCompose(){setSearch(false);closeMenu();if(isEdit())resetCompose();go("new")}
+function openEdit(id){
+  const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
+  const from=state.view==="detail"?"detail":"forum";
+  setSearch(false);resetCompose();
+  Object.assign(compose,{editId:id,orig:{category:p.category,title:p.title,content:p.content},cat:p.category,from});
+  $("#nTitle").value=p.title;$("#nBody").value=p.content;$("#nHead").textContent="Edit diskusi";
+  updCnt();renderCats();setPosting(false);go("new");
+}
+function leaveCompose(){
+  const to=isEdit()&&compose.from==="detail"&&state.detailId?"detail":"forum";
+  resetCompose();go(to);if(to==="detail")refreshDetail();
+}
 function cancelCompose(){
   if(compose.posting)return;
-  if(composeDirty())dialog("Buang diskusi ini?","Judul dan isi yang sudah Anda tulis akan hilang.",{ok:"Buang",cancel:"Lanjut menulis",onOk:()=>{resetCompose();go("forum")}});
-  else go("forum");
+  if(compose.uncertain){dialog("Tutup form?","Status postingan belum pasti dan mungkin sudah tersimpan. Periksa feed sebelum menulis ulang.",{ok:"Tutup form",cancel:"Kembali",onOk:leaveCompose});return}
+  if(composeDirty())dialog(isEdit()?"Buang perubahan?":"Buang diskusi ini?",isEdit()?"Perubahan yang belum disimpan akan hilang.":"Judul dan isi yang sudah Anda tulis akan hilang.",{ok:"Buang",cancel:isEdit()?"Lanjut mengedit":"Lanjut menulis",onOk:leaveCompose});
+  else leaveCompose();
 }
 async function publish(){
   if(compose.posting)return;
+  if(isEdit()&&!composeDirty()){toast("Tidak ada perubahan");leaveCompose();return}
   const title=$("#nTitle").value.trim(),content=$("#nBody").value.trim();
   let err="";
   if(!compose.cat)err="Pilih kategori diskusi.";
@@ -316,11 +407,35 @@ async function publish(){
   const box=$("#nErr");
   if(err){box.textContent=err;box.hidden=false;return}
   box.hidden=true;setPosting(true);
+  const hint=setTimeout(()=>{if(compose.posting)$("#nPub").textContent="Menunggu server..."},8000);
   try{
     const fb=await getFB();
-    await DataService.createPost(fb,{category:compose.cat,title,content});
-    resetCompose();go("forum");toast("Diskusi dipublikasikan");
-  }catch(x){box.textContent=errText(x);box.hidden=false;setPosting(false)}
+    if(isEdit()){
+      await DataService.updatePost(fb,compose.editId,{category:compose.cat,title,content});
+      leaveCompose();toast("Perubahan disimpan");
+    }else{
+      if(!compose.id)compose.id=DataService.newId(fb);
+      await DataService.createPost(fb,{category:compose.cat,title,content},compose.id);
+      resetCompose();go("forum");toast("Diskusi dipublikasikan");
+    }
+  }catch(x){
+    const unsure=!isEdit()&&!(x&&(x.pre||DEFINITE.has(x.code)));
+    box.textContent=errText(x)+(unsure?' Status belum pasti. Tekan "Periksa & kirim ulang": sistem memeriksa dulu sebelum menyimpan, jadi tidak akan ada postingan ganda.':"");
+    box.hidden=false;setPosting(false);setLock(unsure);
+  }finally{clearTimeout(hint)}
+}
+
+/* Hapus postingan */
+function confirmDelete(id){
+  const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
+  const t=p.title.length>60?p.title.slice(0,60)+"...":p.title;
+  dialog("Hapus postingan ini?",`"${t}" akan dihapus permanen dan tidak dapat dibatalkan.`,{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
+    const fb=await getFB();
+    state.deletedByMe=id;
+    await DataService.deletePost(fb,id);
+    toast("Postingan dihapus");
+    if(state.view==="detail"&&state.detailId===id){state.detailId=null;go("forum")}
+  }});
 }
 
 /* ===== 5. NAVIGASI ===== */
@@ -345,24 +460,40 @@ $("#bChat").addEventListener("click",()=>go("chat"));
 $("#bBack").addEventListener("click",()=>go("forum"));
 $("#bNotif").addEventListener("click",()=>go("act"));
 $("#bNew").addEventListener("click",openCompose);
-$("#nCats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;compose.cat=b.dataset.c;renderCats()});
+$("#nCats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||compose.uncertain||compose.posting)return;compose.cat=b.dataset.c;renderCats()});
 $("#nTitle").addEventListener("input",updCnt);$("#nBody").addEventListener("input",updCnt);
 ["#nTitle","#nBody"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 $("#nPub").addEventListener("click",publish);
 $("#nCancel").addEventListener("click",cancelCompose);$("#nBack").addEventListener("click",cancelCompose);
 $("#dtBack").addEventListener("click",()=>go("forum"));
+$("#detailBody").addEventListener("click",e=>{const k=e.target.closest(".kebab");if(k)openMenu(k,k.dataset.menu)});
+$("#mEdit").addEventListener("click",()=>{const id=menuId;closeMenu();if(id)openEdit(id)});
+$("#mDel").addEventListener("click",()=>{const id=menuId;closeMenu();if(id)confirmDelete(id)});
+document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest(".kebab"))closeMenu()});
+$("#main").addEventListener("scroll",closeMenu,{passive:true});
+window.addEventListener("resize",closeMenu);
 $("#all").addEventListener("click",()=>{state.filter="Semua";$("#q").value="";renderChips();renderFeed()});
 $("#feed").addEventListener("click",e=>{
+  const k=e.target.closest(".kebab");
+  if(k){openMenu(k,k.dataset.menu);return}
   const c=e.target.closest(".card");
   if(c)openDetail(c.dataset.id);
   else if(e.target.closest("#emptyNew"))openCompose();
   else if(e.target.closest("#retryFeed"))getFB().then(startFeed).catch(x=>{state.feedErr=x;renderFeed()});
 });
-$("#feed").addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDetail(c.dataset.id)}});
+$("#feed").addEventListener("keydown",e=>{if(e.target.closest(".kebab"))return;const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDetail(c.dataset.id)}});
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
-$("#dOk").addEventListener("click",()=>{const f=dlgAction;closeDialog();if(f)f()});$("#dNo").addEventListener("click",closeDialog);
-$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeDialog()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on"))closeDialog();else if($("#sbar").classList.contains("on"))setSearch(false)});
+$("#dOk").addEventListener("click",async()=>{
+  const f=dlgAction;
+  if(!dlgKeep){closeDialog();if(f)f();return}
+  if(!f||dlgBusy)return;
+  dlgBusy=true;$("#dOk").disabled=true;$("#dNo").disabled=true;$("#dOk").textContent=dlgBusyLabel;
+  try{await f();closeDialog()}
+  catch(e){$("#dP").textContent=errText(e)+" Anda bisa mencoba lagi.";$("#dOk").textContent="Coba lagi"}
+  finally{dlgBusy=false;$("#dOk").disabled=false;$("#dNo").disabled=false}
+});$("#dNo").addEventListener("click",closeDialog);
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim"&&!dlgBusy)closeDialog()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on")){if(!dlgBusy)closeDialog()}else if(!$("#menu").hidden)closeMenu();else if($("#sbar").classList.contains("on"))setSearch(false)});
 
 /* Tinggi bottom nav diukur agar konten tidak pernah tertutup */
 function syncNav(){const n=$("#nav");if(n)document.documentElement.style.setProperty("--nav-h",(n.offsetHeight+8)+"px")}
@@ -405,7 +536,9 @@ const MSG={
  "permission-denied":"Akses ditolak oleh aturan Firestore. Pasang Security Rules terbaru dari panduan.",
  "unavailable":"Server tidak dapat dijangkau. Periksa koneksi lalu coba lagi.",
  "failed-precondition":"Indeks Firestore belum siap. Lihat panduan.",
- "app/timeout":"Koneksi lambat. Postingan mungkin tetap terkirim; periksa feed sebelum mencoba lagi.",
+ "app/not-found":"Postingan ini sudah tidak ada.",
+ "aborted":"Penyimpanan terhenti. Coba lagi.",
+ "deadline-exceeded":"Server terlalu lama merespons. Coba lagi.",
  "app/no-profile":"Profil belum tersedia. Keluar lalu masuk lagi.",
  "app/no-user":"Sesi berakhir. Masuk kembali."
 };
@@ -453,6 +586,7 @@ function renderProfile(u,p){
   $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:name,email:u.email,photoURL:p.photoURL})}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
 }
 function enterApp(u,p,fb){
+  state.uid=u.uid;
   const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
   $("#greet").textContent="Halo, "+first+"!";
   renderProfile(u,p);
@@ -460,7 +594,7 @@ function enterApp(u,p,fb){
   setBusy(false);go("forum");startFeed(fb);
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;stopFeed();resetCompose();$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopFeed();resetCompose();$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
   stopFeed();
   sessionUid=user.uid;
