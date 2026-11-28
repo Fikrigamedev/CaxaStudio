@@ -432,6 +432,8 @@ const XI='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
 /* Gambar: Supabase Storage (bucket post-images, publishable key, token Firebase) */
 const SUPA={url:"https://ychowmsgfvammroexqfp.supabase.co",key:"sb_publishable_f6Tom0vmqtlviHSFY6PJWQ_y7Ep-4zt",bucket:"post-images"};
+const SUPABASE_PUBLISHABLE_KEY=SUPA.key;   /* kunci publishable yang sama; bukan kunci baru */
+const UPLOAD_URL=`${SUPA.url}/functions/v1/upload-post-image`;
 const safeImg=u=>typeof u==="string"&&u.startsWith(`${SUPA.url}/storage/v1/object/public/${SUPA.bucket}/`);
 let sbPromise=null;
 function getSB(){
@@ -455,19 +457,31 @@ const ImageService={
     if(blob.size>2*1024*1024)throw {code:"app/img-size"};
     return {blob,ext:blob.type==="image/webp"?"webp":blob.type==="image/png"?"png":"jpg"};
   },
+  /* Upload lewat Edge Function (multipart, field "file"). Kontrak tetap: mengembalikan {path,url}. */
   async upload(fb,blob,ext){
     const u=fb.auth.currentUser;if(!u)throw {code:"app/no-user"};
-    const sb=await getSB();
-    const rid=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
-    const path=`${u.uid}/${rid}.${ext}`;
-    const {error}=await sb.storage.from(SUPA.bucket).upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:"31536000"});
-    if(error){
-      console.warn("Supabase upload gagal",error);
-      const m=String(error.message||"").toLowerCase();
-      const denied=m.includes("row-level")||m.includes("unauthorized")||m.includes("not authorized")||String(error.statusCode||error.status)==="403";
-      throw {code:m.includes("bucket not found")?"app/bucket-missing":denied?"app/sb-denied":"app/sb-failed"};
+    if(blob.size>2*1024*1024)throw {code:"app/img-size"};
+    const send=async force=>{
+      let token;
+      try{token=await u.getIdToken(force)}
+      catch(e){throw {code:e&&e.code==="auth/network-request-failed"?"app/upload-network":"app/upload-auth"}}
+      const fd=new FormData();fd.append("file",blob,`image.${ext}`);   /* tanpa Content-Type manual: browser membuat boundary */
+      const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+      try{return await fetch(UPLOAD_URL,{method:"POST",headers:{Authorization:"Bearer "+token,apikey:SUPABASE_PUBLISHABLE_KEY},body:fd,signal:ctl.signal})}
+      catch(e){throw {code:e&&e.name==="AbortError"?"app/upload-timeout":"app/upload-network"}}
+      finally{clearTimeout(t)}
+    };
+    let res=await send(false);
+    if(res.status===401)res=await send(true);          /* token kedaluwarsa: ambil token baru satu kali */
+    let data=null;try{data=await res.json()}catch(e){}
+    if(!res.ok||!data||data.success===false){
+      console.warn("Upload Edge Function gagal",res.status,data);
+      const s=res.status;
+      throw {code:s===401||s===403?"app/upload-auth":s===404?"app/upload-404":s===413?"app/img-size":s===415?"app/img-type":"app/upload-failed"};
     }
-    return {path,url:sb.storage.from(SUPA.bucket).getPublicUrl(path).data.publicUrl};
+    const url=data.imageUrl,path=data.imagePath;
+    if(data.success!==true||!safeImg(url)||typeof path!=="string"||!path.startsWith(u.uid+"/")||(data.uid&&data.uid!==u.uid))throw {code:"app/upload-bad-response"};
+    return {path,url};
   },
   async remove(path){try{const sb=await getSB();await sb.storage.from(SUPA.bucket).remove([path])}catch(e){console.warn("Hapus gambar gagal",e)}}
 };
@@ -586,7 +600,7 @@ function openMenu(btn,id){
 
 /* Buat dan edit diskusi (satu form) */
 const CATS=["Diskusi Umum","Teknologi & Informatika","Berbagi Pengetahuan","Event & Kegiatan","Pendidikan","Hobi"];
-const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found","app/sb-load","app/bucket-missing","app/sb-denied","app/sb-failed","app/img-type","app/img-size","app/img-bad"]);
+const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found","app/sb-load","app/bucket-missing","app/sb-denied","app/sb-failed","app/img-type","app/img-size","app/img-bad","app/upload-auth","app/upload-404","app/upload-failed","app/upload-network","app/upload-timeout","app/upload-bad-response"]);
 const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum",img:null};
 const isEdit=()=>!!compose.editId;
 function renderCats(){$("#nCats").innerHTML=CATS.map(c=>`<button type="button" class="chip ${c===compose.cat?"on":""}" data-c="${esc(c)}" aria-pressed="${c===compose.cat}">${esc(c)}</button>`).join("")}
@@ -821,7 +835,13 @@ const MSG={
  "app/sb-load":"Layanan penyimpanan gambar gagal dimuat. Periksa koneksi.",
  "app/bucket-missing":"Bucket post-images belum dibuat di Supabase (lihat panduan).",
  "app/sb-denied":"Upload ditolak Supabase. Pastikan Third-Party Auth Firebase, claim role, dan Storage policies sudah dipasang (lihat panduan).",
- "app/sb-failed":"Upload gambar gagal. Coba lagi."
+ "app/sb-failed":"Upload gambar gagal. Coba lagi.",
+ "app/upload-auth":"Upload ditolak: sesi login tidak valid. Keluar lalu masuk lagi.",
+ "app/upload-404":"Fungsi upload-post-image belum tersedia di Supabase (belum di-deploy).",
+ "app/upload-failed":"Upload gambar gagal di server. Coba lagi.",
+ "app/upload-network":"Upload gagal: tidak ada koneksi ke server. Periksa jaringan (atau pengaturan CORS fungsi) lalu coba lagi.",
+ "app/upload-timeout":"Upload terlalu lama. Periksa koneksi lalu coba lagi.",
+ "app/upload-bad-response":"Respons server upload tidak valid. Gambar tidak dipakai."
 };
 const errText=e=>MSG[e&&e.code]||("Terjadi kesalahan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.");
 
