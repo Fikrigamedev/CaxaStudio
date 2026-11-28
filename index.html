@@ -127,6 +127,30 @@ textarea.fld{min-height:160px}
 .menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;background:none;border:0;border-radius:var(--r-sm);text-align:left;font-size:15px}
 .menu .dng{color:var(--danger)}
 .dh .kebab{margin-left:auto}
+.thumb{width:52px;height:52px;border-radius:var(--r-sm);border:var(--bw) solid var(--border);object-fit:cover;flex:none;background:var(--bg)}
+.cm{display:flex;gap:14px;margin-top:4px;font-size:13px;color:var(--text2)}
+.cm span{display:flex;align-items:center;gap:4px}
+.cm svg{width:16px;height:16px}
+.pimg{display:block;width:100%;max-height:360px;object-fit:cover;margin:12px 0;border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);cursor:zoom-in;background:var(--surface)}
+.acts2{display:flex;gap:10px;align-items:center;margin:14px 0 4px}
+.chip.lk svg{width:18px;height:18px;margin-right:6px;vertical-align:-3px}
+.cmi{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--text2)}
+.cmi.rp{margin-left:26px;padding:10px 0 10px 10px;border-left:var(--bw) solid var(--border)}
+.cmi .av{width:34px;height:34px;font-size:14px}
+.ctext{white-space:pre-wrap;overflow-wrap:anywhere}
+.rto{font-size:12px;color:var(--text2)}
+.cact{display:flex;gap:14px;margin-top:2px}
+.lnk{background:none;border:0;padding:6px 0;font-size:13px;color:var(--text2)}
+.lnk.dng{color:var(--danger)}
+.cmi.gone{color:var(--text2);font-style:italic}
+.replybar{display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:8px;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);border-radius:var(--r-md);font-size:13px}
+.replybar button{margin-left:auto;background:none;border:0;font-weight:700;color:inherit;padding:4px}
+.prev{position:relative;border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden}
+.prev img{display:block;width:100%;max-height:260px;object-fit:cover}
+.prm{position:absolute;top:8px;right:8px;width:36px;height:36px;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);border-radius:50%}
+.lb{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+.lb .ibtn{position:absolute;top:12px;right:12px;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border)}
 </style>
 </head>
 <body>
@@ -161,12 +185,24 @@ textarea.fld{min-height:160px}
       <label class="lbl" for="nBody">Isi</label>
       <textarea class="fld" id="nBody" maxlength="5000" rows="8" placeholder="Tulis isi diskusi..."></textarea>
       <div class="cnt" id="nBc">0/5000</div>
+      <span class="lbl">Gambar (opsional)</span>
+      <div id="nImg"></div>
+      <input type="file" id="nFile" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="cnt">JPG, PNG, atau WebP. Maksimal 8 MB, dikompres otomatis.</div>
       <p class="errbox" id="nErr" role="alert" hidden></p>
       <div class="acts" style="margin-top:16px"><button class="btn" id="nPub">Publikasikan</button><button class="btn alt" id="nCancel">Batal</button></div>
     </section>
     <section class="view" id="v-detail">
       <div class="subhead"><button class="ibtn" id="dtBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Diskusi</h2></div>
       <div id="detailBody"></div>
+      <div class="sec" style="margin-top:18px"><h2 id="cmHead">Komentar</h2></div>
+      <div id="cmList"></div>
+      <div id="cmForm" style="margin-top:12px">
+        <div class="replybar" id="rpBar" hidden><span>Membalas <b id="rpName"></b></span><button type="button" id="rpX">Batal</button></div>
+        <textarea class="fld" id="cmText" maxlength="1000" rows="3" placeholder="Tulis komentar..." aria-label="Tulis komentar"></textarea>
+        <p class="errbox" id="cmErr" role="alert" hidden></p>
+        <button class="btn" id="cmSend" style="margin-top:10px">Kirim komentar</button>
+      </div>
     </section>
     <section class="view" id="v-chat">
       <div class="subhead"><button class="ibtn" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Chat</h2></div>
@@ -182,6 +218,7 @@ textarea.fld{min-height:160px}
     <button data-v="pro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
   </nav>
   <div class="toast" id="toast" role="status"></div>
+  <div class="lb" id="lb" hidden><button class="ibtn" id="lbX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><img id="lbImg" alt="Gambar diskusi"></div>
   <div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn" id="dOk">Mengerti</button><button class="btn alt" id="dNo" hidden>Batal</button></div></div></div>
   <div class="boot" id="boot" role="status" aria-label="Memuat"><div class="logo">Prampass.</div><div class="spin"></div></div>
   <div class="login" id="login" hidden>
@@ -214,6 +251,15 @@ const FB_VER="10.14.1";
    Semua akses data forum lewat DataService. Instance Firebase berasal dari getFB(). */
 const DataService={
   source:"firestore",
+  _user(fb){const u=fb.auth.currentUser;if(!u)throw {code:"app/no-user"};return u},
+  async _profile(fb,uid){
+    try{
+      const ps=await fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid));
+      if(!ps.exists())throw {code:"app/no-profile"};
+      return ps.data();
+    }catch(e){throw {code:e.code||"unavailable",pre:true}}
+  },
+  /* ---- postingan ---- */
   listenPosts(fb,onData,onErr){
     const {F,db}=fb;
     const q=F.query(F.collection(db,"posts"),F.orderBy("createdAt","desc"),F.limit(50));
@@ -222,54 +268,105 @@ const DataService={
         const x=d.data({serverTimestamps:"estimate"});
         return {id:d.id,authorUid:x.authorUid,authorName:x.authorName||"Pengguna",authorPhotoURL:x.authorPhotoURL||null,
           category:x.category||"",title:x.title||"",content:x.content||"",
+          imageURL:x.imageURL||null,imagePath:x.imagePath||null,
+          likesCount:Math.max(0,x.likesCount||0),commentsCount:Math.max(0,x.commentsCount||0),
           createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null};
       }));
     },onErr);
   },
   newId(fb){return fb.F.doc(fb.F.collection(fb.db,"posts")).id},
-  /* Memakai transaksi (tidak diantrekan saat offline) dan ID dokumen tetap: hasilnya pasti,
-     dan mengirim ulang dengan ID yang sama aman (jika sudah tersimpan, tidak dibuat lagi). */
+  /* Transaksi + ID tetap: hasil pasti dan aman dikirim ulang (tidak membuat postingan ganda). */
   async createPost(fb,input,id){
-    const {F,db,auth}=fb;
-    const u=auth.currentUser;
-    if(!u)throw {code:"app/no-user"};
-    let pr;
-    try{
-      const ps=await F.getDoc(F.doc(db,"profiles",u.uid));
-      if(!ps.exists())throw {code:"app/no-profile"};
-      pr=ps.data();
-    }catch(e){throw {code:e.code||"unavailable",pre:true}}
+    const {F,db}=fb;const u=this._user(fb);
+    const pr=await this._profile(fb,u.uid);
     const ref=F.doc(db,"posts",id);
     return F.runTransaction(db,async tx=>{
       if((await tx.get(ref)).exists())return "exists";
-      tx.set(ref,{authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
+      const d={authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
         category:input.category,title:input.title,content:input.content,
-        createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+        createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()};
+      if(input.image){d.imageURL=input.image.url;d.imagePath=input.image.path}
+      tx.set(ref,d);
       return "created";
     });
   },
   async updatePost(fb,id,input){
-    const {F,db,auth}=fb;
-    const u=auth.currentUser;
-    if(!u)throw {code:"app/no-user"};
+    const {F,db}=fb;const u=this._user(fb);
     const ref=F.doc(db,"posts",id);
     await F.runTransaction(db,async tx=>{
       const s=await tx.get(ref);
       if(!s.exists())throw {code:"app/not-found"};
       if(s.data().authorUid!==u.uid)throw {code:"permission-denied"};
-      tx.update(ref,{category:input.category,title:input.title,content:input.content,updatedAt:F.serverTimestamp()});
+      const upd={category:input.category,title:input.title,content:input.content,updatedAt:F.serverTimestamp()};
+      if(input.image!==undefined){upd.imageURL=input.image?input.image.url:null;upd.imagePath=input.image?input.image.path:null}
+      tx.update(ref,upd);
     });
   },
   async deletePost(fb,id){
-    const {F,db,auth}=fb;
-    const u=auth.currentUser;
-    if(!u)throw {code:"app/no-user"};
+    const {F,db}=fb;const u=this._user(fb);
     const ref=F.doc(db,"posts",id);
     await F.runTransaction(db,async tx=>{
       const s=await tx.get(ref);
       if(!s.exists())return;
       if(s.data().authorUid!==u.uid)throw {code:"permission-denied"};
       tx.delete(ref);
+    });
+  },
+  /* ---- like: posts/{id}/likes/{uid}; jumlah di posts.likesCount, diubah satu transaksi dengan dokumen like ---- */
+  listenMyLike(fb,postId,uid,onData,onErr){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,"posts",postId,"likes",uid),s=>onData(s.exists()),onErr);
+  },
+  async toggleLike(fb,postId){
+    const {F,db}=fb;const u=this._user(fb);
+    const pref=F.doc(db,"posts",postId),lref=F.doc(db,"posts",postId,"likes",u.uid);
+    return F.runTransaction(db,async tx=>{
+      const ps=await tx.get(pref);
+      if(!ps.exists())throw {code:"app/not-found"};
+      const ls=await tx.get(lref),cur=Math.max(0,ps.data().likesCount||0);
+      if(ls.exists()){tx.delete(lref);tx.update(pref,{likesCount:Math.max(0,cur-1)});return false}
+      tx.set(lref,{uid:u.uid,createdAt:F.serverTimestamp()});
+      tx.update(pref,{likesCount:cur+1});
+      return true;
+    });
+  },
+  /* ---- komentar dan balasan: posts/{id}/comments/{cid}; balasan memakai parentId ---- */
+  listenComments(fb,postId,onData,onErr){
+    const {F,db}=fb;
+    const q=F.query(F.collection(db,"posts",postId,"comments"),F.orderBy("createdAt","asc"),F.limit(300));
+    return F.onSnapshot(q,snap=>{
+      onData(snap.docs.map(d=>{
+        const x=d.data({serverTimestamps:"estimate"});
+        return {id:d.id,authorUid:x.authorUid,authorName:x.authorName||"Pengguna",authorPhotoURL:x.authorPhotoURL||null,
+          content:x.content||"",parentId:x.parentId||null,replyToId:x.replyToId||null,
+          createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null};
+      }));
+    },onErr);
+  },
+  newCommentId(fb,postId){return fb.F.doc(fb.F.collection(fb.db,"posts",postId,"comments")).id},
+  async addComment(fb,postId,input,cid){
+    const {F,db}=fb;const u=this._user(fb);
+    const pr=await this._profile(fb,u.uid);
+    const pref=F.doc(db,"posts",postId),cref=F.doc(db,"posts",postId,"comments",cid);
+    return F.runTransaction(db,async tx=>{
+      const ps=await tx.get(pref);
+      if(!ps.exists())throw {code:"app/not-found"};
+      if((await tx.get(cref)).exists())return "exists";
+      tx.set(cref,{authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
+        content:input.content,parentId:input.parentId||null,replyToId:input.replyToId||null,createdAt:F.serverTimestamp()});
+      tx.update(pref,{commentsCount:Math.max(0,ps.data().commentsCount||0)+1,lastCommentId:cid});
+      return "created";
+    });
+  },
+  async deleteComment(fb,postId,cid){
+    const {F,db}=fb;const u=this._user(fb);
+    const pref=F.doc(db,"posts",postId),cref=F.doc(db,"posts",postId,"comments",cid);
+    await F.runTransaction(db,async tx=>{
+      const ps=await tx.get(pref),cs=await tx.get(cref);
+      if(!cs.exists())return;
+      if(!ps.exists())throw {code:"app/not-found"};
+      if(cs.data().authorUid!==u.uid)throw {code:"permission-denied"};
+      tx.delete(cref);
+      tx.update(pref,{commentsCount:Math.max(0,(ps.data().commentsCount||0)-1),lastCommentId:cid});
     });
   }
 };
@@ -285,7 +382,8 @@ function closeDialog(){dlgAction=null;dlgKeep=false;$("#scrim").classList.remove
 
 /* ===== 4. FORUM ===== */
 const FILTERS=["Semua","Terbaru","Populer","Mengikuti"];
-const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null};
+const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null,comments:[],cmLoading:false,cmErr:null,liked:false};
+let FB=null;
 function renderChips(){$("#chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f===state.filter?"on":""}" data-f="${f}">${f}</button>`).join("")}
 function fmtTime(d){
   if(!d)return "";
@@ -311,7 +409,7 @@ function renderFeed(){
     feed.innerHTML=q?emptyBlock(ICS,"Diskusi tidak ditemukan","Coba kata kunci lain."):emptyBlock('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>',"Belum ada diskusi","Jadilah yang pertama memulai diskusi.",'<div style="margin-top:14px"><button class="btn" id="emptyNew">Buat diskusi</button></div>');
     return;
   }
-  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div></div>${kebabBtn(p)}</article>`).join("");
+  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div><div class="cm"><span>${HEART(false)}${p.likesCount}</span><span>${CMI}${p.commentsCount}</span></div></div>${safeImg(p.imageURL)?`<img class="thumb" src="${esc(p.imageURL)}" alt="" loading="lazy" data-hide="1" referrerpolicy="no-referrer">`:""}${kebabBtn(p)}</article>`).join("");
 }
 let unsubFeed=null,feedGen=0;
 function stopFeed(){feedGen++;if(unsubFeed){unsubFeed();unsubFeed=null}}
@@ -327,19 +425,150 @@ function startFeed(fb){
 }
 setInterval(()=>{if(state.view==="forum"&&!state.loading&&!state.feedErr)renderFeed()},60000);
 
+/* Ikon kecil */
+const HEART=f=>`<svg viewBox="0 0 24 24" style="fill:${f?"currentColor":"none"}"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
+const CMI='<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>';
+const XI='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+/* Gambar: Supabase Storage (bucket post-images, publishable key, token Firebase) */
+const SUPA={url:"https://ychowmsgfvammroexqfp.supabase.co",key:"sb_publishable_f6Tom0vmqtlviHSFY6PJWQ_y7Ep-4zt",bucket:"post-images"};
+const safeImg=u=>typeof u==="string"&&u.startsWith(`${SUPA.url}/storage/v1/object/public/${SUPA.bucket}/`);
+let sbPromise=null;
+function getSB(){
+  if(!sbPromise)sbPromise=(async()=>{
+    let m;try{m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")}catch(e){throw {code:"app/sb-load"}}
+    const fb=await getFB();
+    return m.createClient(SUPA.url,SUPA.key,{accessToken:async()=>fb.auth.currentUser?fb.auth.currentUser.getIdToken():null});
+  })().catch(e=>{sbPromise=null;throw e});
+  return sbPromise;
+}
+const ImageService={
+  async prepare(file){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw {code:"app/img-type"};
+    if(file.size>8*1024*1024)throw {code:"app/img-size"};
+    let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw {code:"app/img-bad"}}
+    const s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*s));c.height=Math.max(1,Math.round(bmp.height*s));
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+    const blob=await new Promise(r=>c.toBlob(r,"image/webp",0.82));
+    if(!blob)throw {code:"app/img-bad"};
+    if(blob.size>2*1024*1024)throw {code:"app/img-size"};
+    return {blob,ext:blob.type==="image/webp"?"webp":blob.type==="image/png"?"png":"jpg"};
+  },
+  async upload(fb,blob,ext){
+    const u=fb.auth.currentUser;if(!u)throw {code:"app/no-user"};
+    const sb=await getSB();
+    const rid=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
+    const path=`${u.uid}/${rid}.${ext}`;
+    const {error}=await sb.storage.from(SUPA.bucket).upload(path,blob,{contentType:blob.type,upsert:false,cacheControl:"31536000"});
+    if(error){
+      console.warn("Supabase upload gagal",error);
+      const m=String(error.message||"").toLowerCase();
+      const denied=m.includes("row-level")||m.includes("unauthorized")||m.includes("not authorized")||String(error.statusCode||error.status)==="403";
+      throw {code:m.includes("bucket not found")?"app/bucket-missing":denied?"app/sb-denied":"app/sb-failed"};
+    }
+    return {path,url:sb.storage.from(SUPA.bucket).getPublicUrl(path).data.publicUrl};
+  },
+  async remove(path){try{const sb=await getSB();await sb.storage.from(SUPA.bucket).remove([path])}catch(e){console.warn("Hapus gambar gagal",e)}}
+};
+
 /* Detail diskusi */
 const KEB='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 const kebabBtn=p=>p.authorUid&&p.authorUid===state.uid?`<button class="kebab" data-menu="${esc(p.id)}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
 function renderDetail(p){
   const when=p.createdAt?p.createdAt.toLocaleString("id-ID",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
-  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div><span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>`;
+  const img=safeImg(p.imageURL)?`<img class="pimg" src="${esc(p.imageURL)}" alt="Gambar diskusi" data-lb="${esc(p.imageURL)}" data-hide="1" referrerpolicy="no-referrer">`:"";
+  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div><span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>${img}<div class="acts2"><button class="chip lk ${state.liked?"on":""}" id="likeBtn" aria-pressed="${state.liked}" aria-label="Suka">${HEART(state.liked)}${p.likesCount}</button><span class="cm"><span>${CMI}${p.commentsCount}</span></span></div>`;
+  $("#cmHead").textContent="Komentar ("+p.commentsCount+")";
 }
-function openDetail(id){const p=state.posts.find(x=>x.id===id);if(!p)return;state.detailId=id;renderDetail(p);go("detail")}
+const curPost=()=>state.posts.find(x=>x.id===state.detailId);
+function openDetail(id){const p=state.posts.find(x=>x.id===id);if(!p)return;if(state.detailId!==id)state.liked=false;state.detailId=id;renderDetail(p);go("detail")}
 function refreshDetail(){
-  const id=state.detailId,p=state.posts.find(x=>x.id===id);
+  const id=state.detailId,p=curPost();
   if(p){renderDetail(p);return}
   state.detailId=null;go("forum");
   if(state.deletedByMe!==id)toast("Postingan ini sudah dihapus");
+}
+
+/* Listener detail: komentar + status like saya. Dihentikan saat keluar dari detail/logout. */
+let detailFor=null,unsubCm=null,unsubLike=null;
+function stopDetail(){
+  if(unsubCm){unsubCm();unsubCm=null}if(unsubLike){unsubLike();unsubLike=null}
+  detailFor=null;state.comments=[];state.liked=false;cm.id=null;cancelReply();
+  const t=$("#cmText");if(t)t.value="";
+}
+function startDetail(fb){
+  const id=state.detailId;if(!id||detailFor===id)return;
+  stopDetail();detailFor=id;state.cmLoading=true;state.cmErr=null;renderComments();
+  unsubCm=DataService.listenComments(fb,id,list=>{if(detailFor!==id)return;state.comments=list;state.cmLoading=false;state.cmErr=null;renderComments()},err=>{if(detailFor!==id)return;console.warn("Komentar error",err);state.cmLoading=false;state.cmErr=err;renderComments()});
+  unsubLike=DataService.listenMyLike(fb,id,fb.auth.currentUser.uid,v=>{if(detailFor!==id)return;state.liked=v;const p=curPost();if(p)renderDetail(p)},err=>console.warn("Like error",err));
+}
+function syncDetail(){
+  if(state.view==="detail"&&state.detailId&&FB)startDetail(FB);
+  if(state.view!=="detail"&&state.view!=="new")stopDetail();
+}
+
+/* Like */
+let likeBusy=false;
+async function onLike(){
+  if(likeBusy||!state.detailId)return;
+  likeBusy=true;const b=$("#likeBtn");if(b)b.disabled=true;
+  try{const fb=await getFB();await DataService.toggleLike(fb,state.detailId)}
+  catch(x){toast(errText(x))}
+  finally{likeBusy=false;const p=curPost();if(p)renderDetail(p)}
+}
+
+/* Komentar dan balasan */
+const cm={id:null,busy:false,reply:null};
+function cmItem(c,isReply,byId){
+  const mine=c.authorUid===state.uid,r=byId[c.replyToId];
+  const to=isReply&&c.replyToId&&c.replyToId!==c.parentId?`<div class="rto">Membalas ${esc(r?r.authorName:"komentar yang dihapus")}</div>`:"";
+  return `<div class="cmi${isReply?" rp":""}"><div class="av">${avatarHTML({displayName:c.authorName,photoURL:c.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(c.authorName)}</span><span class="time">${esc(fmtTime(c.createdAt))}</span></div>${to}<div class="ctext">${esc(c.content)}</div><div class="cact"><button class="lnk" data-reply="${esc(c.id)}">Balas</button>${mine?`<button class="lnk dng" data-delc="${esc(c.id)}">Hapus</button>`:""}</div></div></div>`;
+}
+function renderComments(){
+  const box=$("#cmList");if(!box)return;
+  if(state.cmLoading){box.innerHTML='<div class="sk"></div><div class="sk"></div>';return}
+  if(state.cmErr){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Komentar gagal dimuat",esc(errText(state.cmErr)));return}
+  const list=state.comments;
+  if(!list.length){box.innerHTML=emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada komentar","Jadilah yang pertama berkomentar.");return}
+  const byId={},byParent={};
+  list.forEach(c=>{byId[c.id]=c;if(c.parentId)(byParent[c.parentId]||(byParent[c.parentId]=[])).push(c)});
+  let html="";
+  list.filter(c=>!c.parentId).forEach(t=>{html+=cmItem(t,false,byId);(byParent[t.id]||[]).forEach(r=>{html+=cmItem(r,true,byId)});delete byParent[t.id]});
+  Object.keys(byParent).forEach(pid=>{html+='<div class="cmi gone"><div class="ctext">Komentar telah dihapus</div></div>'+byParent[pid].map(r=>cmItem(r,true,byId)).join("")});
+  box.innerHTML=html;
+}
+function startReply(cid){
+  const c=state.comments.find(x=>x.id===cid);if(!c)return;
+  cm.reply={parentId:c.parentId||c.id,replyToId:c.id};
+  $("#rpName").textContent=c.authorName;$("#rpBar").hidden=false;$("#cmText").focus();
+}
+function cancelReply(){cm.reply=null;const b=$("#rpBar");if(b)b.hidden=true}
+async function sendComment(){
+  if(cm.busy||!state.detailId)return;
+  const pid=state.detailId,text=$("#cmText").value.trim(),box=$("#cmErr");
+  let err="";
+  if(!text)err="Komentar tidak boleh kosong.";
+  else if(text.length>1000)err="Komentar maksimal 1000 karakter.";
+  else if(!navigator.onLine)err="Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.";
+  if(err){box.textContent=err;box.hidden=false;return}
+  box.hidden=true;cm.busy=true;$("#cmSend").disabled=true;$("#cmSend").textContent="Mengirim...";
+  try{
+    const fb=await getFB();
+    if(!cm.id)cm.id=DataService.newCommentId(fb,pid);
+    await DataService.addComment(fb,pid,{content:text,parentId:cm.reply&&cm.reply.parentId,replyToId:cm.reply&&cm.reply.replyToId},cm.id);
+    cm.id=null;$("#cmText").value="";cancelReply();
+  }catch(x){
+    const unsure=!(x&&(x.pre||DEFINITE.has(x.code)));
+    if(!unsure)cm.id=null;
+    box.textContent=errText(x)+(unsure?" Status belum pasti. Tekan Kirim lagi; aman, komentar tidak akan ganda.":"");box.hidden=false;
+  }finally{cm.busy=false;$("#cmSend").disabled=false;$("#cmSend").textContent="Kirim komentar"}
+}
+function confirmDeleteComment(cid){
+  const c=state.comments.find(x=>x.id===cid),pid=state.detailId;if(!c||c.authorUid!==state.uid||!pid)return;
+  dialog("Hapus komentar ini?","Komentar akan dihapus permanen dan tidak dapat dibatalkan.",{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
+    const fb=await getFB();await DataService.deleteComment(fb,pid,cid);toast("Komentar dihapus");
+  }});
 }
 
 /* Menu postingan (tiga titik) */
@@ -357,40 +586,62 @@ function openMenu(btn,id){
 
 /* Buat dan edit diskusi (satu form) */
 const CATS=["Diskusi Umum","Teknologi & Informatika","Berbagi Pengetahuan","Event & Kegiatan","Pendidikan","Hobi"];
-const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found"]);
-const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum"};
+const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found","app/sb-load","app/bucket-missing","app/sb-denied","app/sb-failed","app/img-type","app/img-size","app/img-bad"]);
+const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum",img:null};
 const isEdit=()=>!!compose.editId;
 function renderCats(){$("#nCats").innerHTML=CATS.map(c=>`<button type="button" class="chip ${c===compose.cat?"on":""}" data-c="${esc(c)}" aria-pressed="${c===compose.cat}">${esc(c)}</button>`).join("")}
+function renderImg(){
+  const i=compose.img;
+  $("#nImg").innerHTML=i?`<div class="prev"><img src="${esc(i.url)}" alt="Pratinjau gambar"><button type="button" class="prm" id="nRm" aria-label="Hapus gambar">${XI}</button></div>`:'<button type="button" class="btn alt" id="nPick">Pilih gambar</button>';
+}
+function setImg(n){
+  const o=compose.img;
+  if(o&&o.kind==="new"){URL.revokeObjectURL(o.url);if(o.uploaded)ImageService.remove(o.uploaded.path)}
+  compose.img=n;renderImg();
+}
+function detachImg(){const o=compose.img;if(o&&o.kind==="new")URL.revokeObjectURL(o.url);compose.img=null}
+async function onFile(){
+  const f=$("#nFile").files[0];$("#nFile").value="";if(!f)return;
+  const box=$("#nErr");
+  try{
+    const r=await ImageService.prepare(f);
+    setImg({kind:"new",blob:r.blob,ext:r.ext,url:URL.createObjectURL(r.blob),uploaded:null});box.hidden=true;
+  }catch(x){box.textContent=errText(x);box.hidden=false}
+}
 function updCnt(){$("#nTc").textContent=$("#nTitle").value.length+"/120";$("#nBc").textContent=$("#nBody").value.length+"/5000"}
 function pubLabel(){if(compose.posting)return isEdit()?"Menyimpan...":"Memublikasikan...";if(compose.uncertain)return "Periksa & kirim ulang";return isEdit()?"Simpan Perubahan":"Publikasikan"}
 function setPosting(b){compose.posting=b;$("#nPub").disabled=b;$("#nCancel").disabled=b;$("#nBack").disabled=b;$("#nPub").textContent=pubLabel()}
 function setLock(b){compose.uncertain=b;$("#nTitle").readOnly=b;$("#nBody").readOnly=b;$("#nPub").textContent=pubLabel()}
-function resetCompose(){
-  Object.assign(compose,{cat:"",id:null,editId:null,orig:null});
+function resetCompose(keepUpload){
+  const o=compose.img;
+  if(o&&o.kind==="new"){URL.revokeObjectURL(o.url);if(o.uploaded&&!keepUpload)ImageService.remove(o.uploaded.path)}
+  Object.assign(compose,{cat:"",id:null,editId:null,orig:null,img:null});
   $("#nTitle").value="";$("#nBody").value="";$("#nErr").hidden=true;$("#nHead").textContent="Buat diskusi";
-  setLock(false);updCnt();renderCats();setPosting(false);
+  setLock(false);updCnt();renderCats();renderImg();setPosting(false);
 }
+const imgSig=()=>compose.img?(compose.img.kind==="new"?"new":compose.img.path||""):"";
 function composeDirty(){
-  if(isEdit()){const o=compose.orig;return compose.cat!==o.category||$("#nTitle").value.trim()!==o.title||$("#nBody").value.trim()!==o.content}
-  return !!(compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim());
+  if(isEdit()){const o=compose.orig;return compose.cat!==o.category||$("#nTitle").value.trim()!==o.title||$("#nBody").value.trim()!==o.content||imgSig()!==(o.imagePath||"")}
+  return !!(compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim()||compose.img);
 }
 function openCompose(){setSearch(false);closeMenu();if(isEdit())resetCompose();go("new")}
 function openEdit(id){
   const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
   const from=state.view==="detail"?"detail":"forum";
   setSearch(false);resetCompose();
-  Object.assign(compose,{editId:id,orig:{category:p.category,title:p.title,content:p.content},cat:p.category,from});
+  Object.assign(compose,{editId:id,orig:{category:p.category,title:p.title,content:p.content,imagePath:safeImg(p.imageURL)?p.imagePath:null},cat:p.category,from});
+  if(safeImg(p.imageURL)&&p.imagePath)compose.img={kind:"old",url:p.imageURL,path:p.imagePath};
   $("#nTitle").value=p.title;$("#nBody").value=p.content;$("#nHead").textContent="Edit diskusi";
-  updCnt();renderCats();setPosting(false);go("new");
+  updCnt();renderCats();renderImg();setPosting(false);go("new");
 }
 function leaveCompose(){
   const to=isEdit()&&compose.from==="detail"&&state.detailId?"detail":"forum";
-  resetCompose();go(to);if(to==="detail")refreshDetail();
+  resetCompose(compose.uncertain);go(to);if(to==="detail")refreshDetail();
 }
 function cancelCompose(){
   if(compose.posting)return;
   if(compose.uncertain){dialog("Tutup form?","Status postingan belum pasti dan mungkin sudah tersimpan. Periksa feed sebelum menulis ulang.",{ok:"Tutup form",cancel:"Kembali",onOk:leaveCompose});return}
-  if(composeDirty())dialog(isEdit()?"Buang perubahan?":"Buang diskusi ini?",isEdit()?"Perubahan yang belum disimpan akan hilang.":"Judul dan isi yang sudah Anda tulis akan hilang.",{ok:"Buang",cancel:isEdit()?"Lanjut mengedit":"Lanjut menulis",onOk:leaveCompose});
+  if(composeDirty())dialog(isEdit()?"Buang perubahan?":"Buang diskusi ini?",isEdit()?"Perubahan yang belum disimpan akan hilang.":"Judul, isi, dan gambar yang sudah Anda siapkan akan hilang.",{ok:"Buang",cancel:isEdit()?"Lanjut mengedit":"Lanjut menulis",onOk:leaveCompose});
   else leaveCompose();
 }
 async function publish(){
@@ -410,13 +661,20 @@ async function publish(){
   const hint=setTimeout(()=>{if(compose.posting)$("#nPub").textContent="Menunggu server..."},8000);
   try{
     const fb=await getFB();
+    let image;                       /* undefined = tidak berubah, null = hapus, objek = gambar baru */
+    const im=compose.img;
+    if(im&&im.kind==="new"){
+      if(!im.uploaded){$("#nPub").textContent="Mengunggah gambar...";im.uploaded=await ImageService.upload(fb,im.blob,im.ext)}
+      image=im.uploaded;
+    }else if(!im&&isEdit()&&compose.orig.imagePath)image=null;
     if(isEdit()){
-      await DataService.updatePost(fb,compose.editId,{category:compose.cat,title,content});
-      leaveCompose();toast("Perubahan disimpan");
+      await DataService.updatePost(fb,compose.editId,{category:compose.cat,title,content,image});
+      if(compose.orig.imagePath&&image!==undefined)ImageService.remove(compose.orig.imagePath);
+      detachImg();leaveCompose();toast("Perubahan disimpan");
     }else{
       if(!compose.id)compose.id=DataService.newId(fb);
-      await DataService.createPost(fb,{category:compose.cat,title,content},compose.id);
-      resetCompose();go("forum");toast("Diskusi dipublikasikan");
+      await DataService.createPost(fb,{category:compose.cat,title,content,image},compose.id);
+      detachImg();resetCompose();go("forum");toast("Diskusi dipublikasikan");
     }
   }catch(x){
     const unsure=!isEdit()&&!(x&&(x.pre||DEFINITE.has(x.code)));
@@ -433,6 +691,7 @@ function confirmDelete(id){
     const fb=await getFB();
     state.deletedByMe=id;
     await DataService.deletePost(fb,id);
+    if(p.imagePath&&safeImg(p.imageURL))ImageService.remove(p.imagePath);
     toast("Postingan dihapus");
     if(state.view==="detail"&&state.detailId===id){state.detailId=null;go("forum")}
   }});
@@ -446,6 +705,7 @@ function go(v){
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#main").scrollTop=0;
+  syncDetail();
 }
 function setSearch(open){
   const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
@@ -472,6 +732,20 @@ $("#mDel").addEventListener("click",()=>{const id=menuId;closeMenu();if(id)confi
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest(".kebab"))closeMenu()});
 $("#main").addEventListener("scroll",closeMenu,{passive:true});
 window.addEventListener("resize",closeMenu);
+$("#nImg").addEventListener("click",e=>{if(compose.uncertain||compose.posting)return;if(e.target.closest("#nPick"))$("#nFile").click();else if(e.target.closest("#nRm"))setImg(null)});
+$("#nFile").addEventListener("change",onFile);
+$("#detailBody").addEventListener("click",e=>{
+  if(e.target.closest("#likeBtn")){onLike();return}
+  const im=e.target.closest("[data-lb]");if(im){$("#lbImg").src=im.dataset.lb;$("#lb").hidden=false;$("#lbX").focus()}
+});
+$("#lb").addEventListener("click",()=>{$("#lb").hidden=true;$("#lbImg").removeAttribute("src")});
+$("#cmList").addEventListener("click",e=>{
+  const r=e.target.closest("[data-reply]");if(r){startReply(r.dataset.reply);return}
+  const d=e.target.closest("[data-delc]");if(d)confirmDeleteComment(d.dataset.delc);
+});
+$("#rpX").addEventListener("click",cancelReply);
+$("#cmSend").addEventListener("click",sendComment);
+$("#cmText").addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300));
 $("#all").addEventListener("click",()=>{state.filter="Semua";$("#q").value="";renderChips();renderFeed()});
 $("#feed").addEventListener("click",e=>{
   const k=e.target.closest(".kebab");
@@ -493,7 +767,7 @@ $("#dOk").addEventListener("click",async()=>{
   finally{dlgBusy=false;$("#dOk").disabled=false;$("#dNo").disabled=false}
 });$("#dNo").addEventListener("click",closeDialog);
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim"&&!dlgBusy)closeDialog()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on")){if(!dlgBusy)closeDialog()}else if(!$("#menu").hidden)closeMenu();else if($("#sbar").classList.contains("on"))setSearch(false)});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on")){if(!dlgBusy)closeDialog()}else if(!$("#lb").hidden){$("#lb").hidden=true}else if(!$("#menu").hidden)closeMenu();else if($("#sbar").classList.contains("on"))setSearch(false)});
 
 /* Tinggi bottom nav diukur agar konten tidak pernah tertutup */
 function syncNav(){const n=$("#nav");if(n)document.documentElement.style.setProperty("--nav-h",(n.offsetHeight+8)+"px")}
@@ -540,7 +814,14 @@ const MSG={
  "aborted":"Penyimpanan terhenti. Coba lagi.",
  "deadline-exceeded":"Server terlalu lama merespons. Coba lagi.",
  "app/no-profile":"Profil belum tersedia. Keluar lalu masuk lagi.",
- "app/no-user":"Sesi berakhir. Masuk kembali."
+ "app/no-user":"Sesi berakhir. Masuk kembali.",
+ "app/img-type":"Format gambar harus JPG, PNG, atau WebP.",
+ "app/img-size":"Ukuran gambar terlalu besar (maksimal 8 MB; hasil kompresi maksimal 2 MB).",
+ "app/img-bad":"File gambar tidak dapat dibaca.",
+ "app/sb-load":"Layanan penyimpanan gambar gagal dimuat. Periksa koneksi.",
+ "app/bucket-missing":"Bucket post-images belum dibuat di Supabase (lihat panduan).",
+ "app/sb-denied":"Upload ditolak Supabase. Pastikan Third-Party Auth Firebase, claim role, dan Storage policies sudah dipasang (lihat panduan).",
+ "app/sb-failed":"Upload gambar gagal. Coba lagi."
 };
 const errText=e=>MSG[e&&e.code]||("Terjadi kesalahan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.");
 
@@ -580,13 +861,13 @@ function avatarHTML(u){
   const ok=typeof u.photoURL==="string"&&/^https:\/\//.test(u.photoURL);
   return ok?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" data-i="${esc(initial(u))}">`:esc(initial(u));
 }
-document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.i&&t.parentNode)t.parentNode.textContent=t.dataset.i},true);
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName!=="IMG")return;if(t.dataset.i&&t.parentNode)t.parentNode.textContent=t.dataset.i;else if(t.dataset.hide)t.style.display="none"},true);
 function renderProfile(u,p){
   const name=p.displayName||(u.email||"Pengguna").split("@")[0];
   $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:name,email:u.email,photoURL:p.photoURL})}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
 }
 function enterApp(u,p,fb){
-  state.uid=u.uid;
+  state.uid=u.uid;FB=fb;
   const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
   $("#greet").textContent="Halo, "+first+"!";
   renderProfile(u,p);
@@ -594,9 +875,9 @@ function enterApp(u,p,fb){
   setBusy(false);go("forum");startFeed(fb);
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopFeed();resetCompose();$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopDetail();stopFeed();resetCompose();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
-  stopFeed();
+  stopFeed();stopDetail();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
