@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5D900">
+<title>Prampass Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
+<style>
+:root{
+  --primary:#F5D900;--secondary:#E9B900;--dark:#381609;--border:#29251C;
+  --bg:#FAFAF7;--surface:#FFFFFF;--text:#29251C;--text2:#77736A;
+  --success:#248A51;--danger:#D83A32;--shadow:#29251C;--on-primary:#381609;--nav-active:#FFFFFF;
+  --r-sm:8px;--r-md:12px;--r-lg:14px;--r-xl:18px;--r-pill:999px;
+  --bw:2px;--sh:3px 3px 0 var(--shadow);--sh-lg:4px 4px 0 var(--shadow);--nav-h:64px;
+  --font:'Google Sans Flex','Google Sans','Product Sans',Roboto,system-ui,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1B1812;--surface:#26221A;--text:#F4F1E8;--text2:#A8A296;--border:#F5D900;--shadow:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1B1812;--surface:#26221A;--text:#F4F1E8;--text2:#A8A296;--border:#F5D900;--shadow:#000;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-weight:400;font-size:15px;line-height:1.35;overflow:hidden}
+button,input{font-family:inherit;color:inherit}
+button{font-weight:500;cursor:pointer}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{padding:12px 12px 6px 16px;display:flex;align-items:center;gap:2px}
+.logo{flex:1;min-width:0;font-weight:700;font-size:28px;letter-spacing:-.8px}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;position:relative;border-radius:50%}
+.ibtn.pri{background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);box-shadow:2px 2px 0 var(--shadow);margin-left:4px;transition:transform .08s,box-shadow .08s}
+.ibtn.pri:active,.chip:active,.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--shadow)}
+.dot{position:absolute;top:4px;right:4px;min-width:16px;height:16px;padding:0 3px;border-radius:var(--r-pill);background:var(--primary);color:var(--on-primary);border:1.5px solid var(--border);font-size:10px;font-weight:700;display:grid;place-items:center}
+.search{margin:2px 16px 10px;display:none;align-items:center;gap:8px;padding:0 14px;height:48px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-pill)}
+.search.on{display:flex}
+.search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:16px}
+.search input::placeholder{color:var(--text2)}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 16px calc(var(--nav-h) + 28px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view{display:none}.view.on{display:block}
+.hero{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:14px;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh-lg)}
+.hero svg{width:40px;height:40px;stroke-width:1.8}
+.hero b{display:block;font-size:20px;font-weight:700}
+.hero span{font-size:13px;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 4px 12px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:var(--r-pill);border:var(--bw) solid var(--border);background:var(--surface);box-shadow:2px 2px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.chip.on{background:var(--primary);color:var(--on-primary);font-weight:700}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px}
+.sec h2{margin:0;font-size:21px;font-weight:700}
+.link{background:none;border:0;padding:10px 0 10px 10px;font-size:13px}
+.card{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.av{width:48px;height:48px;border-radius:50%;border:var(--bw) solid var(--border);background:var(--primary);color:var(--on-primary);display:grid;place-items:center;flex:none}
+.body{flex:1;min-width:0}
+.top,.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.who{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{font-size:13px;color:var(--text2);flex:none}
+.row{margin-top:2px}
+.snip{color:var(--text2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{min-width:24px;height:24px;padding:0 6px;border-radius:50%;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.empty{text-align:center;padding:48px 20px;color:var(--text2)}
+.empty b{display:block;color:var(--text);font-size:17px;font-weight:700;margin-bottom:6px}
+.empty svg{width:44px;height:44px;margin-bottom:10px;color:var(--text)}
+.subhead{display:flex;align-items:center;gap:6px;margin:0 -8px 4px}
+.subhead h2{margin:0;font-size:21px;font-weight:700}
+.note{margin:12px 0 0;font-size:12px;color:var(--text2);text-align:center}
+nav{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--primary);border:var(--bw) solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh);padding:5px;z-index:6}
+nav button{background:none;border:var(--bw) solid transparent;border-radius:var(--r-lg);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:700;color:var(--dark);min-height:52px;padding:4px 0;position:relative}
+nav button.on{background:var(--nav-active);border-color:var(--border)}
+nav .dot{top:2px;right:calc(50% - 22px);background:var(--danger);color:#fff}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav-h) + 22px);background:var(--dark);color:#fff;border:var(--bw) solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh);padding:12px 14px;font-weight:500;z-index:9;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}
+.toast.show{opacity:1;transform:none}
+.scrim{position:absolute;inset:0;background:rgba(41,37,28,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+.scrim.on{display:flex}
+.dlg{width:100%;max-width:340px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh-lg);padding:18px}
+.dlg h3{margin:0 0 6px;font-size:18px;font-weight:700}
+.dlg p{margin:0 0 16px;color:var(--text2)}
+.btn{display:block;width:100%;min-height:46px;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);border-radius:var(--r-pill);box-shadow:var(--sh);font-size:15px;transition:transform .08s,box-shadow .08s}
+.sk{height:68px;margin-bottom:10px;border:var(--bw) solid var(--border);border-radius:var(--r-lg);background:linear-gradient(90deg,var(--surface) 25%,var(--bg) 50%,var(--surface) 75%);background-size:200% 100%;animation:sh 1.2s infinite;opacity:.6}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+.acts{display:grid;gap:10px}
+.btn.alt{background:var(--surface);color:var(--text)}
+.btn.out{background:var(--surface);color:var(--danger);border-color:var(--danger);margin-top:14px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);color:var(--text)}
+.spin{width:22px;height:22px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.boot,.login{position:absolute;inset:0;z-index:30;background:var(--bg)}
+.boot{z-index:40;display:grid;place-items:center;align-content:center;gap:18px}
+.boot .logo{flex:none;font-size:34px}
+.login{display:flex;align-items:center;padding:24px;overflow-y:auto}
+.login-in{width:100%}
+.login .logo{margin-bottom:20px;font-size:36px}
+.errbox{margin:14px 0 0;padding:10px 12px;background:var(--surface);border:var(--bw) solid var(--danger);border-radius:var(--r-md);color:var(--danger);font-weight:500;font-size:14px}
+.acct{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:20px 16px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh-lg);margin-top:8px}
+.acct b{font-size:20px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.acct span{color:var(--text2);font-size:14px;max-width:100%;overflow-wrap:anywhere}
+.avl{width:88px;height:88px;border-radius:50%;border:var(--bw) solid var(--border);background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:36px;font-weight:700;overflow:hidden;margin-bottom:10px}
+.avl img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="logo">Prampass.</div>
+    <button class="ibtn" id="bSearch" aria-label="Cari" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+    <button class="ibtn" id="bChat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg></button>
+    <button class="ibtn" id="bNotif" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="notifDot">3</span></button>
+    <button class="ibtn pri" id="bNew" aria-label="Buat postingan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+  <label class="search" id="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Cari diskusi, komunitas, atau anggota..." autocomplete="off"></label>
+
+  <main id="main">
+    <section class="view on" id="v-forum">
+      <div class="hero"><svg viewBox="0 0 24 24"><path d="m3 11 15-7v16L3 13Z"/><path d="M7 14v5a2 2 0 0 0 4 0v-3.5"/></svg><div><b id="greet">Halo, Passone!</b><span>Selamat datang di Prampass Forum.</span></div></div>
+      <div class="chips" id="chips"></div>
+      <div class="sec"><h2 id="secT">Diskusi Terbaru</h2><button class="link" id="all">Lihat semua ›</button></div>
+      <div id="feed"></div>
+      <p class="note">Data diskusi masih contoh lokal. Diskusi dari Firestore dibuat di Tahap 3.</p>
+    </section>
+    <section class="view" id="v-act"></section>
+    <section class="view" id="v-com"></section>
+    <section class="view" id="v-pro"></section>
+    <section class="view" id="v-chat">
+      <div class="subhead"><button class="ibtn" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Chat</h2></div>
+      <div class="empty"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg><b>Belum ada percakapan</b>Chat pribadi antaranggota dibuat di Tahap 5.</div>
+    </section>
+  </main>
+
+  <nav id="nav">
+    <button data-v="forum" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 12.5h5"/></svg>Forum</button>
+    <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot">3</span>Aktivitas</button>
+    <button data-v="com"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 6"/></svg>Komunitas</button>
+    <button data-v="pro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
+  </nav>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn" id="dOk">Mengerti</button><button class="btn alt" id="dNo" hidden>Batal</button></div></div></div>
+  <div class="boot" id="boot" role="status" aria-label="Memuat"><div class="logo">Prampass.</div><div class="spin"></div></div>
+  <div class="login" id="login" hidden>
+    <div class="login-in">
+      <div class="logo">Prampass.</div>
+      <div class="hero"><svg viewBox="0 0 24 24"><path d="m3 11 15-7v16L3 13Z"/><path d="M7 14v5a2 2 0 0 0 4 0v-3.5"/></svg><div><b>Selamat datang!</b><span>Diskusi, komunitas, dan chat dalam satu aplikasi.</span></div></div>
+      <button class="btn gbtn" id="bGoogle"><svg viewBox="0 0 24 24" style="stroke:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span id="gTxt">Masuk dengan Google</span></button>
+      <p class="errbox" id="loginErr" role="alert" hidden></p>
+      <p class="note">Dengan masuk, Anda bergabung dengan komunitas Prampass Forum.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+"use strict";
+/* ===== 1. KONFIGURASI (Tahap 2: Firebase/Supabase dihubungkan di sini) ===== */
+const APP_CONFIG={mode:"live"};
+const firebaseConfig={
+  apiKey:"AIzaSyBBv_37qZ7jYY8WWZ0qCD-PRxxCi1Io8do",
+  authDomain:"prampasforum.firebaseapp.com",
+  databaseURL:"https://prampasforum-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"prampasforum",
+  storageBucket:"prampasforum.firebasestorage.app",
+  messagingSenderId:"619860407951",
+  appId:"1:619860407951:web:467fdf4d087bad533962fa"
+};
+const FB_VER="10.14.1";
+
+/* ===== 2. LAYANAN DATA =====
+   Semua pembacaan data lewat DataService. Pada Tahap 2-3 isi fungsi ini
+   diganti dengan query Firestore tanpa mengubah kode UI di bawah. */
+const IC={
+ chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg>',
+ pc:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9 20l1-4h4l1 4"/></svg>',
+ grp:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M6.5 20c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5M1.5 18c0-2.2 1.5-3.8 3.5-3.8M22.5 18c0-2.2-1.5-3.8-3.5-3.8"/></svg>',
+ cup:'<svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0ZM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2ZM4 19V5"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
+const DEMO_POSTS=[
+ {id:"d1",n:"Diskusi Umum",t:"Ada yang mau berbagi informasi?",i:"chat",tm:"19.55",b:12,age:5,l:34},
+ {id:"d2",n:"Teknologi & Informatika",t:"Bagaimana perkembangan AI?",i:"pc",tm:"19.42",b:5,age:18,l:71},
+ {id:"d3",n:"Berbagi Pengetahuan",t:"Aku mau berbagi materi baru",i:"grp",tm:"18.30",b:3,age:90,l:40},
+ {id:"d4",n:"Event & Kegiatan",t:"Classmeeting 2025 siap!",i:"cup",tm:"17.20",b:0,age:160,l:88},
+ {id:"d5",n:"Pendidikan",t:"Tips belajar menghadapi ujian akhir",i:"book",tm:"15.10",b:0,age:290,l:52},
+ {id:"d6",n:"Hobi",t:"Hunting foto sore ini, siapa ikut?",i:"cam",tm:"Kemarin",b:0,age:1500,l:23}];
+const DataService={
+  listPosts(){return new Promise(r=>setTimeout(()=>r(DEMO_POSTS.slice()),450))}
+};
+
+/* ===== 3. UTILITAS ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer=0;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),2200)}
+let lastFocus=null,dlgAction=null;
+function dialog(title,text,o={}){lastFocus=document.activeElement;$("#dT").textContent=title;$("#dP").textContent=text;$("#dOk").textContent=o.ok||"Mengerti";$("#dNo").hidden=!o.cancel;$("#dNo").textContent=o.cancel||"Batal";dlgAction=o.onOk||null;$("#scrim").classList.add("on");$("#dOk").focus()}
+function closeDialog(){dlgAction=null;$("#scrim").classList.remove("on");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+
+/* ===== 4. FORUM ===== */
+const FILTERS=["Semua","Terbaru","Populer","Mengikuti"];
+const state={filter:"Semua",posts:[],loading:true,view:"forum"};
+function renderChips(){$("#chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f===state.filter?"on":""}" data-f="${f}">${f}</button>`).join("")}
+function renderFeed(){
+  const feed=$("#feed");
+  if(state.loading){feed.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  const q=$("#q").value.trim().toLowerCase();
+  let list=state.posts.filter(p=>!q||(p.n+" "+p.t).toLowerCase().includes(q));
+  if(state.filter==="Terbaru")list.sort((a,b)=>a.age-b.age);
+  if(state.filter==="Populer")list.sort((a,b)=>b.l-a.l);
+  if(state.filter==="Mengikuti")list=[];
+  $("#secT").textContent=state.filter==="Populer"?"Diskusi Populer":"Diskusi Terbaru";
+  if(!list.length){const f=state.filter==="Mengikuti";feed.innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><b>${f?"Belum ada yang diikuti":"Diskusi tidak ditemukan"}</b>${f?"Ikuti komunitas atau anggota untuk melihat diskusi mereka di sini.":"Coba kata kunci lain atau ganti filter."}</div>`;return}
+  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}"><div class="av">${IC[p.i]||IC.chat}</div><div class="body"><div class="top"><span class="who">${esc(p.n)}</span><span class="time">${esc(p.tm)}</span></div><div class="row"><span class="snip">${esc(p.t)}</span>${p.b?`<span class="badge">${p.b}</span>`:""}</div></div></article>`).join("");
+}
+async function loadFeed(){
+  state.loading=true;renderFeed();
+  try{state.posts=await DataService.listPosts()}catch(e){state.posts=[];toast("Gagal memuat diskusi. Coba lagi.")}
+  state.loading=false;renderFeed();
+}
+
+/* ===== 5. NAVIGASI ===== */
+const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],com:["Komunitas","Daftar komunitas, anggota, dan diskusi komunitas akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
+Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Akan dibuat di tahap berikutnya.</div>`});
+function go(v){
+  state.view=v;
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  $("#main").scrollTop=0;
+}
+function setSearch(open){
+  const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
+  if(open){go("forum");$("#q").focus()}else if($("#q").value){$("#q").value="";renderFeed()}
+}
+
+/* ===== 6. EVENT ===== */
+$("#chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;state.filter=b.dataset.f;renderChips();renderFeed()});
+$("#q").addEventListener("input",renderFeed);
+$("#bSearch").addEventListener("click",()=>setSearch(!$("#sbar").classList.contains("on")));
+$("#bChat").addEventListener("click",()=>go("chat"));
+$("#bBack").addEventListener("click",()=>go("forum"));
+$("#bNotif").addEventListener("click",()=>go("act"));
+$("#bNew").addEventListener("click",()=>dialog("Buat postingan","Fitur membuat diskusi akan tersedia di Tahap 3."));
+$("#all").addEventListener("click",()=>{state.filter="Semua";$("#q").value="";renderChips();renderFeed()});
+$("#feed").addEventListener("click",e=>{if(e.target.closest(".card"))toast("Detail diskusi dibuat di Tahap 3")});
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
+$("#dOk").addEventListener("click",()=>{const f=dlgAction;closeDialog();if(f)f()});$("#dNo").addEventListener("click",closeDialog);
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeDialog()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on"))closeDialog();else if($("#sbar").classList.contains("on"))setSearch(false)});
+
+/* Tinggi bottom nav diukur agar konten tidak pernah tertutup */
+function syncNav(){const n=$("#nav");if(n)document.documentElement.style.setProperty("--nav-h",(n.offsetHeight+8)+"px")}
+if("ResizeObserver" in window)new ResizeObserver(syncNav).observe($("#nav"));
+window.addEventListener("resize",syncNav);
+
+/* Font: hanya memberi tahu di konsol; tampilan tetap memakai fallback jika gagal */
+if(document.fonts&&document.fonts.load)document.fonts.load('700 16px "Google Sans Flex"').then(f=>console.info(f.length?"Google Sans Flex dimuat":"Google Sans Flex tidak tersedia, memakai fallback")).catch(()=>{});
+
+/* ===== AUTENTIKASI (Firebase Auth + profil Firestore) ===== */
+let fbPromise=null;
+function getFB(){
+  if(!fbPromise){
+    fbPromise=(async()=>{
+      const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      let A,Au,F;
+      try{[A,Au,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")])}
+      catch(e){throw {code:"app/sdk-load"}}
+      const app=A.initializeApp(firebaseConfig);
+      const auth=Au.getAuth(app);
+      try{await Au.setPersistence(auth,Au.browserLocalPersistence)}catch(e){console.warn("Persistensi lokal tidak tersedia",e)}
+      const provider=new Au.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      return {Au,F,auth,db:F.getFirestore(app),provider};
+    })().catch(e=>{fbPromise=null;throw e});
+  }
+  return fbPromise;
+}
+const MSG={
+ "auth/popup-closed-by-user":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
+ "auth/cancelled-popup-request":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
+ "app/native-cancelled":"Login dibatalkan. Tekan tombol untuk mencoba lagi.",
+ "auth/network-request-failed":"Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.",
+ "app/sdk-load":"Firebase gagal dimuat. Periksa koneksi internet lalu coba lagi.",
+ "auth/unauthorized-domain":"Domain aplikasi ini belum diizinkan di Firebase (Authorized domains).",
+ "auth/operation-not-allowed":"Login Google belum diaktifkan di Firebase Console.",
+ "auth/user-disabled":"Akun ini dinonaktifkan.",
+ "auth/too-many-requests":"Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+ "auth/web-storage-unsupported":"Penyimpanan browser diblokir. Aktifkan cookie dan penyimpanan situs.",
+ "app/webview-unsupported":"Login Google tidak bisa dibuka di dalam WebView. Aplikasi Android perlu menyediakan jembatan login native (lihat panduan).",
+ "app/native-timeout":"Login Google tidak merespons. Coba lagi.",
+ "app/native-failed":"Login Google di aplikasi gagal. Coba lagi.",
+ "app/bad-origin":"Buka aplikasi lewat alamat http(s), bukan file://. Login Google tidak berjalan dari file lokal.",
+ "permission-denied":"Profil gagal dibuat: aturan Firestore menolak akses. Pasang Security Rules dari panduan.",
+ "unavailable":"Server tidak dapat dijangkau. Periksa koneksi lalu coba lagi."
+};
+const errText=e=>MSG[e&&e.code]||("Terjadi kesalahan"+(e&&e.code?" ("+e.code+")":"")+". Coba lagi.");
+
+/* Android WebView: Google memblokir OAuth di WebView, jadi memakai jembatan native */
+const UA=navigator.userAgent;
+const IS_WEBVIEW=/; wv\)/.test(UA)||(/Android/.test(UA)&&/Version\/\d/.test(UA));
+let nativeWait=null;
+window.PrampassAuth={onNativeResult(idToken,errorCode){
+  if(!nativeWait)return;const w=nativeWait;nativeWait=null;clearTimeout(w.t);
+  if(idToken)w.res(String(idToken));else w.rej({code:errorCode==="cancelled"?"app/native-cancelled":"app/native-failed"});
+}};
+function nativeToken(){return new Promise((res,rej)=>{
+  const t=setTimeout(()=>{nativeWait=null;rej({code:"app/native-timeout"})},120000);
+  nativeWait={res,rej,t};
+  try{window.PrampassNative.signInWithGoogle()}catch(e){clearTimeout(t);nativeWait=null;rej({code:"app/native-failed"})}
+})}
+
+/* Profil: dibuat sekali (dokumen = UID), tidak ditulis ulang saat login berikutnya */
+async function ensureProfile(fb,user){
+  const ref=fb.F.doc(fb.db,"profiles",user.uid);
+  await fb.F.runTransaction(fb.db,async tx=>{
+    if((await tx.get(ref)).exists())return;
+    tx.set(ref,{uid:user.uid,displayName:(user.displayName||(user.email||"Pengguna").split("@")[0]).slice(0,80),email:user.email||"",photoURL:user.photoURL||null,createdAt:fb.F.serverTimestamp(),updatedAt:fb.F.serverTimestamp()});
+  });
+}
+
+/* Tampilan auth */
+let sessionUid=null,pendingErr="",busy=false;
+const shell=()=>document.querySelectorAll("header,main,nav");
+function setBusy(b){busy=b;const g=$("#bGoogle");g.disabled=b;g.setAttribute("aria-busy",String(b));$("#gTxt").textContent=b?"Menghubungkan...":"Masuk dengan Google"}
+function showLogin(msg){
+  if(msg)pendingErr=msg;
+  $("#boot").hidden=true;$("#login").hidden=false;shell().forEach(x=>x.inert=true);setBusy(false);
+  const e=$("#loginErr");e.textContent=pendingErr;e.hidden=!pendingErr;pendingErr="";
+}
+const initial=u=>((u.displayName||u.email||"P").trim()[0]||"P").toUpperCase();
+function avatarHTML(u){
+  const ok=typeof u.photoURL==="string"&&/^https:\/\//.test(u.photoURL);
+  return ok?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" data-i="${esc(initial(u))}">`:esc(initial(u));
+}
+document.addEventListener("error",e=>{const t=e.target;if(t.tagName==="IMG"&&t.dataset.i&&t.parentNode)t.parentNode.textContent=t.dataset.i},true);
+function renderProfile(u){
+  const name=u.displayName||(u.email||"Pengguna").split("@")[0];
+  $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML(u)}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
+}
+function enterApp(u){
+  const first=(u.displayName||"").trim().split(/\s+/)[0]||"Passone";
+  $("#greet").textContent="Halo, "+first+"!";
+  renderProfile(u);
+  $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
+  setBusy(false);go("forum");loadFeed();
+}
+async function onUser(fb,user){
+  if(!user){sessionUid=null;showLogin();return}
+  if(sessionUid===user.uid)return;
+  sessionUid=user.uid;
+  try{await ensureProfile(fb,user)}
+  catch(e){
+    sessionUid=null;pendingErr=errText(e);
+    try{await fb.Au.signOut(fb.auth)}catch(_){showLogin()}
+    return;
+  }
+  enterApp(user);
+}
+async function signIn(){
+  if(busy)return;
+  setBusy(true);$("#loginErr").hidden=true;
+  try{
+    const fb=await getFB();
+    if(IS_WEBVIEW){
+      if(!window.PrampassNative)throw {code:"app/webview-unsupported"};
+      const idToken=await nativeToken();
+      await fb.Au.signInWithCredential(fb.auth,fb.Au.GoogleAuthProvider.credential(idToken));
+    }else{
+      if(!/^https?:$/.test(location.protocol))throw {code:"app/bad-origin"};
+      try{await fb.Au.signInWithPopup(fb.auth,fb.provider)}
+      catch(e){
+        if(e.code==="auth/popup-blocked"){await fb.Au.signInWithRedirect(fb.auth,fb.provider);return}
+        throw e;
+      }
+    }
+  }catch(e){showLogin(errText(e))}
+}
+async function logout(){
+  try{const fb=await getFB();await fb.Au.signOut(fb.auth);go("forum");$("#q").value="";setSearch(false)}
+  catch(e){toast("Gagal keluar. Coba lagi.")}
+}
+$("#bGoogle").addEventListener("click",signIn);
+$("#v-pro").addEventListener("click",e=>{if(e.target.closest("#bOut"))dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout})});
+async function initAuth(){
+  try{
+    const fb=await getFB();
+    fb.Au.onAuthStateChanged(fb.auth,u=>{onUser(fb,u)},e=>showLogin(errText(e)));
+    fb.Au.getRedirectResult(fb.auth).catch(e=>{pendingErr=errText(e);if(!sessionUid)showLogin()});
+  }catch(e){showLogin(errText(e))}
+}
+
+shell().forEach(x=>x.inert=true);
+renderChips();syncNav();initAuth();
+</script>
+</body>
+</html>
