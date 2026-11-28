@@ -624,7 +624,7 @@ function composeDirty(){
   if(isEdit()){const o=compose.orig;return compose.cat!==o.category||$("#nTitle").value.trim()!==o.title||$("#nBody").value.trim()!==o.content||imgSig()!==(o.imagePath||"")}
   return !!(compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim()||compose.img);
 }
-function openCompose(){setSearch(false);closeMenu();if(isEdit())resetCompose();go("new")}
+function openCompose(){setSearch(false);closeMenu();if(isEdit())resetCompose();renderImg();go("new")}
 function openEdit(id){
   const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
   const from=state.view==="detail"?"detail":"forum";
@@ -917,7 +917,7 @@ async function initAuth(){
 }
 
 shell().forEach(x=>x.inert=true);
-renderChips();renderCats();syncNav();initAuth();
+renderChips();renderCats();renderImg();syncNav();initAuth();
 </script>
 </body>
 </html>
