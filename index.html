@@ -375,6 +375,20 @@ nav button:active{background:var(--nav-active)}
 .emsep::before,.emsep::after{content:"";flex:1;height:2px;background:var(--border);opacity:.25}
 .emlinks{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .lnk{background:none;border:0;padding:10px 0;font:inherit;font-size:13px;text-decoration:underline;color:var(--text);min-height:40px}
+
+/* ===== STAGE 11A: logo welcome, badge Developer, blokir ===== */
+.hero .hlogo{flex:none;width:auto;height:56px;aspect-ratio:232/256;object-fit:contain;display:block;stroke:none}
+.dvb{display:inline-flex;align-items:center;margin-left:6px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:16px;background:#381609;color:#F5D900;border:2px solid #29251C;border-radius:6px;box-shadow:1px 1px 0 #29251C;vertical-align:middle;white-space:nowrap;font-style:normal}
+.who .dvb,.top .dvb{font-size:9px;line-height:14px}
+.brow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--text2)}
+.brow:first-child{border-top:0}
+.brow .av{flex:none;width:40px;height:40px;font-size:16px}
+.brow .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .chip{flex:none}
+.crblk{margin:0;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;background:var(--surface);border-top:var(--bw) solid var(--border)}
+.crblk span{flex:1}
+.pusr-act{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.av[data-uid],.who[data-uid]{cursor:pointer}
 </style>
 <script>
 /* STAGE 10: skeleton reusable + feedback animasi (kelas biasa, tanpa framework) */
@@ -414,7 +428,7 @@ document.addEventListener('click',function(e){
 
   <main id="main">
     <section class="view on" id="v-forum">
-      <div class="hero"><svg viewBox="0 0 24 24"><path d="m3 11 15-7v16L3 13Z"/><path d="M7 14v5a2 2 0 0 0 4 0v-3.5"/></svg><div><b id="greet">Halo, Passone!</b><span>Selamat datang di Prampass Forum.</span></div></div>
+      <div class="hero"><img class="hlogo" src="data:image/webp;base64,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" alt="Logo Prampass" width="51" height="56" decoding="async"><div><b id="greet">Halo, Passone!</b><span>Selamat datang di Prampass Forum.</span></div></div>
       <div class="chips" id="chips"></div>
       <div class="sec"><h2 id="secT">Diskusi Terbaru</h2><button class="link" id="all">Lihat semua ›</button></div>
       <div id="feed"></div>
@@ -475,6 +489,14 @@ document.addEventListener('click',function(e){
       <div class="subhead"><button class="ibtn" id="psBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Pengaturan</h2></div>
       <div id="psBody"></div>
     </section>
+    <section class="view" id="v-pblk">
+      <div class="subhead"><button class="ibtn" id="pbBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Pengguna diblokir</h2></div>
+      <div id="pbBody"></div>
+    </section>
+    <section class="view" id="v-pusr">
+      <div class="subhead"><button class="ibtn" id="puBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Profil pengguna</h2></div>
+      <div id="puBody"></div>
+    </section>
     <section class="view" id="v-new">
       <div class="subhead"><button class="ibtn" id="nBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2 id="nHead">Buat diskusi</h2></div>
       <span class="lbl" id="nCatL">Kategori</span>
@@ -514,7 +536,8 @@ document.addEventListener('click',function(e){
       <div id="chRes"></div>
     </section>
     <section class="view" id="v-chatroom">
-      <div class="crhead"><button class="ibtn" id="crBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="av" id="crAv"></div><div class="body"><div class="who" id="crName"></div><div class="crst" id="crStatus" aria-live="polite"></div></div></div>
+      <div class="crhead"><button class="ibtn" id="crBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="av" id="crAv"></div><div class="body"><div class="who" id="crName"></div><div class="crst" id="crStatus" aria-live="polite"></div></div><button class="ibtn" id="crBlockBtn" aria-label="Blokir pengguna"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></button></div>
+      <div class="crblk" id="crBlk" role="status" hidden><span>Anda memblokir pengguna ini. Buka blokir untuk mengirim pesan.</span><button type="button" class="chip on" id="crUnblk">Buka blokir</button></div>
       <div class="crnet" id="crNet" role="status" hidden></div>
       <div class="crwrap"><div class="crmsgs" id="crMsgs" role="log" aria-label="Pesan"></div><button type="button" class="chip on crdown" id="crDown" hidden>Pesan baru ↓</button></div>
       <div class="crreply" id="crReply" hidden><button type="button" class="qt" id="crReplyGo"><b id="crReplyName"></b><span id="crReplyText"></span></button><button type="button" class="ibtn" id="crReplyX" aria-label="Batal balas"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -550,7 +573,7 @@ document.addEventListener('click',function(e){
     </section>
   </main>
 
-  <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="mEdit">Edit Postingan</button><button role="menuitem" id="mDel" class="dng">Hapus Postingan</button></div>
+  <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="mEdit">Edit Postingan</button><button role="menuitem" id="mDel" class="dng">Hapus Postingan</button><button role="menuitem" id="mBlock" class="dng">Blokir Pengguna</button></div>
   <nav id="nav">
     <button data-v="forum" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 12.5h5"/></svg>Forum</button>
     <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="actDot" hidden></span>Aktivitas</button>
@@ -905,6 +928,125 @@ let lastFocus=null,dlgAction=null,dlgKeep=false,dlgBusy=false,dlgBusyLabel="";
 function dialog(title,text,o={}){lastFocus=document.activeElement;$("#dT").textContent=title;$("#dP").textContent=text;$("#dOk").textContent=o.ok||"Mengerti";$("#dNo").hidden=!o.cancel;$("#dNo").textContent=o.cancel||"Batal";dlgAction=o.onOk||null;dlgKeep=!!o.keep;dlgBusy=false;dlgBusyLabel=o.busy||"Memproses...";$("#dOk").disabled=false;$("#dNo").disabled=false;$("#dOk").classList.toggle("danger",!!o.danger);$("#scrim").classList.add("on");$("#dOk").focus()}
 function closeDialog(){dlgAction=null;dlgKeep=false;$("#scrim").classList.remove("on");if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 
+
+/* ===== STAGE 11A: BLOKIR PENGGUNA (berbasis UID), BADGE DEVELOPER, PROFIL PENGGUNA LAIN =====
+   Sumber kebenaran blokir: Firestore blocks/{uid_pemblokir}/users/{uid_diblokir} (hanya pemilik).
+   Pemblokiran berlaku DUA ARAH di Firestore Rules (chat, komentar, like, notifikasi). Cermin RTDB blocks/{uid}/{target}
+   dipakai Rules RTDB untuk undangan Live. Badge Developer: koleksi badges/{uid} (tulis hanya via console/backend). */
+const Bdg=(()=>{
+  let devs=new Set(),unsub=null,gen=0;
+  const h=uid=>uid&&devs.has(uid)?'<span class="dvb" title="Developer Prampass">Developer</span>':"";
+  function start(fb){stop();const g=++gen;
+    try{unsub=fb.F.onSnapshot(fb.F.collection(fb.db,"badges"),s=>{if(g!==gen)return;devs=new Set(s.docs.filter(d=>d.data().developer===true).map(d=>d.id));document.dispatchEvent(new Event("blkchange"))},e=>console.warn("badge",e))}catch(e){console.warn(e)}}
+  function stop(){gen++;if(unsub){try{unsub()}catch(e){}unsub=null}devs=new Set()}
+  return {h,start,stop,has:u=>devs.has(u)};
+})();
+const Blk=(()=>{
+  let set=new Set(),unsub=null,gen=0,ready=false,mirrored="";
+  const fire=()=>document.dispatchEvent(new Event("blkchange"));
+  async function mirror(ids,me){
+    const key=ids.slice().sort().join(",");if(key===mirrored)return;
+    try{const {R,rdb}=await getRT(),o={};ids.forEach(i=>{o[i]=true});await R.set(R.ref(rdb,"blocks/"+me),ids.length?o:null);mirrored=key}
+    catch(e){console.warn("cermin blokir RTDB",e)}
+  }
+  function start(fb,me){stop();const g=++gen;
+    try{unsub=fb.F.onSnapshot(fb.F.collection(fb.db,"blocks",me,"users"),s=>{if(g!==gen)return;set=new Set(s.docs.map(d=>d.id));ready=true;fire();mirror([...set],me)},e=>console.warn("blokir",e))}catch(e){console.warn(e)}}
+  function stop(){gen++;if(unsub){try{unsub()}catch(e){}unsub=null}set=new Set();ready=false;mirrored=""}
+  const has=u=>!!u&&set.has(u);
+  const list=()=>[...set];
+  async function block(uid){
+    if(!FB||!state.uid||!uid||uid===state.uid||set.has(uid))return;
+    await FB.F.setDoc(FB.F.doc(FB.db,"blocks",state.uid,"users",uid),{blockedUid:uid,createdAt:FB.F.serverTimestamp()});
+  }
+  async function unblock(uid){
+    if(!FB||!state.uid||!uid)return;
+    await FB.F.deleteDoc(FB.F.doc(FB.db,"blocks",state.uid,"users",uid));
+  }
+  const fail=e=>toast(e&&e.code==="permission-denied"?"Gagal. Pastikan Firestore Rules Tahap 11A sudah dipasang.":"Gagal memproses. Coba lagi.",3200);
+  function confirmBlock(uid,name){
+    if(!uid||uid===state.uid)return;name=name||"pengguna ini";
+    dialog("Blokir "+name+"?","Anda dan "+name+" tidak dapat saling mengirim pesan, menyukai, atau berkomentar pada konten satu sama lain. Postingan dan komentarnya disembunyikan dari tampilan Anda. Konten lama tidak dihapus. Anda bisa membuka blokir kapan saja di Pengaturan.",{ok:"Blokir",cancel:"Batal",danger:true,onOk:()=>{block(uid).then(()=>toast("Pengguna diblokir")).catch(fail)}});
+  }
+  function confirmUnblock(uid,name){
+    name=name||"pengguna ini";
+    dialog("Buka blokir "+name+"?","Anda dan "+name+" dapat berinteraksi lagi. Konten yang tersembunyi akan tampil kembali.",{ok:"Buka blokir",cancel:"Batal",onOk:()=>{unblock(uid).then(()=>toast("Blokir dibuka")).catch(fail)}});
+  }
+  return {start,stop,has,list,block,unblock,confirmBlock,confirmUnblock,isReady:()=>ready};
+})();
+const vis=p=>!Blk.has(p.authorUid);
+
+/* Profil publik pengguna lain (+ tombol blokir) */
+const Usr=(()=>{
+  let uid=null,back="forum",gen=0,cur=null;
+  const cache=new Map();
+  async function fetchProf(u){
+    if(cache.has(u))return cache.get(u);
+    const s=await FB.F.getDoc(FB.F.doc(FB.db,"profiles",u));
+    const d=s.exists()?s.data():null;
+    const p=d?{displayName:d.displayName||"Pengguna",photoURL:d.photoURL||null,bio:typeof d.bio==="string"?d.bio:"",createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():null}:{displayName:"Pengguna",photoURL:null,bio:"",missing:true};
+    cache.set(u,p);return p;
+  }
+  function render(){
+    const b=$("#puBody");if(!b||!uid||!cur)return;
+    const blocked=Blk.has(uid),p=cur;
+    const since=p.createdAt?p.createdAt.toLocaleDateString("id-ID",{month:"long",year:"numeric"}):"";
+    b.innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:p.displayName,photoURL:p.photoURL})}</div><b>${esc(p.displayName)}${Bdg.h(uid)}</b>${p.missing?'<p class="pbio none">Profil tidak ditemukan.</p>':p.bio?`<p class="pbio">${esc(p.bio)}</p>`:'<p class="pbio none">Belum ada bio.</p>'}${since?`<div class="cnt">Bergabung sejak ${esc(since)}</div>`:""}${p.err?'<p class="errbox" role="alert">Profil tidak dapat dimuat.</p>':""}</div>
+<div class="pusr-act">${blocked?'<button class="btn alt" id="puUnblk">Buka blokir</button>':'<button class="btn out" id="puBlk">Blokir pengguna</button>'}</div>${blocked?'<div class="cnt">Anda memblokir pengguna ini.</div>':""}`;
+  }
+  async function open(u,name,photo){
+    if(!u||!FB)return;if(u===state.uid){go("pro");return}
+    uid=u;if(state.view!=="pusr")back=state.view;
+    cur={displayName:name||"Pengguna",photoURL:photo||null,bio:""};render();go("pusr");
+    const g=++gen;
+    try{const p=await fetchProf(u);if(g!==gen)return;cur=p}catch(e){if(g!==gen)return;cur.err=true;console.warn("profil pengguna",e)}
+    render();
+  }
+  $("#puBack").addEventListener("click",()=>go(back&&back!=="pusr"?back:"forum"));
+  $("#puBody").addEventListener("click",e=>{
+    if(e.target.closest("#puBlk"))Blk.confirmBlock(uid,cur&&cur.displayName);
+    else if(e.target.closest("#puUnblk"))Blk.confirmUnblock(uid,cur&&cur.displayName);
+  });
+  document.addEventListener("blkchange",()=>{if(state.view==="pusr")render()});
+  return {open,fetchProf,cur:()=>cur};
+})();
+
+/* Daftar pengguna yang diblokir (Pengaturan) */
+function renderBlockList(){
+  const b=$("#pbBody");if(!b)return;
+  const ids=Blk.list();
+  if(!ids.length){b.innerHTML='<div class="setg"><div class="cnt" style="text-align:left">Anda belum memblokir siapa pun.</div></div>';return}
+  b.innerHTML='<div class="setg"><h3>'+ids.length+' pengguna</h3><div id="pbRows">'+ids.map(u=>`<div class="brow" data-u="${esc(u)}"><div class="av">…</div><div class="nm">Memuat...</div><button type="button" class="chip" data-unblk="${esc(u)}">Buka blokir</button></div>`).join("")+'</div></div>';
+  ids.forEach(u=>Usr.fetchProf(u).then(p=>{
+    const r=b.querySelector('.brow[data-u="'+CSS.escape(u)+'"]');if(!r)return;
+    r.querySelector(".av").innerHTML=avatarHTML(p);r.querySelector(".nm").innerHTML=esc(p.displayName)+Bdg.h(u);r.dataset.n=p.displayName;
+  }).catch(()=>{const r=b.querySelector('.brow[data-u="'+CSS.escape(u)+'"]');if(r)r.querySelector(".nm").textContent="Pengguna"}));
+}
+function openBlockList(){renderBlockList();go("pblk")}
+$("#pbBack").addEventListener("click",()=>{renderSettings();go("pset")});
+$("#pbBody").addEventListener("click",e=>{
+  const x=e.target.closest("[data-unblk]");if(!x)return;
+  const r=x.closest(".brow");Blk.confirmUnblock(x.dataset.unblk,r&&r.dataset.n);
+});
+$("#psBody").addEventListener("click",e=>{if(e.target.closest("#psBlk"))openBlockList()});
+
+/* Satu titik render ulang setiap blokir / badge berubah (realtime) */
+document.addEventListener("blkchange",()=>{
+  try{
+    renderFeed();
+    if(state.view==="detail")renderComments();
+    if(state.view==="cdetail")renderCD();
+    if(state.view==="pblk")renderBlockList();
+    if(state.view==="pset")renderSettings();
+    if(Prof.p){Prof.render();const first=Prof.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(state.uid)}
+    Act.sync();Chat.refresh();
+  }catch(e){console.warn("render ulang blokir",e)}
+});
+/* Ketuk avatar / nama pada kartu, komentar, dan detail membuka profil pengguna */
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".av[data-uid],.who[data-uid]");
+  if(t&&!e.target.closest("#crAv")){e.stopPropagation();e.preventDefault();Usr.open(t.dataset.uid,t.dataset.name,t.dataset.photo||null)}
+},true);
+
 /* ===== 4. FORUM ===== */
 const FILTERS=["Semua","Terbaru","Populer","Mengikuti"];
 const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null,comments:[],cmLoading:false,cmErr:null,liked:false,detailCid:null,cid:null,community:null,myMember:null,myReq:false,members:[],requests:[],cposts:[],cLoad:false,cTab:"posts",cpErr:null};
@@ -929,7 +1071,7 @@ function renderFeed(){
   if(state.filter==="Mengikuti"){feed.innerHTML=emptyBlock(ICS,"Belum ada yang diikuti","Fitur mengikuti komunitas dan anggota belum tersedia.");return}
   if(state.filter==="Populer"){feed.innerHTML=emptyBlock(ICS,"Populer belum tersedia","Peringkat populer memerlukan sistem like, yang belum dibuat.");return}
   const q=$("#q").value.trim().toLowerCase();
-  const list=state.posts.filter(p=>!q||[p.title,p.content,p.category,p.authorName].join(" ").toLowerCase().includes(q));
+  const list=state.posts.filter(vis).filter(p=>!q||[p.title,p.content,p.category,p.authorName].join(" ").toLowerCase().includes(q));
   if(!list.length){
     feed.innerHTML=q?emptyBlock(ICS,"Diskusi tidak ditemukan","Coba kata kunci lain."):emptyBlock('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>',"Belum ada diskusi","Jadilah yang pertama memulai diskusi.",'<div style="margin-top:14px"><button class="btn" id="emptyNew">Buat diskusi</button></div>');
     return;
@@ -1088,12 +1230,12 @@ const ImageService={
 
 /* Detail diskusi */
 const KEB='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-const kebabBtn=p=>(p.authorUid&&p.authorUid===state.uid)||(p.cid&&isMod(state.myMember))?`<button class="kebab" data-menu="${esc(p.id)}" data-cid="${esc(p.cid||"")}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
-const cardHTML=p=>`<article class="card" data-id="${esc(p.id)}" data-cid="${esc(p.cid||"")}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div><div class="cm"><span>${HEART(false)}${p.likesCount}</span><span>${CMI}${p.commentsCount}</span></div></div>${safeImg(p.imageURL)?`<img class="thumb" src="${esc(p.imageURL)}" alt="" loading="lazy" decoding="async" data-hide="1" referrerpolicy="no-referrer">`:""}${kebabBtn(p)}</article>`;
+const kebabBtn=p=>p.authorUid?`<button class="kebab" data-menu="${esc(p.id)}" data-cid="${esc(p.cid||"")}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
+const cardHTML=p=>`<article class="card" data-id="${esc(p.id)}" data-cid="${esc(p.cid||"")}" tabindex="0" role="button"><div class="av" data-uid="${esc(p.authorUid)}" data-name="${esc(p.authorName)}" data-photo="${esc(p.authorPhotoURL||"")}">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)}${Bdg.h(p.authorUid)} · ${esc(p.category)}</span></div><div class="cm"><span>${HEART(false)}${p.likesCount}</span><span>${CMI}${p.commentsCount}</span></div></div>${safeImg(p.imageURL)?`<img class="thumb" src="${esc(p.imageURL)}" alt="" loading="lazy" decoding="async" data-hide="1" referrerpolicy="no-referrer">`:""}${kebabBtn(p)}</article>`;
 function renderDetail(p){
   const when=p.createdAt?p.createdAt.toLocaleString("id-ID",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
   const img=safeImg(p.imageURL)?`<img class="pimg" src="${esc(p.imageURL)}" alt="Gambar diskusi" data-lb="${esc(p.imageURL)}" data-hide="1" decoding="async" referrerpolicy="no-referrer">`:"";
-  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div>${p.cid&&state.community?`<span class="tag alt" style="margin-right:6px">${esc(state.community.name)}</span>`:""}<span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>${img}<div class="acts2"><button class="chip lk ${state.liked?"on":""}" id="likeBtn" aria-pressed="${state.liked}" aria-label="Suka">${HEART(state.liked)}${p.likesCount}</button><span class="cm"><span>${CMI}${p.commentsCount}</span></span></div>`;
+  $("#detailBody").innerHTML=`<div class="dh"><div class="av" data-uid="${esc(p.authorUid)}" data-name="${esc(p.authorName)}" data-photo="${esc(p.authorPhotoURL||"")}">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}${Bdg.h(p.authorUid)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div>${p.cid&&state.community?`<span class="tag alt" style="margin-right:6px">${esc(state.community.name)}</span>`:""}<span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>${img}<div class="acts2"><button class="chip lk ${state.liked?"on":""}" id="likeBtn" aria-pressed="${state.liked}" aria-label="Suka">${HEART(state.liked)}${p.likesCount}</button><span class="cm"><span>${CMI}${p.commentsCount}</span></span></div>`;
   $("#cmHead").textContent="Komentar ("+p.commentsCount+")";
 }
 const curPost=()=>findPost(state.detailId,state.detailCid);
@@ -1139,13 +1281,14 @@ const cm={id:null,busy:false,reply:null};
 function cmItem(c,isReply,byId){
   const mine=c.authorUid===state.uid,r=byId[c.replyToId];
   const to=isReply&&c.replyToId&&c.replyToId!==c.parentId?`<div class="rto">Membalas ${esc(r?r.authorName:"komentar yang dihapus")}</div>`:"";
-  return `<div class="cmi${isReply?" rp":""}"><div class="av">${avatarHTML({displayName:c.authorName,photoURL:c.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(c.authorName)}</span><span class="time">${esc(fmtTime(c.createdAt))}</span></div>${to}<div class="ctext">${esc(c.content)}</div><div class="cact"><button class="lnk" data-reply="${esc(c.id)}">Balas</button>${(mine||(state.detailCid&&isMod(state.myMember)))?`<button class="lnk dng" data-delc="${esc(c.id)}">Hapus</button>`:""}</div></div></div>`;
+  return `<div class="cmi${isReply?" rp":""}"><div class="av" data-uid="${esc(c.authorUid)}" data-name="${esc(c.authorName)}" data-photo="${esc(c.authorPhotoURL||"")}">${avatarHTML({displayName:c.authorName,photoURL:c.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(c.authorName)}${Bdg.h(c.authorUid)}</span><span class="time">${esc(fmtTime(c.createdAt))}</span></div>${to}<div class="ctext">${esc(c.content)}</div><div class="cact"><button class="lnk" data-reply="${esc(c.id)}">Balas</button>${(mine||(state.detailCid&&isMod(state.myMember)))?`<button class="lnk dng" data-delc="${esc(c.id)}">Hapus</button>`:""}</div></div></div>`;
 }
 function renderComments(){
   const box=$("#cmList");if(!box)return;
   if(state.cmLoading){box.innerHTML=SK.cm(2);return}
   if(state.cmErr){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Komentar gagal dimuat",esc(errText(state.cmErr)));return}
-  const list=state.comments;
+  const hid=new Set(state.comments.filter(c=>Blk.has(c.authorUid)).map(c=>c.id));
+  const list=state.comments.filter(c=>!hid.has(c.id)&&!(c.parentId&&hid.has(c.parentId)));
   if(!list.length){box.innerHTML=emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada komentar","Jadilah yang pertama berkomentar.");return}
   const byId={},byParent={};
   list.forEach(c=>{byId[c.id]=c;if(c.parentId)(byParent[c.parentId]||(byParent[c.parentId]=[])).push(c)});
@@ -1198,11 +1341,11 @@ function closeMenu(){const m=$("#menu");if(m)m.hidden=true;menuId=null;menuCid=n
 function openMenu(btn,id,cid){
   const m=$("#menu");
   if(!m.hidden&&menuId===id){closeMenu();return}
-  menuId=id;menuCid=cid||null;{const pp=findPost(id,menuCid);$("#mEdit").hidden=!(pp&&pp.authorUid===state.uid)}m.hidden=false;m.style.left="auto";
+  menuId=id;menuCid=cid||null;{const pp=findPost(id,menuCid),mine=!!(pp&&pp.authorUid===state.uid);$("#mEdit").hidden=!mine;$("#mDel").hidden=!(mine||(pp&&pp.cid&&isMod(state.myMember)));$("#mBlock").hidden=mine||!pp||!pp.authorUid||Blk.has(pp.authorUid)}m.hidden=false;m.style.left="auto";
   const a=$("#app").getBoundingClientRect(),r=btn.getBoundingClientRect(),mh=m.offsetHeight,below=r.bottom-a.top+4;
   m.style.right=Math.max(8,a.right-r.right)+"px";
   m.style.top=(below+mh>a.height-80?Math.max(8,r.top-a.top-mh-4):below)+"px";
-  $("#mEdit").focus();
+  const fm=m.querySelector("button:not([hidden])");if(fm)fm.focus();
 }
 
 /* Buat dan edit diskusi (satu form) */
@@ -1452,7 +1595,7 @@ function renderCD(){
   if(state.cTab==="requests"){
     box.innerHTML=state.requests.length?state.requests.map(r=>`<div class="cmi"><div class="av">${avatarHTML({displayName:r.displayName,photoURL:r.photoURL})}</div><div class="body"><div class="who">${esc(r.displayName)}</div><div class="cact"><button class="chip on" data-ca="approve" data-uid="${esc(r.uid)}">Terima</button><button class="chip" data-ca="reject" data-uid="${esc(r.uid)}">Tolak</button></div></div></div>`).join(""):emptyBlock(ICS,"Tidak ada permintaan","Permintaan bergabung akan muncul di sini.");return}
   if(state.cpErr){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Diskusi gagal dimuat",esc(errText(state.cpErr)));return}
-  box.innerHTML=state.cposts.length?state.cposts.map(cardHTML).join(""):emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada diskusi",m?"Mulai diskusi pertama di komunitas ini.":"Gabung untuk memulai diskusi.");
+  box.innerHTML=state.cposts.filter(vis).length?state.cposts.filter(vis).map(cardHTML).join(""):emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada diskusi",m?"Mulai diskusi pertama di komunitas ini.":"Gabung untuk memulai diskusi.");
 }
 async function cAct(a,el){
   if(cBusy)return;const cid=state.cid;if(!cid)return;
@@ -1673,6 +1816,7 @@ $("#nCancel").addEventListener("click",cancelCompose);$("#nBack").addEventListen
 $("#dtBack").addEventListener("click",()=>go(state.detailCid?"cdetail":"forum"));
 $("#detailBody").addEventListener("click",e=>{const k=e.target.closest(".kebab");if(k)openMenu(k,k.dataset.menu,k.dataset.cid||null)});
 $("#mEdit").addEventListener("click",()=>{const id=menuId,c=menuCid;closeMenu();if(id)openEdit(id,c)});
+$("#mBlock").addEventListener("click",()=>{const id=menuId,c=menuCid;closeMenu();const p=id&&findPost(id,c);if(p)Blk.confirmBlock(p.authorUid,p.authorName)});
 $("#mDel").addEventListener("click",()=>{const id=menuId,c=menuCid;closeMenu();if(id)confirmDelete(id,c)});
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest(".kebab"))closeMenu()});
 $("#main").addEventListener("scroll",closeMenu,{passive:true});
@@ -1895,7 +2039,7 @@ const Prof={
     try{this.unsub=ProfileService.listen(fb,u.uid,d=>{
       if(g!==this.gen||!d)return;
       this.p={displayName:d.displayName||"Pengguna",photoURL:d.photoURL||null,bio:typeof d.bio==="string"?d.bio:"",createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():null};
-      const first=this.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").textContent="Halo, "+first+"!";
+      const first=this.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(u.uid);
       this.render();
     },e=>console.warn("Profil error",e))}catch(e){console.warn(e)}
     this.loadCount(fb,u.uid,g);
@@ -1912,7 +2056,7 @@ const Prof={
     const p=this.p;if(!p)return;
     const since=p.createdAt?p.createdAt.toLocaleDateString("id-ID",{month:"long",year:"numeric"}):"—";
     const cnt=this.count==null?"…":this.count<0?"—":String(this.count);
-    $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:p.displayName,photoURL:p.photoURL})}</div><b>${esc(p.displayName)}</b>${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:'<p class="pbio none">Belum ada bio.</p>'}<div class="pstats"><div class="pst"><b>${esc(cnt)}</b><span>Diskusi forum</span></div><div class="pst"><b>${esc(since)}</b><span>Bergabung</span></div></div></div><div class="pact"><button class="btn" id="bEditPro">Edit profil</button><button class="btn alt" id="bSettings">Pengaturan</button></div><button class="btn out" id="bOut">Keluar</button>`;
+    $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:p.displayName,photoURL:p.photoURL})}</div><b>${esc(p.displayName)}${Bdg.h(state.uid)}</b>${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:'<p class="pbio none">Belum ada bio.</p>'}<div class="pstats"><div class="pst"><b>${esc(cnt)}</b><span>Diskusi forum</span></div><div class="pst"><b>${esc(since)}</b><span>Bergabung</span></div></div></div><div class="pact"><button class="btn" id="bEditPro">Edit profil</button><button class="btn alt" id="bSettings">Pengaturan</button></div><button class="btn out" id="bOut">Keluar</button>`;
   }
 };
 
@@ -1998,6 +2142,7 @@ function renderSettings(){
   const th=[["light","Terang"],["dark","Gelap"],["system","Ikuti sistem"]];
   $("#psBody").innerHTML=`<div class="setg"><h3>Profil</h3><button class="srow" id="psEdit"><span>Edit profil<small>Nama, bio, dan foto profil</small></span><span class="v">›</span></button></div>
 <div class="setg"><h3>Tampilan</h3><div class="chips wrap" role="group" aria-label="Tema">${th.map(([k,l])=>`<button type="button" class="chip ${m===k?"on":""}" data-th="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}</div><div class="cnt" style="text-align:left">Pilihan tersimpan di perangkat ini.</div></div>
+<div class="setg"><h3>Privasi</h3><button class="srow" id="psBlk"><span>Pengguna diblokir<small>${Blk.list().length?Blk.list().length+" pengguna diblokir":"Kelola daftar blokir"}</small></span><span class="v">›</span></button></div>
 <div class="setg"><h3>Akun</h3><div class="srow"><span>Masuk dengan</span><span class="v">${esc(prov)}</span></div><div class="srow"><span>Email<small>Hanya terlihat oleh Anda</small></span><span class="v">${esc(u&&u.email||"—")}</span></div>${hasPw?`<button class="srow" id="psPw"><span>Ganti password<small>Perlu password saat ini</small></span><span class="v">›</span></button><div id="pwForm" hidden style="margin:8px 0"><input class="fld" id="pwCur" type="password" autocomplete="current-password" placeholder="Password saat ini" aria-label="Password saat ini"><input class="fld" id="pwNew" type="password" autocomplete="new-password" placeholder="Password baru (min. 6 karakter)" aria-label="Password baru" style="margin-top:10px"><input class="fld" id="pwNew2" type="password" autocomplete="new-password" placeholder="Ulangi password baru" aria-label="Ulangi password baru" style="margin-top:10px"><p class="errbox" id="pwErr" role="alert" hidden></p><button class="btn" id="pwSave" style="margin-top:10px">Simpan password</button></div>`:'<div class="srow"><span>Password<small>Akun ini dikelola oleh Google. Ubah password lewat pengaturan akun Google Anda.</small></span></div>'}<button class="btn out" id="psOut" style="margin-top:8px">Keluar</button></div>`;
 }
 const confirmLogout=()=>dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout});
@@ -2044,16 +2189,16 @@ function renderProfile(u,p){Prof.start(FB,u,p)}
 function enterApp(u,p,fb){
   state.uid=u.uid;FB=fb;
   const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
-  $("#greet").textContent="Halo, "+first+"!";
+  $("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(u.uid);
   renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
-  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);setTimeout(()=>Live.handleHash(),0);
+  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);Blk.start(fb,u.uid);Bdg.start(fb);setTimeout(()=>Live.handleHash(),0);
   setTimeout(()=>{ImageService.flush().catch(()=>{})},5000);   /* coba ulang pembersihan file yang tertunda (hanya file milik sendiri) */
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();Act.stop();Live.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();Act.stop();Blk.stop();Bdg.stop();Live.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
   if(sessionUid===user.uid)return;
-  Chat.stop();Act.stop();Live.stop();stopFeed();stopDetail();stopCList();stopCCtx();
+  Chat.stop();Act.stop();Blk.stop();Bdg.stop();Live.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
@@ -2719,7 +2864,7 @@ const Chat=(()=>{
     if(!room)return;
     const p=prof(room.peer),w=watches.get(room.peer),av=$("#crAv"),key=room.peer+"|"+p.displayName+"|"+p.photoURL;
     if(av.dataset.k!==key){av.dataset.k=key;av.innerHTML=avatarHTML(p)}
-    $("#crName").textContent=p.displayName;
+    $("#crName").innerHTML=esc(p.displayName)+Bdg.h(room.peer);
     let s="";
     if(room.typing)s="sedang mengetik...";
     else if(isOnline(room.peer))s="Online";
@@ -2732,7 +2877,7 @@ const Chat=(()=>{
   function renderMsgs(prepend){
     const r=room;if(!r)return;
     const box=$("#crMsgs"),top=box.scrollTop,height=box.scrollHeight;
-    const locked=!!r.err||!r.known;
+    const locked=!!r.err||!r.known||Blk.has(r.peer);{const bb=$("#crBlk");if(bb)bb.hidden=!Blk.has(r.peer)}
     $("#crSend").disabled=locked||!$("#crText").value.trim();
     if(r.err){box.innerHTML=emptyBlock(ERRI,"Percakapan gagal dimuat",esc(errText(r.err)),'<div style="margin-top:14px"><button class="btn" data-crretry="1">Coba lagi</button></div>');$("#crDown").hidden=true;return}
     const items=chatSorted(r.store),ob=outbox.get(r.cid);
@@ -2934,6 +3079,7 @@ const Chat=(()=>{
   }
   function send(){
     const r=room;if(!r||r.err||!r.known)return;
+    if(Blk.has(r.peer)){toast("Anda memblokir pengguna ini");return}
     const el=$("#crText"),text=cleanBio(el.value);if(!text)return;
     if(text.length>CHAT_MAXLEN){toast(`Pesan maksimal ${CHAT_MAXLEN} karakter`);return}
     const id=ChatService.newMessageId(fb,r.cid);
@@ -3146,7 +3292,11 @@ const Chat=(()=>{
   window.addEventListener("resize",()=>{if(room&&room.stick)toBottom()});
   setInterval(()=>{if(!me)return;renderList();renderHead()},60000);
 
-  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open,sendVoice,canVoice};
+  $("#crBlockBtn").addEventListener("click",()=>{if(!room)return;const p=prof(room.peer);if(Blk.has(room.peer))Blk.confirmUnblock(room.peer,p.displayName);else Blk.confirmBlock(room.peer,p.displayName)});
+  $("#crUnblk").addEventListener("click",()=>{if(!room)return;Blk.confirmUnblock(room.peer,prof(room.peer).displayName)});
+  $("#crAv").addEventListener("click",e=>{e.stopPropagation();if(!room)return;const p=prof(room.peer);Usr.open(room.peer,p.displayName,p.photoURL)});
+  function refresh(){if(!me)return;try{renderList();renderHead();if(room)renderMsgs()}catch(e){console.warn(e)}}
+  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open,sendVoice,canVoice,refresh};
 })();
 
 shell().forEach(x=>x.inert=true);
@@ -3223,7 +3373,7 @@ const Act=(()=>{
     fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid)).then(s=>{if(g!==gen)return;const x=s.exists()?s.data():{};profs.set(uid,{displayName:x.displayName||"Pengguna",photoURL:x.photoURL||null});render()})
       .catch(e=>console.warn("profil",e)).finally(()=>pend.delete(uid));
   }
-  const all=()=>{const a=[...items,...inv];a.sort((x,y)=>(y.at?y.at.getTime():Date.now())-(x.at?x.at.getTime():Date.now()));return a};
+  const all=()=>{const a=[...items,...inv].filter(i=>!Blk.has(i.fromUid));a.sort((x,y)=>(y.at?y.at.getTime():Date.now())-(x.at?x.at.getTime():Date.now()));return a};
   const who=i=>i.src==="r"?(profs.get(i.fromUid)||{displayName:"Seseorang"}).displayName:i.name;
   const photo=i=>i.src==="r"?(profs.get(i.fromUid)||{}).photoURL||null:i.photo;
   function row(i){
@@ -3828,12 +3978,12 @@ const Live=(()=>{
     invTimer=setTimeout(async()=>{
       try{
         const r=await ChatService.search(fb,me,q);if(my!==invSeq)return;
-        box.innerHTML=r.length?r.map(u=>`<div class="lrp"><span class="av">${avatarHTML(u)}</span><span class="nm">${esc(u.displayName)}</span><button type="button" class="chip" data-inv="${esc(u.uid)}">Undang</button></div>`).join(""):'<div class="cnt">Tidak ditemukan.</div>';
+        box.innerHTML=(r=r.filter(u=>!Blk.has(u.uid))).length?r.map(u=>`<div class="lrp"><span class="av">${avatarHTML(u)}</span><span class="nm">${esc(u.displayName)}</span><button type="button" class="chip" data-inv="${esc(u.uid)}">Undang</button></div>`).join(""):'<div class="cnt">Tidak ditemukan.</div>';
       }catch(e){if(my===invSeq)box.innerHTML='<div class="cnt">Pencarian gagal. Coba lagi.</div>'}
     },300);
   }
   async function invite(uid,btn){
-    if(!isHost()||!rid||btn.disabled)return;btn.disabled=true;
+    if(!isHost()||!rid||btn.disabled)return;if(Blk.has(uid)){toast("Tidak dapat mengundang pengguna yang Anda blokir");return}btn.disabled=true;
     try{
       const up={};up[`userInvites/${uid}/${rid}`]={from:me,name:meta.name,mode:meta.mode,ts:R.serverTimestamp(),read:false};
       if(meta.access==="invite")up[`rooms/${rid}/invited/${uid}`]=true;
