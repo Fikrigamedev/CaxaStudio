@@ -496,6 +496,11 @@ const DataService={
       return {url:o[uk]||null,path:o[pk]||null};
     });
   },
+  /* Diagnosis: peran saya menurut dokumen anggota di server (null jika bukan anggota / tidak terbaca). */
+  async myServerRole(fb,cid){
+    try{const u=this._user(fb);const sn=await fb.F.getDoc(fb.F.doc(fb.db,"communities",cid,"members",u.uid));return sn.exists()?(sn.data().role||"(kosong)"):null}
+    catch(e){return "tidak terbaca ("+(e&&e.code||"?")+")"}
+  },
   async joinCommunity(fb,cid){
     const {F,db}=fb;const u=this._user(fb);
     const pr=await this._profile(fb,u.uid);
@@ -1144,7 +1149,11 @@ const ie={slot:null,cid:null,blob:null,ext:null,url:null,up:null,busy:false,pick
 const IE_T={icon:"Ubah foto komunitas",cover:"Ubah cover komunitas"};
 const canEditCImg=()=>!!state.community&&state.community.id===state.cid&&isAdm(state.myMember);
 function editCImg(slot){
-  if(ie.busy||!canEditCImg()||!IE_T[slot])return;
+  if(ie.busy||!IE_T[slot])return;
+  if(!canEditCImg()){
+    console.warn("Edit gambar komunitas diblokir",{cid:state.cid,communityId:state.community&&state.community.id,role:state.myMember&&state.myMember.role});
+    toast(!state.myMember?"Data peran Anda belum termuat. Coba lagi sebentar lagi.":"Hanya Owner atau Admin yang dapat mengubah gambar");return;
+  }
   ie.pick=slot;ie.focus=document.activeElement;$("#ieFile").click();
 }
 function ieErr(t){const b=$("#ieErr");b.textContent=t||"";b.hidden=!t}
@@ -1175,7 +1184,8 @@ async function onIeFile(){
     showIE();
   }catch(x){
     /* Jika editor sedang terbuka (pilih gambar lain), tampilkan galat di sana; jika tidak, toast. */
-    if($("#ie").classList.contains("on"))ieErr(errText(x));else toast(errText(x));
+    console.warn("Gambar tidak dapat diproses",x,{name:f.name,type:f.type,size:f.size});
+    if($("#ie").classList.contains("on"))ieErr(errText(x));else dialog("Gambar tidak dapat dipakai",errText(x)+(f.type?" (tipe file: "+f.type+")":" (tipe file tidak terdeteksi)"));
   }
 }
 /* Hapus file lama hanya jika benar file Storage kita dan berbeda dari yang baru (best effort, tidak melempar galat). */
@@ -1190,20 +1200,32 @@ async function saveIE(){
   if(!navigator.onLine){ieErr("Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.");return}
   if(state.cid!==cid||!canEditCImg()){ieErr("Anda tidak lagi memiliki izin untuk mengubah gambar komunitas ini.");return}
   ieErr("");setIeBusy(true,"Mengunggah...");
-  let up=ie.up,committed=false;
+  let up=ie.up,committed=false,stage="upload",fbRef=null;
   try{
-    const fb=await getFB();
+    const fb=fbRef=await getFB();
     if(!up)up=ie.up=await ImageService.upload(fb,ie.blob,ie.ext);
+    stage="firestore";
     $("#ieSave").textContent="Menyimpan...";
     const old=await DataService.setCommunityImage(fb,cid,slot,up);
     committed=true;
     pruneOldImg(old,up.path);
     closeIE(true);toast(slot==="icon"?"Foto komunitas diperbarui":"Cover komunitas diperbarui");
   }catch(x){
-    console.warn("Ganti gambar komunitas gagal",x);
+    console.error("Ganti gambar komunitas gagal pada tahap: "+stage,x);
     /* Hapus file baru hanya bila penulisan Firestore jelas-jelas ditolak; galat jaringan bisa ambigu, jadi file dibiarkan agar gambar tidak rusak. */
     if(!committed&&up&&x&&["permission-denied","unauthenticated","failed-precondition","invalid-argument","app/not-found"].includes(x.code)){ImageService.remove(up.path);ie.up=null}
-    ieErr(x&&x.code==="permission-denied"?"Akses ditolak. Hanya Owner atau Admin yang boleh mengubah gambar komunitas, dan Firestore Rules harus mengizinkannya.":errText(x));
+    let msg;
+    if(stage==="upload")msg="Upload gambar gagal (Supabase). "+errText(x);
+    else{
+      const code=(x&&x.code)||"tidak diketahui";
+      msg="Gambar terunggah, tetapi gagal disimpan ke komunitas [kode: "+code+"]. ";
+      if(code==="permission-denied"){
+        const role=fbRef?await DataService.myServerRole(fbRef,cid):null;
+        msg+="Firestore menolak penulisan field "+(slot==="icon"?"iconURL/iconPath":"coverURL/coverPath")+"/updatedAt. Peran Anda di server: "+(role||"bukan anggota")+". "+(role==="owner"||role==="admin"?"Peran sudah benar, jadi penolakan berasal dari Firestore Rules (field gambar belum diizinkan).":"Peran ini tidak diizinkan mengubah komunitas.");
+      }else if(code==="app/not-found")msg+="Dokumen komunitas tidak ditemukan.";
+      else msg+=(x&&x.message?x.message+" ":"");
+    }
+    ieErr(msg);
     setIeBusy(false);
   }
 }
