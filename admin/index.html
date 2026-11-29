@@ -86,7 +86,7 @@ textarea.fld{padding:10px 12px;min-height:84px;resize:vertical}
     <div class="bar"><div class="brand">Prampass.<small>Admin</small></div><div class="me" id="meTxt"></div><button class="btn sm alt" id="bOut">Keluar</button></div>
     <nav class="tabs" id="tabs">
       <button class="tab on" data-t="ov">Overview</button><button class="tab" data-t="us">Pengguna</button><button class="tab" data-t="po">Postingan</button>
-      <button class="tab" data-t="cm">Komentar</button><button class="tab" data-t="co">Komunitas</button><button class="tab" data-t="md">Moderasi</button><button class="tab" data-t="lg">Log Moderasi</button>
+      <button class="tab" data-t="cm">Komentar</button><button class="tab" data-t="co">Komunitas</button><button class="tab" data-t="md">Moderasi</button><button class="tab" data-t="lg">Log Moderasi</button><button class="tab" data-t="pr">Premium</button>
     </nav>
   </header>
   <main id="main"></main>
@@ -164,10 +164,52 @@ async function act(btn,fn,okMsg){
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.t)});
 function go(t,arg){
   tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ({ov:vOverview,us:vUsers,po:vPosts,cm:vComments,co:vComms,md:vMod,lg:vLogs})[t](arg);
+  ({ov:vOverview,us:vUsers,po:vPosts,cm:vComments,co:vComms,md:vMod,lg:vLogs,pr:vPrem})[t](arg);
   window.scrollTo(0,0);
 }
 const M=()=>$("#main");
+
+/* ---------- Premium (Stage 12) ---------- */
+const PLN={"7d":"7 hari","1m":"1 bulan","3m":"3 bulan"};
+const STL={awaiting_payment:"Menunggu Pembayaran",pending_verification:"Menunggu Verifikasi",approved:"Disetujui",rejected:"Ditolak"};
+let ordF="pending_verification";
+const plOpts=()=>Object.entries(PLN).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
+async function vPrem(){
+  M().innerHTML="<h2>Premium</h2>"+skel(3);
+  try{
+    const [s,o]=await Promise.all([api("premium_stats"),api("orders_list",{status:ordF})]);
+    M().innerHTML=`<h2>Premium</h2><div class="stats"><div class="stat hl"><b>${s.active}</b><span>Premium aktif</span></div><div class="stat"><b>${s.pending}</b><span>Menunggu verifikasi</span></div><div class="stat"><b>${s.approved}</b><span>Disetujui</span></div><div class="stat"><b>${s.rejected}</b><span>Ditolak</span></div></div>
+    <h3>Cari pengguna</h3><div class="row"><input class="fld" id="prQ" placeholder="Username (min. 2 huruf, peka huruf besar/kecil)"><button class="btn" id="prGo">Cari</button></div><div class="list" id="prRes" style="margin-top:10px"></div>
+    <h3>Payment Orders</h3><div class="row" style="flex-wrap:wrap;margin-bottom:10px">${[["pending_verification","Verifikasi"],["awaiting_payment","Belum bayar"],["approved","Disetujui"],["rejected","Ditolak"],["","Semua"]].map(([k,n])=>`<button class="btn sm ${ordF===k?"":"alt"}" data-of="${k}">${n}</button>`).join("")}</div>
+    <div class="list">${o.orders.length?o.orders.map(x=>`<div class="card"><b>${esc(x.username)}</b> · ${esc(PLN[x.plan]||x.plan)} · Rp${Number(x.amount).toLocaleString("id-ID")}<br><small>ID: ${esc(x.id)}<br>${esc(fmt(x.createdAt))}</small><br><b>${esc(STL[x.status]||x.status)}</b>${x.rejectReason?`<br><small>Alasan: ${esc(x.rejectReason)}</small>`:""}
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">${x.hasProof?`<button class="btn sm alt" data-proof="${esc(x.id)}">Lihat bukti</button>`:""}${x.status==="pending_verification"?`<button class="btn sm" data-ap="${esc(x.id)}">Approve</button><button class="btn sm dng" data-rj="${esc(x.id)}">Reject</button>`:""}</div></div>`).join(""):'<div class="card">Tidak ada pesanan.</div>'}</div>`;
+    const m=M();
+    m.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>{ordF=b.dataset.of;vPrem()});
+    $("#prGo").onclick=prSearch;$("#prQ").onkeydown=e=>{if(e.key==="Enter")prSearch()};
+    m.querySelectorAll("[data-proof]").forEach(b=>b.onclick=async()=>{try{const r=await api("order_proof",{oid:b.dataset.proof});openModal(`<h3>Bukti pembayaran</h3><img src="${esc(r.dataUrl)}" alt="Bukti" style="max-width:100%;border:2px solid var(--border);border-radius:12px"><div class="acts"><button class="btn alt" onclick="document.getElementById('modal').hidden=true">Tutup</button></div>`)}catch(e){toast(e.message)}});
+    m.querySelectorAll("[data-ap]").forEach(b=>b.onclick=async()=>{if(!confirm("Setujui pesanan ini dan aktifkan Premium?"))return;if(await act(b,()=>api("order_approve",{oid:b.dataset.ap}),"Pesanan disetujui, Premium aktif"))vPrem()});
+    m.querySelectorAll("[data-rj]").forEach(b=>b.onclick=async()=>{const r=await askReason("Tolak pesanan","Alasan wajib diisi (min. 3 huruf) dan terlihat oleh pengguna.","Tolak",true);if(r===null)return;if(await act(b,()=>api("order_reject",{oid:b.dataset.rj,reason:r}),"Pesanan ditolak"))vPrem()});
+  }catch(e){M().innerHTML="<h2>Premium</h2>"+errBox(e)}
+}
+async function prSearch(){
+  const box=$("#prRes");box.innerHTML=skel(1);
+  try{const r=await api("premium_search",{q:$("#prQ").value});
+    box.innerHTML=r.users.length?r.users.map(u=>`<div class="card row">${av(u.displayName,u.photoURL)}<div style="flex:1;min-width:0"><b>${esc(u.displayName)}</b><br><small>${u.premium&&u.premium.active?"Premium s/d "+esc(fmt(u.premium.expiresAt)):"Tidak Premium"}</small></div><button class="btn sm" data-u="${esc(u.uid)}">Kelola</button></div>`).join(""):'<div class="card">Tidak ditemukan.</div>';
+    box.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>prUser(b.dataset.u));
+  }catch(e){box.innerHTML=errBox(e)}
+}
+async function prUser(uid){
+  try{
+    const r=await api("premium_user",{uid}),p=r.premium;
+    openModal(`<h3>${esc(r.displayName)}</h3><p style="margin:0 0 8px">${p&&p.active?`<b>Premium aktif</b> (${esc(PLN[p.plan]||p.plan)})<br>Mulai: ${esc(fmt(p.startAt))}<br>Berakhir: ${esc(fmt(p.expiresAt))}`:"<b>Tidak Premium</b>"+(p?`<br>Terakhir berakhir: ${esc(fmt(p.expiresAt))}`:"")}</p>
+    <select class="fld" id="prPl">${plOpts()}</select>
+    <div class="row" style="flex-wrap:wrap;margin:10px 0"><button class="btn sm" data-m="grant">Beri Premium</button><button class="btn sm alt" data-m="extend">Perpanjang</button><button class="btn sm alt" data-m="change">Ubah paket</button>${p&&p.active?'<button class="btn sm dng" id="prRv">Cabut</button>':""}</div>
+    <b>Riwayat</b><div style="max-height:200px;overflow:auto;font-size:13px">${r.history.length?r.history.map(h=>`<div style="padding:6px 0;border-top:1px dashed var(--border)">${esc(fmt(h.at))} · ${esc(h.type)}${h.plan?" · "+esc(PLN[h.plan]||h.plan):""}<br><small>s/d ${esc(fmt(h.toExpiresAt))}${h.reason?" · "+esc(h.reason):""}</small></div>`).join(""):"<small>Belum ada.</small>"}</div>
+    <div class="acts"><button class="btn alt" onclick="document.getElementById('modal').hidden=true">Tutup</button></div>`);
+    document.querySelectorAll("#sheet [data-m]").forEach(b=>b.onclick=async()=>{if(await act(b,()=>api("premium_grant",{uid,plan:$("#prPl").value,mode:b.dataset.m}),"Premium diperbarui"))prUser(uid)});
+    const rv=$("#prRv");if(rv)rv.onclick=async()=>{const why=await askReason("Cabut Premium","Premium pengguna akan langsung berakhir.","Cabut",true);if(why===null)return;if(await act(rv,()=>api("premium_revoke",{uid,reason:why}),"Premium dicabut"))prUser(uid)};
+  }catch(e){toast(e.message)}
+}
 
 /* ---------- Overview ---------- */
 async function vOverview(){
