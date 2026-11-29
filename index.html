@@ -155,6 +155,17 @@ textarea.fld{min-height:160px}
 .ccover{height:120px;background:var(--primary);border:var(--bw) solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh)}
 .ccover img{width:100%;height:100%;object-fit:cover;display:block}
 .cdh{display:flex;gap:12px;align-items:flex-end;margin:-28px 0 0 12px}
+.cvw,.avw{position:relative;flex:none}
+.cvw{flex:initial}
+.edb{position:absolute;width:30px;height:30px;padding:0;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);border-radius:50%;box-shadow:1px 1px 0 var(--shadow)}
+.edb svg{width:15px;height:15px}
+.edb:active{transform:translate(1px,1px);box-shadow:none}
+.cvw .edb{top:8px;right:8px}
+.avw .edb{right:-8px;bottom:-4px}
+.iep{border:var(--bw) solid var(--border);overflow:hidden;background:var(--primary);margin:0 auto 14px}
+.iep.ic{width:112px;height:112px;border-radius:50%}
+.iep.cv{width:100%;height:120px;border-radius:var(--r-lg)}
+.iep img{width:100%;height:100%;object-fit:cover;display:block}
 .cdh .av{width:64px;height:64px;font-size:26px;background:var(--primary);box-shadow:var(--sh)}
 .cdh .body{padding-bottom:2px}
 .ccard .snip.desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -263,6 +274,8 @@ textarea.fld{min-height:160px}
   </nav>
   <div class="toast" id="toast" role="status"></div>
   <div class="lb" id="lb" hidden><button class="ibtn" id="lbX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><img id="lbImg" alt="Gambar diskusi"></div>
+  <div class="scrim" id="ie"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ieT"><h3 id="ieT"></h3><div id="iePrev"></div><p id="ieP">Pratinjau gambar baru. Belum tersimpan sampai Anda menekan Simpan.</p><p class="errbox" id="ieErr" role="alert" hidden></p><div class="acts" style="margin-top:14px"><button class="btn" id="ieSave">Simpan</button><button class="btn alt" id="ieChg">Pilih gambar lain</button><button class="btn alt" id="ieNo">Batal</button></div></div></div>
+  <input type="file" id="ieFile" accept="image/jpeg,image/png,image/webp" hidden>
   <div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn" id="dOk">Mengerti</button><button class="btn alt" id="dNo" hidden>Batal</button></div></div></div>
   <div class="boot" id="boot" role="status" aria-label="Memuat"><div class="logo">Prampass.</div><div class="spin"></div></div>
   <div class="login" id="login" hidden>
@@ -472,6 +485,17 @@ const DataService={
       tx.update(cref,{name:input.name,description:input.description,category:input.category,visibility:input.visibility,updatedAt:F.serverTimestamp()});
     });
   },
+  /* Ganti icon/cover: hanya field gambar + updatedAt. Mengembalikan gambar lama (untuk dibersihkan setelah sukses). */
+  async setCommunityImage(fb,cid,slot,img){
+    const {F,db}=fb;this._user(fb);
+    const cref=F.doc(db,"communities",cid),uk=slot==="icon"?"iconURL":"coverURL",pk=slot==="icon"?"iconPath":"coverPath";
+    return F.runTransaction(db,async tx=>{
+      const sn=await tx.get(cref);if(!sn.exists())throw {code:"app/not-found"};
+      const o=sn.data();
+      tx.update(cref,{[uk]:img.url,[pk]:img.path,updatedAt:F.serverTimestamp()});
+      return {url:o[uk]||null,path:o[pk]||null};
+    });
+  },
   async joinCommunity(fb,cid){
     const {F,db}=fb;const u=this._user(fb);
     const pr=await this._profile(fb,u.uid);
@@ -611,6 +635,7 @@ setInterval(()=>{if(state.view==="forum"&&!state.loading&&!state.feedErr)renderF
 const HEART=f=>`<svg viewBox="0 0 24 24" style="fill:${f?"currentColor":"none"}"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
 const CMI='<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>';
 const XI='<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+const PEN='<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 
 /* Gambar: Supabase Storage (bucket post-images, publishable key, token Firebase) */
 const SUPA={url:"https://ychowmsgfvammroexqfp.supabase.co",key:"sb_publishable_f6Tom0vmqtlviHSFY6PJWQ_y7Ep-4zt",bucket:"post-images"};
@@ -1007,7 +1032,8 @@ function renderCD(){
   const c=state.community;
   if(state.cLoad||!c){$("#cdHead").innerHTML='<div class="sk"></div>';$("#cdTabs").innerHTML="";$("#cdBody").innerHTML="";return}
   const m=state.myMember;
-  $("#cdHead").innerHTML=`<div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div><div class="cdh"><div class="av">${cAv(c)}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${ROLE[m.role]}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
+  const ed=isAdm(m),edBtn=(k,l)=>ed?`<button type="button" class="edb" data-cimg="${k}" aria-label="${l}">${PEN}</button>`:"";
+  $("#cdHead").innerHTML=`<div class="cvw"><div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div>${edBtn("cover","Ubah cover komunitas")}</div><div class="cdh"><div class="avw"><div class="av">${cAv(c)}</div>${edBtn("icon","Ubah foto komunitas")}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${ROLE[m.role]}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
   const tabs=[["posts","Diskusi"],["members","Anggota ("+c.memberCount+")"]];
   const showReq=isAdm(m)&&c.visibility==="private";
   if(showReq)tabs.push(["requests","Permintaan"+(state.requests.length?" ("+state.requests.length+")":"")]);
@@ -1113,6 +1139,75 @@ async function onCFile(){
   catch(x){$("#cfErr").textContent=errText(x);$("#cfErr").hidden=false}
 }
 
+/* Edit icon/cover komunitas (Owner/Admin). Memakai ImageService.prepare/upload yang sudah ada. */
+const ie={slot:null,cid:null,blob:null,ext:null,url:null,up:null,busy:false,pick:null,focus:null};
+const IE_T={icon:"Ubah foto komunitas",cover:"Ubah cover komunitas"};
+const canEditCImg=()=>!!state.community&&state.community.id===state.cid&&isAdm(state.myMember);
+function editCImg(slot){
+  if(ie.busy||!canEditCImg()||!IE_T[slot])return;
+  ie.pick=slot;ie.focus=document.activeElement;$("#ieFile").click();
+}
+function ieErr(t){const b=$("#ieErr");b.textContent=t||"";b.hidden=!t}
+function setIeBusy(b,label){
+  ie.busy=b;$("#ieSave").disabled=b;$("#ieChg").disabled=b;$("#ieNo").disabled=b;
+  $("#ieSave").textContent=b?label:"Simpan";
+}
+function showIE(){
+  $("#ieT").textContent=IE_T[ie.slot];
+  $("#iePrev").innerHTML=`<div class="iep ${ie.slot==="icon"?"ic":"cv"}"><img src="${esc(ie.url)}" alt="Pratinjau"></div>`;
+  ieErr("");setIeBusy(false);$("#ie").classList.add("on");$("#ieSave").focus();
+}
+function closeIE(force){
+  if(ie.busy&&!force)return;
+  if(ie.url)URL.revokeObjectURL(ie.url);
+  Object.assign(ie,{slot:null,cid:null,blob:null,ext:null,url:null,up:null,busy:false});
+  $("#ie").classList.remove("on");$("#iePrev").innerHTML="";ieErr("");
+  if(ie.focus&&ie.focus.focus&&document.contains(ie.focus))ie.focus.focus();
+}
+async function onIeFile(){
+  const f=$("#ieFile").files[0],slot=ie.pick;$("#ieFile").value="";
+  if(!f||!slot||ie.busy)return;
+  if(!canEditCImg()){toast("Hanya Owner atau Admin yang dapat mengubah gambar");return}
+  try{
+    const r=await ImageService.prepare(f);
+    if(ie.url)URL.revokeObjectURL(ie.url);
+    Object.assign(ie,{slot,cid:state.cid,blob:r.blob,ext:r.ext,url:URL.createObjectURL(r.blob),up:null});
+    showIE();
+  }catch(x){
+    /* Jika editor sedang terbuka (pilih gambar lain), tampilkan galat di sana; jika tidak, toast. */
+    if($("#ie").classList.contains("on"))ieErr(errText(x));else toast(errText(x));
+  }
+}
+/* Hapus file lama hanya jika benar file Storage kita dan berbeda dari yang baru (best effort, tidak melempar galat). */
+function pruneOldImg(old,newPath){
+  if(!old||typeof old.path!=="string"||!old.path||old.path===newPath)return;
+  if(!safeImg(old.url)||!old.url.endsWith("/"+old.path))return;
+  ImageService.remove(old.path);
+}
+async function saveIE(){
+  if(ie.busy||!ie.blob)return;
+  const cid=ie.cid,slot=ie.slot;
+  if(!navigator.onLine){ieErr("Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.");return}
+  if(state.cid!==cid||!canEditCImg()){ieErr("Anda tidak lagi memiliki izin untuk mengubah gambar komunitas ini.");return}
+  ieErr("");setIeBusy(true,"Mengunggah...");
+  let up=ie.up,committed=false;
+  try{
+    const fb=await getFB();
+    if(!up)up=ie.up=await ImageService.upload(fb,ie.blob,ie.ext);
+    $("#ieSave").textContent="Menyimpan...";
+    const old=await DataService.setCommunityImage(fb,cid,slot,up);
+    committed=true;
+    pruneOldImg(old,up.path);
+    closeIE(true);toast(slot==="icon"?"Foto komunitas diperbarui":"Cover komunitas diperbarui");
+  }catch(x){
+    console.warn("Ganti gambar komunitas gagal",x);
+    /* Hapus file baru hanya bila penulisan Firestore jelas-jelas ditolak; galat jaringan bisa ambigu, jadi file dibiarkan agar gambar tidak rusak. */
+    if(!committed&&up&&x&&["permission-denied","unauthenticated","failed-precondition","invalid-argument","app/not-found"].includes(x.code)){ImageService.remove(up.path);ie.up=null}
+    ieErr(x&&x.code==="permission-denied"?"Akses ditolak. Hanya Owner atau Admin yang boleh mengubah gambar komunitas, dan Firestore Rules harus mengizinkannya.":errText(x));
+    setIeBusy(false);
+  }
+}
+
 /* ===== 5. NAVIGASI ===== */
 const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
 Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Akan dibuat di tahap berikutnya.</div>`});
@@ -1183,7 +1278,7 @@ $("#dOk").addEventListener("click",async()=>{
   finally{dlgBusy=false;$("#dOk").disabled=false;$("#dNo").disabled=false}
 });$("#dNo").addEventListener("click",closeDialog);
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim"&&!dlgBusy)closeDialog()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#scrim").classList.contains("on")){if(!dlgBusy)closeDialog()}else if(!$("#lb").hidden){$("#lb").hidden=true}else if(!$("#menu").hidden)closeMenu();else if($("#sbar").classList.contains("on"))setSearch(false)});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("#ie").classList.contains("on")){if(!ie.busy)closeIE();return}if($("#scrim").classList.contains("on")){if(!dlgBusy)closeDialog()}else if(!$("#lb").hidden){$("#lb").hidden=true}else if(!$("#menu").hidden)closeMenu();else if($("#sbar").classList.contains("on"))setSearch(false)});
 
 /* Tinggi bottom nav diukur agar konten tidak pernah tertutup */
 function syncNav(){const n=$("#nav");if(n)document.documentElement.style.setProperty("--nav-h",(n.offsetHeight+8)+"px")}
@@ -1353,6 +1448,7 @@ $("#v-com").addEventListener("click",e=>{
 $("#v-com").addEventListener("keydown",e=>{const cd=e.target.closest&&e.target.closest(".ccard");if(cd&&e.target===cd&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCommunity(cd.dataset.cid)}});
 $("#cdBack").addEventListener("click",()=>go("com"));
 $("#v-cdetail").addEventListener("click",e=>{
+  const eb=e.target.closest("[data-cimg]");if(eb){editCImg(eb.dataset.cimg);return}
   const k=e.target.closest(".kebab");if(k){openMenu(k,k.dataset.menu,k.dataset.cid||null);return}
   const t=e.target.closest("[data-ctab]");if(t){state.cTab=t.dataset.ctab;renderCD();return}
   const a=e.target.closest("[data-ca]");if(a){cAct(a.dataset.ca,a);return}
@@ -1375,6 +1471,11 @@ $("#v-cnew").addEventListener("click",e=>{
   const r=e.target.closest("[data-srm]");if(r)setSlot(r.dataset.srm,null);
 });
 $("#cFile").addEventListener("change",onCFile);
+$("#ieFile").addEventListener("change",onIeFile);
+$("#ieSave").addEventListener("click",saveIE);
+$("#ieNo").addEventListener("click",()=>closeIE());
+$("#ieChg").addEventListener("click",()=>{if(!ie.busy){ie.pick=ie.slot;$("#ieFile").click()}});
+$("#ie").addEventListener("click",e=>{if(e.target.id==="ie")closeIE()});
 $("#cfPub").addEventListener("click",submitCF);
 $("#cfCancel").addEventListener("click",cancelCF);$("#cfBack").addEventListener("click",cancelCF);
 ["#cfName","#cfDesc"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
