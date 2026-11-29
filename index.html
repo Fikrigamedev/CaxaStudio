@@ -334,7 +334,61 @@ nav .dot{top:2px;right:calc(50% - 22px)}
 .lrbox h3{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}.lrbox p{margin:0 0 8px;color:var(--text2);overflow-wrap:anywhere}
 .lrmedia{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 .act-item .aline,.act-item .atime{display:block}
+
+/* ===== STAGE 10: interaksi, animasi, skeleton ===== */
+nav button svg,.ibtn svg{transition:transform .12s}
+nav button:active svg,.ibtn:active svg{transform:scale(.86)}
+nav button{transition:background-color .18s,border-color .18s}
+nav button:active{background:var(--nav-active)}
+@keyframes s10bob{40%{transform:translateY(-4px) scale(1.12)}}
+@keyframes s10swing{20%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(7deg)}}
+@keyframes s10pulse{45%{transform:scale(1.22)}}
+@keyframes s10tilt{40%{transform:rotate(-14deg) scale(1.14)}}
+.s10-bob{animation:s10bob .38s ease-out}.s10-swing{animation:s10swing .5s ease-out;transform-origin:50% 12%}
+.s10-pulse{animation:s10pulse .34s ease-out}.s10-tilt{animation:s10tilt .36s ease-out}
+.btn:disabled,.chip:disabled{opacity:.55;transform:none;cursor:default}
+.btn,.chip,.ibtn{transition:transform .08s,box-shadow .08s,background-color .15s,border-color .15s,opacity .15s}
+@keyframes s10in{from{opacity:0}}
+@keyframes s10dlg{from{opacity:0;transform:scale(.96)}}
+@keyframes s10up{from{opacity:0;transform:translateY(14px)}}
+.view.on,#sbar.on{animation:s10in .16s ease-out}
+.scrim.on{animation:s10in .14s ease-out}.scrim.on .dlg{animation:s10dlg .18s ease-out}
+#lrSheet.on #lrSheetIn{animation:s10up .2s ease-out}
+.skw{position:relative;overflow:hidden;padding:0 4px 4px 0;pointer-events:none}
+.skw::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface) 60%,transparent),transparent);transform:translateX(-100%);animation:s10sh 1.4s ease-in-out infinite;will-change:transform}
+@keyframes s10sh{to{transform:translateX(100%)}}
+.sx{display:block;background:var(--bg);background:color-mix(in srgb,var(--text) 11%,var(--surface));border-radius:8px}
+.sx.c{border-radius:50%}.sx.p{border-radius:999px}
+.skc{cursor:default}.skc .body{display:flex;flex-direction:column}
+.skm{display:flex;flex-direction:column;gap:10px;padding:6px 0}
+.skm .sx{height:44px;border-radius:18px}
+.skcm{display:flex;gap:10px;margin-bottom:14px}.skcm .body{display:flex;flex-direction:column}
+@media (prefers-reduced-motion:reduce){.skw::after{animation:none;opacity:0}.s10-bob,.s10-swing,.s10-pulse,.s10-tilt{animation:none}}
 </style>
+<script>
+/* STAGE 10: skeleton reusable + feedback animasi (kelas biasa, tanpa framework) */
+(function(){
+var b=function(c,st){return '<i class="sx '+(c||'')+'" style="'+(st||'')+'"></i>'};
+var w=function(h){return '<div class="skw" role="status" aria-label="Memuat" aria-busy="true">'+h+'</div>'};
+var W=[55,42,62,48],T=[88,75,92,80];
+window.SK={
+  card:function(n,chip){var h='';for(var i=0;i<n;i++)h+='<div class="card skc">'+b('c','width:48px;height:48px;flex:none')+'<div class="body">'+b('','width:'+W[i%4]+'%;height:14px')+b('','width:'+T[i%4]+'%;height:12px;margin-top:8px')+(chip?b('p','width:84px;height:26px;margin-top:10px'):'')+'</div></div>';return w(h)},
+  cm:function(n){var h='';for(var i=0;i<n;i++)h+='<div class="skcm">'+b('c','width:36px;height:36px;flex:none')+'<div class="body" style="flex:1">'+b('','width:'+W[i%4]+'%;height:12px')+b('','width:'+T[i%4]+'%;height:12px;margin-top:8px')+'</div></div>';return w(h)},
+  msg:function(){var a=[[55,0],[40,1],[62,0],[35,1]],h='';a.forEach(function(x){h+=b('','width:'+x[0]+'%;align-self:'+(x[1]?'flex-end':'flex-start'))});return w('<div class="skm">'+h+'</div>')},
+  cd:function(){return w(b('','height:110px;border-radius:16px;margin-bottom:12px')+'<div style="display:flex;gap:12px;align-items:center">'+b('c','width:56px;height:56px;flex:none')+'<div style="flex:1">'+b('','width:60%;height:16px')+b('','width:85%;height:12px;margin-top:8px')+'</div></div>')}
+};
+window.S10={lk:null,
+  play:function(el,c){if(!el||!c)return;el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);el.addEventListener('animationend',function(){el.classList.remove(c)},{once:true})},
+  pop:function(s){var e=document.querySelector(s);if(e)this.play(e.querySelector('svg')||e,'s10-pulse')}
+};
+document.addEventListener('click',function(e){
+  var n=e.target.closest&&e.target.closest('nav button');
+  if(n){S10.play(n.querySelector('svg'),{forum:'s10-bob',act:'s10-swing',com:'s10-pulse',pro:'s10-bob'}[n.dataset.v]);return}
+  var h=e.target.closest&&e.target.closest('#bSearch,#bChat,#bNotif');
+  if(h)S10.play(h.querySelector('svg'),{bSearch:'s10-tilt',bChat:'s10-pulse',bNotif:'s10-swing'}[h.id]);
+},true);
+})();
+</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -846,7 +900,7 @@ const emptyBlock=(icon,t,s,extra="")=>`<div class="empty"><svg viewBox="0 0 24 2
 const ICS='<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>';
 function renderFeed(){
   const feed=$("#feed");
-  if(state.loading){feed.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  if(state.loading){feed.innerHTML=SK.card(4);return}
   if(state.feedErr){
     feed.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Diskusi gagal dimuat",esc(errText(state.feedErr)),'<div style="margin-top:14px"><button class="btn" id="retryFeed">Coba lagi</button></div>');return}
   $("#secT").textContent="Diskusi Terbaru";
@@ -1053,9 +1107,9 @@ let likeBusy=false;
 async function onLike(){
   if(likeBusy||!state.detailId)return;
   likeBusy=true;const b=$("#likeBtn");if(b)b.disabled=true;
-  try{const fb=await getFB(),p0=curPost(),lr=await DataService.toggleLike(fb,state.detailId,state.detailCid);if(lr===true&&p0)Act.notify("like",{toUid:p0.authorUid,postId:p0.id,cid:state.detailCid,preview:p0.title})}
+  try{const fb=await getFB(),p0=curPost(),lr=await DataService.toggleLike(fb,state.detailId,state.detailCid);S10.lk=lr;if(lr===true&&p0)Act.notify("like",{toUid:p0.authorUid,postId:p0.id,cid:state.detailCid,preview:p0.title})}
   catch(x){toast(errText(x))}
-  finally{likeBusy=false;const p=curPost();if(p)renderDetail(p)}
+  finally{likeBusy=false;const p=curPost();if(p)renderDetail(p);if(S10.lk===true)S10.pop("#likeBtn");S10.lk=null}
 }
 
 /* Komentar dan balasan */
@@ -1067,7 +1121,7 @@ function cmItem(c,isReply,byId){
 }
 function renderComments(){
   const box=$("#cmList");if(!box)return;
-  if(state.cmLoading){box.innerHTML='<div class="sk"></div><div class="sk"></div>';return}
+  if(state.cmLoading){box.innerHTML=SK.cm(2);return}
   if(state.cmErr){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Komentar gagal dimuat",esc(errText(state.cmErr)));return}
   const list=state.comments;
   if(!list.length){box.innerHTML=emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada komentar","Jadilah yang pertama berkomentar.");return}
@@ -1284,7 +1338,7 @@ function renderCList(){
   $("#cSort").innerHTML=[["new","Terbaru"],["pop","Populer"]].map(([k,l])=>`<button class="chip ${CS.sort===k?"on":""}" data-sort="${k}">${l}</button>`).join("");
   $("#cCats").innerHTML=["",...COMCATS].map(c=>`<button class="chip ${CS.cat===c?"on":""}" data-ccat="${esc(c)}">${c?esc(c):"Semua"}</button>`).join("");
   const box=$("#cList");
-  if(CS.loading){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  if(CS.loading){box.innerHTML=SK.card(3,1);return}
   if(CS.err){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Komunitas gagal dimuat",esc(errText(CS.err)),'<div style="margin-top:14px"><button class="btn" id="cRetry">Coba lagi</button></div>');return}
   const q=CS.q.trim().toLowerCase();
   const list=CS.list.filter(c=>(!CS.cat||c.category===CS.cat)&&(!q||(c.name+" "+c.description).toLowerCase().includes(q)));
@@ -1360,7 +1414,7 @@ function memberRow(m){
 }
 function renderCD(){
   const c=state.community;
-  if(state.cLoad||!c){$("#cdHead").innerHTML='<div class="sk"></div>';$("#cdTabs").innerHTML="";$("#cdBody").innerHTML="";return}
+  if(state.cLoad||!c){$("#cdHead").innerHTML=SK.cd();$("#cdTabs").innerHTML="";$("#cdBody").innerHTML="";return}
   const m=state.myMember;
   const ed=isAdm(m),edBtn=(k,l)=>ed?`<button type="button" class="edb" data-cimg="${k}" aria-label="${l}">${PEN}</button>`:"";
   $("#cdHead").innerHTML=`<div class="cvw"><div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div>${edBtn("cover","Ubah cover komunitas")}</div><div class="cdh"><div class="avw"><div class="av">${cAv(c)}</div>${edBtn("icon","Ubah foto komunitas")}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${esc(ROLE[m.role]||"Member")}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
@@ -2500,7 +2554,7 @@ const Chat=(()=>{
       const u=String(listErr.message||"").match(/https:\/\/console\.firebase\.google\.com\/\S+/);
       box.innerHTML=emptyBlock(ERRI,"Chat gagal dimuat",esc(errText(listErr)),`<div class="acts" style="margin-top:14px">${u?`<a class="btn alt chlink" href="${esc(u[0])}" target="_blank" rel="noopener">Buat indeks Firestore</a>`:""}<button class="btn" data-chretry="1">Coba lagi</button></div>`);return;
     }
-    if(listLoading){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
+    if(listLoading){box.innerHTML=SK.card(4)+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
     if(!list.length){box.innerHTML=emptyBlock(BUBI,"Belum ada percakapan","Mulai chat pribadi dengan anggota lain.",'<div style="margin-top:14px"><button class="btn" data-chnew="1">Mulai chat</button></div>');return}
     const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.peer:null;
     box.innerHTML=list.map(c=>{
@@ -2515,7 +2569,7 @@ const Chat=(()=>{
   function onSearch(){
     clearTimeout(searchTimer);const q=$("#chQ").value.trim(),seq=++searchSeq,box=$("#chRes");
     if(q.length<2){box.innerHTML=emptyBlock(ICS,"Cari anggota","Ketik minimal 2 huruf awal nama.");return}
-    box.innerHTML='<div class="sk"></div><div class="sk"></div>';
+    box.innerHTML=SK.card(2);
     searchTimer=setTimeout(async()=>{
       try{
         const r=await ChatService.search(fb,me,q);if(seq!==searchSeq||!me)return;
@@ -2600,7 +2654,7 @@ const Chat=(()=>{
     const items=chatSorted(r.store),ob=outbox.get(r.cid);
     if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true,audio:o.kind==="voice"?{url:null,dur:o.dur}:null})});
     const shown=items.filter(m=>!isHidden(r.cid,m.id));
-    if(!hiddenReady||(!r.store.synced&&!items.length)){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
+    if(!hiddenReady||(!r.store.synced&&!items.length)){box.innerHTML=SK.msg()+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
     let day="",html=r.store.hasMore?`<button type="button" class="chip crold" data-crold="1" ${r.loadingOld?"disabled":""}>${r.loadingOld?"Memuat...":"Muat pesan sebelumnya"}</button>`:"";
     if(!shown.length&&!r.store.hasMore)html+=emptyBlock(BUBI,"Belum ada pesan","Kirim pesan pertama Anda.");
     shown.forEach(m=>{
@@ -3096,7 +3150,7 @@ const Act=(()=>{
   function render(){
     const v=$("#v-act");if(!v)return;
     if(!me){v.innerHTML="";return}
-    if(!loaded){v.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+    if(!loaded){v.innerHTML=SK.card(4);return}
     if(err&&!items.length&&!inv.length){v.innerHTML=emptyBlock(ERRI,"Aktivitas gagal dimuat",esc(errText(err)),'<div style="margin-top:14px"><button class="btn" data-actretry="1">Coba lagi</button></div>');return}
     const list=all();
     if(!list.length){v.innerHTML=emptyBlock(BELL,"Belum ada aktivitas","Like, komentar, balasan, dan undangan akan muncul di sini.");return}
@@ -3284,7 +3338,7 @@ const Live=(()=>{
   /* ---------- halaman konfirmasi gabung ---------- */
   function renderJoin(o){
     const b=$("#ljBody");
-    if(o.loading){b.innerHTML='<div class="sk"></div><div class="sk"></div>';return}
+    if(o.loading){b.innerHTML=SK.card(2);return}
     if(o.err){b.innerHTML=emptyBlock(ERRI,esc(o.title||"Tidak bisa bergabung"),esc(o.err),`<div style="margin-top:14px">${o.retry?`<button class="btn" data-lj="retry" data-rid="${esc(o.retry)}">Coba lagi</button>`:'<button class="btn alt" data-lj="back">Kembali</button>'}</div>`);return}
     const m=o.m,video=m.mode==="video",hp=profile(m.hostUid);
     b.innerHTML=`<div class="lrbox"><h3>${esc(m.name)}</h3>${m.desc?`<p>${esc(m.desc)}</p>`:""}<p>Room ${video?"video":"suara"} · ${o.count} peserta di dalam · maks ${m.max}</p><p>Host: <b id="ljHost">${esc(hp.displayName)}</b>${o.host?" (Anda)":""}</p></div>
