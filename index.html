@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap">
+<script>try{var t=localStorage.getItem("pf_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 :root{
   --primary:#F5D900;--secondary:#E9B900;--dark:#381609;--border:#29251C;
@@ -104,6 +105,20 @@ nav .dot{top:2px;right:calc(50% - 22px);background:var(--danger);color:#fff}
 .acct span{color:var(--text2);font-size:14px;max-width:100%;overflow-wrap:anywhere}
 .avl{width:88px;height:88px;border-radius:50%;border:var(--bw) solid var(--border);background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:36px;font-weight:700;overflow:hidden;margin-bottom:10px}
 .avl img{width:100%;height:100%;object-fit:cover}
+.pbio{margin:6px 0 0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45;color:var(--text)}
+.pbio.none{color:var(--text2);font-style:italic}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:16px}
+.pst{padding:10px 8px;background:var(--bg);border:var(--bw) solid var(--border);border-radius:var(--r-md)}
+.pst b{display:block;font-size:18px}.pst span{font-size:12px}
+.pact{display:grid;gap:10px;margin-top:16px}
+.pephoto{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 4px}
+.pephoto .avl{margin-bottom:0;width:104px;height:104px}
+.pephoto .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.setg{margin-top:14px;padding:14px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh)}
+.setg h3{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text2)}
+.srow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;text-align:left;font-size:15px}
+.srow small{display:block;color:var(--text2);font-size:12px}
+.srow .v{margin-left:auto;color:var(--text2);font-size:14px;max-width:55%;overflow-wrap:anywhere;text-align:right}
 
 .av{overflow:hidden;font-weight:700;font-size:18px}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -289,6 +304,25 @@ textarea.fld{min-height:160px}
       <div class="acts" style="margin-top:16px"><button class="btn" id="cfPub">Buat Komunitas</button><button class="btn alt" id="cfCancel">Batal</button></div>
     </section>
     <section class="view" id="v-pro"></section>
+    <section class="view" id="v-pedit">
+      <div class="subhead"><button class="ibtn" id="peBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Edit profil</h2></div>
+      <div class="pephoto"><div class="avl" id="peAv"></div><div class="cnt" id="peNote" style="text-align:center">JPG, PNG, atau WebP. Dikompres otomatis.</div>
+        <div class="row"><button type="button" class="btn alt" id="pePick">Ganti foto</button><button type="button" class="btn alt" id="peRm">Hapus foto</button></div></div>
+      <input type="file" id="peFile" accept="image/jpeg,image/png,image/webp" hidden>
+      <label class="lbl" for="peName">Nama tampilan</label>
+      <input class="fld" id="peName" maxlength="80" autocomplete="off" placeholder="Nama Anda">
+      <div class="cnt" id="peNc">0/80</div>
+      <label class="lbl" for="peBio">Bio</label>
+      <textarea class="fld" id="peBio" maxlength="160" rows="4" placeholder="Ceritakan singkat tentang Anda..."></textarea>
+      <div class="cnt" id="peBc">0/160</div>
+      <div class="cnt" style="text-align:left">Nama, foto, dan bio terlihat oleh pengguna lain yang login. Email Anda tidak ditampilkan.</div>
+      <p class="errbox" id="peErr" role="alert" hidden></p>
+      <div class="acts" style="margin-top:16px"><button class="btn" id="peSave">Simpan</button><button class="btn alt" id="peCancel">Batal</button></div>
+    </section>
+    <section class="view" id="v-pset">
+      <div class="subhead"><button class="ibtn" id="psBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Pengaturan</h2></div>
+      <div id="psBody"></div>
+    </section>
     <section class="view" id="v-new">
       <div class="subhead"><button class="ibtn" id="nBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2 id="nHead">Buat diskusi</h2></div>
       <span class="lbl" id="nCatL">Kategori</span>
@@ -1414,11 +1448,12 @@ async function saveIE(){
 const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
 Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Akan dibuat di tahap berikutnya.</div>`});
 function go(v){
-  state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew");
+  state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew"||v==="pedit");
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"?"com":v);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"?"com":(v==="pedit"||v==="pset"?"pro":v));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#main").scrollTop=0;
   syncDetail();syncCommunity();Chat.sync();
+  if(v==="pro")Prof.refreshCount();
 }
 function setSearch(open){
   const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
@@ -1572,6 +1607,25 @@ const ProfileService={
       if(!b.exists())tx.set(prv,{uid:user.uid,email:user.email||"",createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
       return {displayName:data.displayName,photoURL:data.photoURL||null};
     });
+  },
+  /* Tahap 7 */
+  listen(fb,uid,onData,onErr){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,"profiles",uid),s=>onData(s.exists()?s.data({serverTimestamps:"estimate"}):null),onErr);
+  },
+  /* Hanya field yang berubah dikirim (sesuai Rules: displayName, photoURL, bio, updatedAt). Firestore = sumber kebenaran; Auth mengikuti. */
+  async update(fb,fields){
+    const u=fb.auth.currentUser;if(!u)throw {code:"app/no-user"};
+    const {F,db}=fb;
+    await F.updateDoc(F.doc(db,"profiles",u.uid),{...fields,updatedAt:F.serverTimestamp()});
+    try{
+      const a={};if("displayName" in fields)a.displayName=fields.displayName;if("photoURL" in fields)a.photoURL=fields.photoURL;
+      if(Object.keys(a).length)await fb.Au.updateProfile(u,a);
+    }catch(e){console.warn("Profil Auth tidak ikut diperbarui (Firestore sudah benar)",e)}
+  },
+  async countPosts(fb,uid){
+    const {F,db}=fb;
+    const r=await F.getCountFromServer(F.query(F.collection(db,"posts"),F.where("authorUid","==",uid)));
+    return r.data().count;
   }
 };
 
@@ -1597,10 +1651,180 @@ document.addEventListener("error",e=>{
   else if(t.dataset.hide)t.style.display="none";
 },true);
 document.addEventListener("load",e=>{const t=e.target;if(t.tagName==="IMG"&&t.classList.contains("pimg"))t.classList.add("ld")},true);
-function renderProfile(u,p){
-  const name=p.displayName||(u.email||"Pengguna").split("@")[0];
-  $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:name,email:u.email,photoURL:p.photoURL})}</div><b>${esc(name)}</b><span>${esc(u.email||"")}</span></div><button class="btn out" id="bOut">Keluar</button><p class="note">Bio, username, dan postingan Anda hadir di Tahap 7.</p>`;
+/* @@PROF_START */
+/* ===== Tahap 7: Profil & Pengaturan ===== */
+const NAME_MAX=80,BIO_MAX=160,THEME_KEY="pf_theme";
+const BADCH=/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g;
+const cleanName=s=>String(s==null?"":s).normalize("NFC").replace(BADCH,"").replace(/\s+/g," ").trim();
+const cleanBio=s=>String(s==null?"":s).normalize("NFC").replace(/\r\n?/g,"\n").replace(BADCH,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+function checkProfile(name,bio){
+  if(!name)return "Nama tampilan wajib diisi.";
+  if(name.length>NAME_MAX)return "Nama maksimal "+NAME_MAX+" karakter.";
+  if(bio.length>BIO_MAX)return "Bio maksimal "+BIO_MAX+" karakter.";
+  return "";
 }
+/* Hanya field yang benar-benar berubah. nx.photoURL: undefined = tidak diubah, null = dihapus. */
+function diffProfile(cur,nx){
+  const d={};
+  if(nx.displayName!==cur.displayName)d.displayName=nx.displayName;
+  if(nx.bio!==(cur.bio||""))d.bio=nx.bio;
+  if(nx.photoURL!==undefined&&nx.photoURL!==(cur.photoURL||null))d.photoURL=nx.photoURL;
+  return d;
+}
+const Theme={
+  get(){try{const v=localStorage.getItem(THEME_KEY);return v==="light"||v==="dark"?v:"system"}catch(e){return "system"}},
+  apply(m){
+    const r=document.documentElement;
+    if(m==="light"||m==="dark")r.setAttribute("data-theme",m);else r.removeAttribute("data-theme");
+    const dark=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",dark?"#1B1812":"#F5D900");
+  },
+  set(m){
+    try{if(m==="system")localStorage.removeItem(THEME_KEY);else localStorage.setItem(THEME_KEY,m)}catch(e){this.apply(m);return false}
+    this.apply(m);return true;
+  }
+};
+Theme.apply(Theme.get());
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(Theme.get()==="system")Theme.apply("system")})}catch(e){}
+
+const Prof={
+  p:null,count:null,gen:0,unsub:null,cAt:0,
+  start(fb,u,p0){
+    this.stop();const g=++this.gen;
+    this.p={displayName:p0.displayName||"Pengguna",photoURL:p0.photoURL||null,bio:"",createdAt:null};
+    this.count=null;this.render();
+    try{this.unsub=ProfileService.listen(fb,u.uid,d=>{
+      if(g!==this.gen||!d)return;
+      this.p={displayName:d.displayName||"Pengguna",photoURL:d.photoURL||null,bio:typeof d.bio==="string"?d.bio:"",createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():null};
+      const first=this.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").textContent="Halo, "+first+"!";
+      this.render();
+    },e=>console.warn("Profil error",e))}catch(e){console.warn(e)}
+    this.loadCount(fb,u.uid,g);
+  },
+  stop(){this.gen++;if(this.unsub){try{this.unsub()}catch(e){}this.unsub=null}this.p=null;this.count=null;this.cAt=0},
+  async loadCount(fb,uid,g){
+    this.cAt=Date.now();
+    try{const n=await ProfileService.countPosts(fb,uid);if(g!==this.gen)return;this.count=n}
+    catch(e){if(g!==this.gen)return;this.count=-1;console.warn("Hitung postingan gagal",e)}
+    this.render();
+  },
+  refreshCount(){if(FB&&this.p&&Date.now()-this.cAt>30000&&state.uid)this.loadCount(FB,state.uid,this.gen)},
+  render(){
+    const p=this.p;if(!p)return;
+    const since=p.createdAt?p.createdAt.toLocaleDateString("id-ID",{month:"long",year:"numeric"}):"—";
+    const cnt=this.count==null?"…":this.count<0?"—":String(this.count);
+    $("#v-pro").innerHTML=`<div class="acct"><div class="avl">${avatarHTML({displayName:p.displayName,photoURL:p.photoURL})}</div><b>${esc(p.displayName)}</b>${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:'<p class="pbio none">Belum ada bio.</p>'}<div class="pstats"><div class="pst"><b>${esc(cnt)}</b><span>Diskusi forum</span></div><div class="pst"><b>${esc(since)}</b><span>Bergabung</span></div></div></div><div class="pact"><button class="btn" id="bEditPro">Edit profil</button><button class="btn alt" id="bSettings">Pengaturan</button></div><button class="btn out" id="bOut">Keluar</button>`;
+  }
+};
+
+/* --- Edit profil --- */
+const pe={item:null,removed:false,posting:false,retry:false,orig:null};
+const peDirty=()=>!!Prof.p&&(cleanName($("#peName").value)!==Prof.p.displayName||cleanBio($("#peBio").value)!==(Prof.p.bio||"")||pe.item||pe.removed);
+function peErr(t){const b=$("#peErr");b.textContent=t||"";b.hidden=!t}
+function peLabel(){return pe.posting?"Menyimpan...":(pe.retry?"Coba lagi":"Simpan")}
+function peBusy(b){pe.posting=b;$("#peSave").disabled=b;$("#peCancel").disabled=b;$("#peBack").disabled=b;$("#pePick").disabled=b;$("#peRm").disabled=b;$("#peName").readOnly=b;$("#peBio").readOnly=b;$("#peSave").textContent=peLabel()}
+function peUpd(){$("#peNc").textContent=$("#peName").value.length+"/"+NAME_MAX;$("#peBc").textContent=$("#peBio").value.length+"/"+BIO_MAX}
+function peRender(){
+  const p=Prof.p||{displayName:"",photoURL:null},nm=cleanName($("#peName").value)||p.displayName;
+  $("#peAv").innerHTML=pe.item?`<img src="${esc(pe.item.url)}" alt="Pratinjau foto profil">`:pe.removed?esc(initial({displayName:nm})):avatarHTML({displayName:nm,photoURL:p.photoURL});
+  $("#peNote").textContent=pe.item?"Pratinjau foto baru. Belum tersimpan sampai Anda menekan Simpan.":pe.removed?"Foto akan dihapus saat Anda menekan Simpan.":"JPG, PNG, atau WebP. Dikompres otomatis.";
+  $("#peRm").hidden=!(pe.item||(!pe.removed&&p.photoURL));
+}
+function peDrop(keepUpload){   /* buang pilihan foto; file yang sudah terunggah tetapi belum tersimpan ikut dibersihkan */
+  const o=pe.item;
+  if(o){URL.revokeObjectURL(o.url);if(o.uploaded&&!keepUpload)ImageService.discard(o.uploaded.path)}
+  pe.item=null;
+}
+function resetPE(){peDrop(false);Object.assign(pe,{removed:false,posting:false,retry:false})}
+function openPE(){
+  if(!Prof.p)return;
+  resetPE();$("#peName").value=Prof.p.displayName;$("#peBio").value=Prof.p.bio||"";peErr("");peUpd();peRender();peBusy(false);go("pedit");
+}
+function leavePE(){resetPE();go("pro")}
+function cancelPE(){
+  if(pe.posting)return;
+  if(peDirty())dialog("Buang perubahan?","Perubahan profil yang belum disimpan akan hilang.",{ok:"Buang",cancel:"Lanjut mengedit",onOk:leavePE});
+  else leavePE();
+}
+async function onPeFile(){
+  const f=$("#peFile").files[0];$("#peFile").value="";if(!f||pe.posting)return;
+  peErr("");$("#peNote").textContent="Menyiapkan foto...";
+  try{
+    const r=await ImageService.prepare(f);
+    peDrop(false);pe.item={blob:r.blob,ext:r.ext,url:URL.createObjectURL(r.blob),uploaded:null,pending:null};pe.removed=false;pe.retry=false;
+  }catch(x){console.warn("Foto ditolak",x,{type:f.type,size:f.size});peErr(errText(x))}
+  peRender();
+}
+async function savePE(){
+  if(pe.posting||!Prof.p)return;
+  const name=cleanName($("#peName").value),bio=cleanBio($("#peBio").value);
+  let err=checkProfile(name,bio);
+  if(!err&&!navigator.onLine)err="Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.";
+  if(err){peErr(err);return}
+  const cur=Prof.p;
+  if(!pe.item&&!pe.removed&&!Object.keys(diffProfile(cur,{displayName:name,bio})).length){toast("Tidak ada perubahan");leavePE();return}
+  peErr("");pe.retry=false;peBusy(true);
+  let stage="upload";
+  try{
+    const fb=await getFB();
+    let photoURL;
+    if(pe.item){
+      if(!pe.item.uploaded){
+        $("#peSave").textContent="Mengunggah foto...";
+        await ImageService.ensure(fb,pe.item,p=>{if(pe.posting)$("#peSave").textContent=p==null?"Mengunggah foto...":"Mengunggah foto "+p+"%"});
+      }
+      photoURL=pe.item.uploaded.url;
+    }else if(pe.removed)photoURL=null;
+    const fields=diffProfile(cur,{displayName:name,bio,photoURL});
+    stage="firestore";$("#peSave").textContent="Menyimpan...";
+    if(!Object.keys(fields).length){toast("Tidak ada perubahan");pe.item&&(pe.item.committed=true);peDrop(true);leavePE();return}
+    try{await ProfileService.update(fb,fields)}catch(x){x.fields=Object.keys(fields);throw x}
+    /* File foto lama sengaja TIDAK dihapus: URL-nya masih tersalin di postingan, komentar, dan daftar anggota lama. */
+    peDrop(true);resetPE();go("pro");toast("Profil diperbarui");
+  }catch(x){
+    console.error("Simpan profil gagal pada tahap: "+stage,x);
+    let msg=errText(x);
+    if(stage==="upload")msg="Foto belum terunggah. "+msg;
+    else if(x&&x.code==="permission-denied"&&x.fields&&x.fields.includes("bio"))msg="Firestore menolak menyimpan bio. Pastikan Firestore Rules Tahap 7 (field bio) sudah dipasang.";
+    else msg="Foto sudah terunggah tetapi profil belum tersimpan. "+msg;
+    pe.retry=true;peErr(msg);peBusy(false);
+  }
+}
+
+/* --- Pengaturan --- */
+const PROV={"google.com":"Google","password":"Email & kata sandi","phone":"Nomor telepon"};
+function renderSettings(){
+  const u=FB&&FB.auth.currentUser,m=Theme.get();
+  const prov=u&&u.providerData&&u.providerData.length?u.providerData.map(x=>PROV[x.providerId]||x.providerId).join(", "):"Tidak diketahui";
+  const th=[["light","Terang"],["dark","Gelap"],["system","Ikuti sistem"]];
+  $("#psBody").innerHTML=`<div class="setg"><h3>Profil</h3><button class="srow" id="psEdit"><span>Edit profil<small>Nama, bio, dan foto profil</small></span><span class="v">›</span></button></div>
+<div class="setg"><h3>Tampilan</h3><div class="chips wrap" role="group" aria-label="Tema">${th.map(([k,l])=>`<button type="button" class="chip ${m===k?"on":""}" data-th="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}</div><div class="cnt" style="text-align:left">Pilihan tersimpan di perangkat ini.</div></div>
+<div class="setg"><h3>Akun</h3><div class="srow"><span>Masuk dengan</span><span class="v">${esc(prov)}</span></div><div class="srow"><span>Email<small>Hanya terlihat oleh Anda</small></span><span class="v">${esc(u&&u.email||"—")}</span></div><button class="btn out" id="psOut" style="margin-top:8px">Keluar</button></div>`;
+}
+const confirmLogout=()=>dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout});
+function openSettings(){renderSettings();go("pset")}
+
+$("#v-pro").addEventListener("click",e=>{
+  if(e.target.closest("#bEditPro"))openPE();
+  else if(e.target.closest("#bSettings"))openSettings();
+});
+$("#peBack").addEventListener("click",cancelPE);$("#peCancel").addEventListener("click",cancelPE);
+$("#peSave").addEventListener("click",savePE);
+$("#pePick").addEventListener("click",()=>{if(!pe.posting)$("#peFile").click()});
+$("#peFile").addEventListener("change",onPeFile);
+$("#peRm").addEventListener("click",()=>{if(pe.posting)return;const had=!!pe.item;peDrop(false);if(!had&&Prof.p&&Prof.p.photoURL)pe.removed=true;else pe.removed=false;peRender()});
+$("#peName").addEventListener("input",()=>{peUpd();if(!pe.item)peRender()});$("#peBio").addEventListener("input",peUpd);
+["#peName","#peBio"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
+$("#psBack").addEventListener("click",()=>go("pro"));
+$("#v-pset").addEventListener("click",e=>{
+  const t=e.target.closest("[data-th]");
+  if(t){if(!Theme.set(t.dataset.th))toast("Pilihan tema tidak dapat disimpan di browser ini");renderSettings();return}
+  if(e.target.closest("#psEdit"))openPE();
+  else if(e.target.closest("#psOut"))confirmLogout();
+});
+/* @@PROF_END */
+
+function renderProfile(u,p){Prof.start(FB,u,p)}
 function enterApp(u,p,fb){
   state.uid=u.uid;FB=fb;
   const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
@@ -1611,7 +1835,7 @@ function enterApp(u,p,fb){
   setTimeout(()=>{ImageService.flush().catch(()=>{})},5000);   /* coba ulang pembersihan file yang tertunda (hanya file milik sendiri) */
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
   Chat.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
