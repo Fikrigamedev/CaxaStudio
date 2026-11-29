@@ -151,6 +151,17 @@ textarea.fld{min-height:160px}
 .lb{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:16px}
 .lb img{max-width:100%;max-height:100%;object-fit:contain}
 .lb .ibtn{position:absolute;top:12px;right:12px;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border)}
+.tag.alt{background:var(--surface);color:var(--text)}
+.ccover{height:120px;background:var(--primary);border:var(--bw) solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh)}
+.ccover img{width:100%;height:100%;object-fit:cover;display:block}
+.cdh{display:flex;gap:12px;align-items:flex-end;margin:-28px 0 0 12px}
+.cdh .av{width:64px;height:64px;font-size:26px;background:var(--primary);box-shadow:var(--sh)}
+.cdh .body{padding-bottom:2px}
+.ccard .snip.desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ccard .chip{min-height:34px;margin-top:8px;padding:0 14px;font-size:13px}
+.rsel{width:auto;min-height:38px;padding:4px 10px;font-size:14px}
+.cact .chip{min-height:34px;padding:0 12px;font-size:13px}
+#cQ{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -173,7 +184,40 @@ textarea.fld{min-height:160px}
       <p class="note" id="srcNote"></p>
     </section>
     <section class="view" id="v-act"></section>
-    <section class="view" id="v-com"></section>
+    <section class="view" id="v-com">
+      <div class="sec"><h2>Komunitas</h2><button class="chip on" id="cNew" data-cnew="1">Buat Komunitas</button></div>
+      <input class="fld" id="cQ" type="search" placeholder="Cari komunitas..." aria-label="Cari komunitas" autocomplete="off">
+      <div class="chips" id="cSort"></div>
+      <div class="chips" id="cCats"></div>
+      <div id="cList"></div>
+    </section>
+    <section class="view" id="v-cdetail">
+      <div class="subhead"><button class="ibtn" id="cdBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Komunitas</h2></div>
+      <div id="cdHead"></div>
+      <div class="chips" id="cdTabs"></div>
+      <div id="cdBody"></div>
+    </section>
+    <section class="view" id="v-cnew">
+      <div class="subhead"><button class="ibtn" id="cfBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2 id="cfHead">Buat komunitas</h2></div>
+      <label class="lbl" for="cfName">Nama komunitas</label>
+      <input class="fld" id="cfName" maxlength="60" autocomplete="off" placeholder="Nama komunitas">
+      <div class="cnt" id="cfNc">0/60</div>
+      <label class="lbl" for="cfDesc">Deskripsi</label>
+      <textarea class="fld" id="cfDesc" maxlength="1000" rows="5" placeholder="Tentang komunitas ini..."></textarea>
+      <div class="cnt" id="cfDc">0/1000</div>
+      <span class="lbl" id="cfCatL">Kategori</span>
+      <div class="chips wrap" id="cfCats" role="group" aria-labelledby="cfCatL"></div>
+      <span class="lbl" id="cfVisL">Jenis komunitas</span>
+      <div class="chips wrap" id="cfVis" role="group" aria-labelledby="cfVisL"></div>
+      <div id="cfImgs">
+        <span class="lbl">Foto atau ikon komunitas (opsional)</span><div id="cfIcon"></div>
+        <span class="lbl">Cover komunitas (opsional)</span><div id="cfCover"></div>
+        <div class="cnt">JPG, PNG, atau WebP. Dikompres otomatis.</div>
+      </div>
+      <input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden>
+      <p class="errbox" id="cfErr" role="alert" hidden></p>
+      <div class="acts" style="margin-top:16px"><button class="btn" id="cfPub">Buat Komunitas</button><button class="btn alt" id="cfCancel">Batal</button></div>
+    </section>
     <section class="view" id="v-pro"></section>
     <section class="view" id="v-new">
       <div class="subhead"><button class="ibtn" id="nBack" aria-label="Batal"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2 id="nHead">Buat diskusi</h2></div>
@@ -259,14 +303,16 @@ const DataService={
       return ps.data();
     }catch(e){throw {code:e.code||"unavailable",pre:true}}
   },
+  /* Postingan umum: posts/{id}. Postingan komunitas: communities/{cid}/posts/{id} (struktur sama). */
+  _col(cid){return cid?["communities",cid,"posts"]:["posts"]},
   /* ---- postingan ---- */
-  listenPosts(fb,onData,onErr){
+  listenPosts(fb,onData,onErr,cid){
     const {F,db}=fb;
-    const q=F.query(F.collection(db,"posts"),F.orderBy("createdAt","desc"),F.limit(50));
+    const q=F.query(F.collection(db,...this._col(cid)),F.orderBy("createdAt","desc"),F.limit(50));
     return F.onSnapshot(q,snap=>{
       onData(snap.docs.map(d=>{
         const x=d.data({serverTimestamps:"estimate"});
-        return {id:d.id,authorUid:x.authorUid,authorName:x.authorName||"Pengguna",authorPhotoURL:x.authorPhotoURL||null,
+        return {id:d.id,cid:cid||null,authorUid:x.authorUid,authorName:x.authorName||"Pengguna",authorPhotoURL:x.authorPhotoURL||null,
           category:x.category||"",title:x.title||"",content:x.content||"",
           imageURL:x.imageURL||null,imagePath:x.imagePath||null,
           likesCount:Math.max(0,x.likesCount||0),commentsCount:Math.max(0,x.commentsCount||0),
@@ -274,12 +320,12 @@ const DataService={
       }));
     },onErr);
   },
-  newId(fb){return fb.F.doc(fb.F.collection(fb.db,"posts")).id},
+  newId(fb,cid){return fb.F.doc(fb.F.collection(fb.db,...this._col(cid))).id},
   /* Transaksi + ID tetap: hasil pasti dan aman dikirim ulang (tidak membuat postingan ganda). */
   async createPost(fb,input,id){
     const {F,db}=fb;const u=this._user(fb);
     const pr=await this._profile(fb,u.uid);
-    const ref=F.doc(db,"posts",id);
+    const ref=F.doc(db,...this._col(input.cid),id);
     return F.runTransaction(db,async tx=>{
       if((await tx.get(ref)).exists())return "exists";
       const d={authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
@@ -292,7 +338,7 @@ const DataService={
   },
   async updatePost(fb,id,input){
     const {F,db}=fb;const u=this._user(fb);
-    const ref=F.doc(db,"posts",id);
+    const ref=F.doc(db,...this._col(input.cid),id);
     await F.runTransaction(db,async tx=>{
       const s=await tx.get(ref);
       if(!s.exists())throw {code:"app/not-found"};
@@ -302,23 +348,22 @@ const DataService={
       tx.update(ref,upd);
     });
   },
-  async deletePost(fb,id){
-    const {F,db}=fb;const u=this._user(fb);
-    const ref=F.doc(db,"posts",id);
+  /* Penghapusan: penulis, atau moderator komunitas (otorisasi diputuskan oleh Rules). */
+  async deletePost(fb,id,cid){
+    const {F,db}=fb;this._user(fb);
+    const ref=F.doc(db,...this._col(cid),id);
     await F.runTransaction(db,async tx=>{
-      const s=await tx.get(ref);
-      if(!s.exists())return;
-      if(s.data().authorUid!==u.uid)throw {code:"permission-denied"};
+      if(!(await tx.get(ref)).exists())return;
       tx.delete(ref);
     });
   },
-  /* ---- like: posts/{id}/likes/{uid}; jumlah di posts.likesCount, diubah satu transaksi dengan dokumen like ---- */
-  listenMyLike(fb,postId,uid,onData,onErr){
-    return fb.F.onSnapshot(fb.F.doc(fb.db,"posts",postId,"likes",uid),s=>onData(s.exists()),onErr);
+  /* ---- like ---- */
+  listenMyLike(fb,postId,uid,onData,onErr,cid){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,...this._col(cid),postId,"likes",uid),s=>onData(s.exists()),onErr);
   },
-  async toggleLike(fb,postId){
+  async toggleLike(fb,postId,cid){
     const {F,db}=fb;const u=this._user(fb);
-    const pref=F.doc(db,"posts",postId),lref=F.doc(db,"posts",postId,"likes",u.uid);
+    const pref=F.doc(db,...this._col(cid),postId),lref=F.doc(db,...this._col(cid),postId,"likes",u.uid);
     return F.runTransaction(db,async tx=>{
       const ps=await tx.get(pref);
       if(!ps.exists())throw {code:"app/not-found"};
@@ -329,10 +374,10 @@ const DataService={
       return true;
     });
   },
-  /* ---- komentar dan balasan: posts/{id}/comments/{cid}; balasan memakai parentId ---- */
-  listenComments(fb,postId,onData,onErr){
+  /* ---- komentar dan balasan ---- */
+  listenComments(fb,postId,onData,onErr,cid){
     const {F,db}=fb;
-    const q=F.query(F.collection(db,"posts",postId,"comments"),F.orderBy("createdAt","asc"),F.limit(300));
+    const q=F.query(F.collection(db,...this._col(cid),postId,"comments"),F.orderBy("createdAt","asc"),F.limit(300));
     return F.onSnapshot(q,snap=>{
       onData(snap.docs.map(d=>{
         const x=d.data({serverTimestamps:"estimate"});
@@ -342,32 +387,169 @@ const DataService={
       }));
     },onErr);
   },
-  newCommentId(fb,postId){return fb.F.doc(fb.F.collection(fb.db,"posts",postId,"comments")).id},
-  async addComment(fb,postId,input,cid){
+  newCommentId(fb,postId,cid){return fb.F.doc(fb.F.collection(fb.db,...this._col(cid),postId,"comments")).id},
+  async addComment(fb,postId,input,cmId){
     const {F,db}=fb;const u=this._user(fb);
     const pr=await this._profile(fb,u.uid);
-    const pref=F.doc(db,"posts",postId),cref=F.doc(db,"posts",postId,"comments",cid);
+    const pref=F.doc(db,...this._col(input.cid),postId),cref=F.doc(db,...this._col(input.cid),postId,"comments",cmId);
     return F.runTransaction(db,async tx=>{
       const ps=await tx.get(pref);
       if(!ps.exists())throw {code:"app/not-found"};
       if((await tx.get(cref)).exists())return "exists";
       tx.set(cref,{authorUid:u.uid,authorName:pr.displayName,authorPhotoURL:pr.photoURL||null,
         content:input.content,parentId:input.parentId||null,replyToId:input.replyToId||null,createdAt:F.serverTimestamp()});
-      tx.update(pref,{commentsCount:Math.max(0,ps.data().commentsCount||0)+1,lastCommentId:cid});
+      tx.update(pref,{commentsCount:Math.max(0,ps.data().commentsCount||0)+1,lastCommentId:cmId});
       return "created";
     });
   },
-  async deleteComment(fb,postId,cid){
-    const {F,db}=fb;const u=this._user(fb);
-    const pref=F.doc(db,"posts",postId),cref=F.doc(db,"posts",postId,"comments",cid);
+  async deleteComment(fb,postId,cmId,cid){
+    const {F,db}=fb;this._user(fb);
+    const pref=F.doc(db,...this._col(cid),postId),cref=F.doc(db,...this._col(cid),postId,"comments",cmId);
     await F.runTransaction(db,async tx=>{
       const ps=await tx.get(pref),cs=await tx.get(cref);
       if(!cs.exists())return;
       if(!ps.exists())throw {code:"app/not-found"};
-      if(cs.data().authorUid!==u.uid)throw {code:"permission-denied"};
       tx.delete(cref);
-      tx.update(pref,{commentsCount:Math.max(0,(ps.data().commentsCount||0)-1),lastCommentId:cid});
+      tx.update(pref,{commentsCount:Math.max(0,(ps.data().commentsCount||0)-1),lastCommentId:cmId});
     });
+  },
+  /* ================= Komunitas ================= */
+  _mapC(d){
+    const x=d.data({serverTimestamps:"estimate"});
+    return {id:d.id,name:x.name||"",description:x.description||"",category:x.category||"",visibility:x.visibility||"public",
+      ownerUid:x.ownerUid,ownerName:x.ownerName||"Pengguna",memberCount:Math.max(0,x.memberCount||0),
+      iconURL:x.iconURL||null,iconPath:x.iconPath||null,coverURL:x.coverURL||null,coverPath:x.coverPath||null,
+      createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null};
+  },
+  listenCommunities(fb,sort,onData,onErr){
+    const {F,db}=fb;
+    const q=F.query(F.collection(db,"communities"),F.orderBy(sort==="pop"?"memberCount":"createdAt","desc"),F.limit(50));
+    return F.onSnapshot(q,s=>onData(s.docs.map(d=>this._mapC(d))),onErr);
+  },
+  listenCommunity(fb,cid,onData,onErr){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,"communities",cid),s=>onData(s.exists()?this._mapC(s):null),onErr);
+  },
+  listenMyMember(fb,cid,uid,onData,onErr){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,"communities",cid,"members",uid),s=>{
+      const x=s.exists()?s.data():null;onData(x?{uid,role:x.role,displayName:x.displayName,photoURL:x.photoURL||null}:null);
+    },onErr);
+  },
+  listenMyRequest(fb,cid,uid,onData,onErr){
+    return fb.F.onSnapshot(fb.F.doc(fb.db,"communities",cid,"requests",uid),s=>onData(s.exists()),onErr);
+  },
+  listenMembers(fb,cid,onData,onErr){
+    const {F,db}=fb;
+    const q=F.query(F.collection(db,"communities",cid,"members"),F.orderBy("joinedAt","asc"),F.limit(200));
+    return F.onSnapshot(q,s=>onData(s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return {uid:d.id,role:x.role,displayName:x.displayName||"Pengguna",photoURL:x.photoURL||null}})),onErr);
+  },
+  listenRequests(fb,cid,onData,onErr){
+    const {F,db}=fb;
+    const q=F.query(F.collection(db,"communities",cid,"requests"),F.orderBy("createdAt","asc"),F.limit(100));
+    return F.onSnapshot(q,s=>onData(s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return {uid:d.id,displayName:x.displayName||"Pengguna",photoURL:x.photoURL||null}})),onErr);
+  },
+  newCommunityId(fb){return fb.F.doc(fb.F.collection(fb.db,"communities")).id},
+  /* Komunitas + dokumen Owner dibuat dalam satu transaksi; memberCount awal 1. Aman dikirim ulang. */
+  async createCommunity(fb,input,id){
+    const {F,db}=fb;const u=this._user(fb);
+    const pr=await this._profile(fb,u.uid);
+    const cref=F.doc(db,"communities",id),mref=F.doc(db,"communities",id,"members",u.uid);
+    return F.runTransaction(db,async tx=>{
+      if((await tx.get(cref)).exists())return "exists";
+      const d={name:input.name,description:input.description,category:input.category,visibility:input.visibility,
+        ownerUid:u.uid,ownerName:pr.displayName,memberCount:1,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()};
+      if(input.icon){d.iconURL=input.icon.url;d.iconPath=input.icon.path}
+      if(input.cover){d.coverURL=input.cover.url;d.coverPath=input.cover.path}
+      tx.set(cref,d);
+      tx.set(mref,{uid:u.uid,role:"owner",displayName:pr.displayName,photoURL:pr.photoURL||null,joinedAt:F.serverTimestamp()});
+      return "created";
+    });
+  },
+  async updateCommunity(fb,cid,input){
+    const {F,db}=fb;this._user(fb);
+    const cref=F.doc(db,"communities",cid);
+    await F.runTransaction(db,async tx=>{
+      if(!(await tx.get(cref)).exists())throw {code:"app/not-found"};
+      tx.update(cref,{name:input.name,description:input.description,category:input.category,visibility:input.visibility,updatedAt:F.serverTimestamp()});
+    });
+  },
+  async joinCommunity(fb,cid){
+    const {F,db}=fb;const u=this._user(fb);
+    const pr=await this._profile(fb,u.uid);
+    const cref=F.doc(db,"communities",cid),mref=F.doc(db,"communities",cid,"members",u.uid);
+    return F.runTransaction(db,async tx=>{
+      const cs=await tx.get(cref);
+      if(!cs.exists())throw {code:"app/not-found"};
+      if(cs.data().visibility!=="public")throw {code:"permission-denied"};
+      if((await tx.get(mref)).exists())return "exists";
+      tx.set(mref,{uid:u.uid,role:"member",displayName:pr.displayName,photoURL:pr.photoURL||null,joinedAt:F.serverTimestamp()});
+      tx.update(cref,{memberCount:Math.max(0,cs.data().memberCount||0)+1,lastMemberId:u.uid});
+      return "joined";
+    });
+  },
+  async requestJoin(fb,cid){
+    const {F,db}=fb;const u=this._user(fb);
+    const pr=await this._profile(fb,u.uid);
+    const rref=F.doc(db,"communities",cid,"requests",u.uid),mref=F.doc(db,"communities",cid,"members",u.uid);
+    return F.runTransaction(db,async tx=>{
+      if((await tx.get(mref)).exists())return "member";
+      if((await tx.get(rref)).exists())return "exists";
+      tx.set(rref,{uid:u.uid,displayName:pr.displayName,photoURL:pr.photoURL||null,createdAt:F.serverTimestamp()});
+      return "requested";
+    });
+  },
+  async cancelRequest(fb,cid,uid){
+    const {F,db}=fb;this._user(fb);
+    await F.deleteDoc(F.doc(db,"communities",cid,"requests",uid));
+  },
+  /* Menyetujui: hapus permintaan + buat anggota + naikkan memberCount, satu transaksi */
+  async approveRequest(fb,cid,uid){
+    const {F,db}=fb;this._user(fb);
+    const cref=F.doc(db,"communities",cid),rref=F.doc(db,"communities",cid,"requests",uid),mref=F.doc(db,"communities",cid,"members",uid);
+    return F.runTransaction(db,async tx=>{
+      const cs=await tx.get(cref),rs=await tx.get(rref),ms=await tx.get(mref);
+      if(!cs.exists())throw {code:"app/not-found"};
+      if(!rs.exists())return "gone";
+      if(ms.exists()){tx.delete(rref);return "exists"}
+      tx.set(mref,{uid,role:"member",displayName:rs.data().displayName,photoURL:rs.data().photoURL||null,joinedAt:F.serverTimestamp()});
+      tx.delete(rref);
+      tx.update(cref,{memberCount:Math.max(0,cs.data().memberCount||0)+1,lastMemberId:uid});
+      return "approved";
+    });
+  },
+  async rejectRequest(fb,cid,uid){
+    const {F,db}=fb;this._user(fb);
+    await F.deleteDoc(F.doc(db,"communities",cid,"requests",uid));
+  },
+  /* Keluar sendiri atau mengeluarkan anggota (Rules menentukan siapa boleh). Owner tidak bisa keluar. */
+  async removeMember(fb,cid,uid,self){
+    const {F,db}=fb;this._user(fb);
+    const cref=F.doc(db,"communities",cid),mref=F.doc(db,"communities",cid,"members",uid);
+    await F.runTransaction(db,async tx=>{
+      const cs=await tx.get(cref),ms=await tx.get(mref);
+      if(!ms.exists())return;
+      if(ms.data().role==="owner")throw {code:"app/owner-cannot-leave"};
+      tx.delete(mref);
+      if(cs.exists())tx.update(cref,{memberCount:Math.max(0,(cs.data().memberCount||0)-1),lastMemberId:uid});
+    });
+  },
+  async setRole(fb,cid,uid,role){
+    const {F,db}=fb;this._user(fb);
+    const mref=F.doc(db,"communities",cid,"members",uid);
+    await F.runTransaction(db,async tx=>{
+      if(!(await tx.get(mref)).exists())throw {code:"app/not-found"};
+      tx.update(mref,{role});
+    });
+  },
+  /* Hapus komunitas (Owner): hapus postingan komunitas dulu (bertahap), lalu dokumen komunitas.
+     Anggota/permintaan tidak bisa dihapus berantai dari klien; tidak lagi dapat diakses setelah komunitas hilang. */
+  async deleteCommunity(fb,cid){
+    const {F,db}=fb;this._user(fb);
+    for(;;){
+      const s=await F.getDocs(F.query(F.collection(db,"communities",cid,"posts"),F.limit(300)));
+      if(s.empty)break;
+      const b=F.writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));await b.commit();
+    }
+    await F.deleteDoc(F.doc(db,"communities",cid));
   }
 };
 
@@ -382,7 +564,7 @@ function closeDialog(){dlgAction=null;dlgKeep=false;$("#scrim").classList.remove
 
 /* ===== 4. FORUM ===== */
 const FILTERS=["Semua","Terbaru","Populer","Mengikuti"];
-const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null,comments:[],cmLoading:false,cmErr:null,liked:false};
+const state={filter:"Semua",posts:[],loading:true,feedErr:null,view:"forum",uid:null,detailId:null,deletedByMe:null,comments:[],cmLoading:false,cmErr:null,liked:false,detailCid:null,cid:null,community:null,myMember:null,myReq:false,members:[],requests:[],cposts:[],cLoad:false,cTab:"posts",cpErr:null};
 let FB=null;
 function renderChips(){$("#chips").innerHTML=FILTERS.map(f=>`<button class="chip ${f===state.filter?"on":""}" data-f="${f}">${f}</button>`).join("")}
 function fmtTime(d){
@@ -409,7 +591,7 @@ function renderFeed(){
     feed.innerHTML=q?emptyBlock(ICS,"Diskusi tidak ditemukan","Coba kata kunci lain."):emptyBlock('<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>',"Belum ada diskusi","Jadilah yang pertama memulai diskusi.",'<div style="margin-top:14px"><button class="btn" id="emptyNew">Buat diskusi</button></div>');
     return;
   }
-  feed.innerHTML=list.map(p=>`<article class="card" data-id="${esc(p.id)}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div><div class="cm"><span>${HEART(false)}${p.likesCount}</span><span>${CMI}${p.commentsCount}</span></div></div>${safeImg(p.imageURL)?`<img class="thumb" src="${esc(p.imageURL)}" alt="" loading="lazy" data-hide="1" referrerpolicy="no-referrer">`:""}${kebabBtn(p)}</article>`).join("");
+  feed.innerHTML=list.map(cardHTML).join("");
 }
 let unsubFeed=null,feedGen=0;
 function stopFeed(){feedGen++;if(unsubFeed){unsubFeed();unsubFeed=null}}
@@ -420,7 +602,7 @@ function startFeed(fb){
   unsubFeed=DataService.listenPosts(fb,list=>{
     if(g!==feedGen)return;
     closeMenu();state.posts=list;state.loading=false;state.feedErr=null;renderFeed();
-    if(state.view==="detail")refreshDetail();
+    if(state.view==="detail"&&!state.detailCid)refreshDetail();
   },err=>{if(g!==feedGen)return;console.warn("Feed error",err);state.loading=false;state.feedErr=err;renderFeed()});
 }
 setInterval(()=>{if(state.view==="forum"&&!state.loading&&!state.feedErr)renderFeed()},60000);
@@ -488,19 +670,20 @@ const ImageService={
 
 /* Detail diskusi */
 const KEB='<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-const kebabBtn=p=>p.authorUid&&p.authorUid===state.uid?`<button class="kebab" data-menu="${esc(p.id)}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
+const kebabBtn=p=>(p.authorUid&&p.authorUid===state.uid)||(p.cid&&isMod(state.myMember))?`<button class="kebab" data-menu="${esc(p.id)}" data-cid="${esc(p.cid||"")}" aria-label="Menu postingan" aria-haspopup="menu">${KEB}</button>`:"";
+const cardHTML=p=>`<article class="card" data-id="${esc(p.id)}" data-cid="${esc(p.cid||"")}" tabindex="0" role="button"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(p.title)}</span><span class="time">${esc(fmtTime(p.createdAt))}</span></div><div class="row"><span class="snip">${esc(p.authorName)} · ${esc(p.category)}</span></div><div class="cm"><span>${HEART(false)}${p.likesCount}</span><span>${CMI}${p.commentsCount}</span></div></div>${safeImg(p.imageURL)?`<img class="thumb" src="${esc(p.imageURL)}" alt="" loading="lazy" data-hide="1" referrerpolicy="no-referrer">`:""}${kebabBtn(p)}</article>`;
 function renderDetail(p){
   const when=p.createdAt?p.createdAt.toLocaleString("id-ID",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
   const img=safeImg(p.imageURL)?`<img class="pimg" src="${esc(p.imageURL)}" alt="Gambar diskusi" data-lb="${esc(p.imageURL)}" data-hide="1" referrerpolicy="no-referrer">`:"";
-  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div><span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>${img}<div class="acts2"><button class="chip lk ${state.liked?"on":""}" id="likeBtn" aria-pressed="${state.liked}" aria-label="Suka">${HEART(state.liked)}${p.likesCount}</button><span class="cm"><span>${CMI}${p.commentsCount}</span></span></div>`;
+  $("#detailBody").innerHTML=`<div class="dh"><div class="av">${avatarHTML({displayName:p.authorName,photoURL:p.authorPhotoURL})}</div><div class="body"><div class="who">${esc(p.authorName)}</div><div class="time">${esc(when)}</div></div>${kebabBtn(p)}</div>${p.cid&&state.community?`<span class="tag alt" style="margin-right:6px">${esc(state.community.name)}</span>`:""}<span class="tag">${esc(p.category)}</span><h3 class="dtitle">${esc(p.title)}</h3><div class="dbody">${esc(p.content)}</div>${img}<div class="acts2"><button class="chip lk ${state.liked?"on":""}" id="likeBtn" aria-pressed="${state.liked}" aria-label="Suka">${HEART(state.liked)}${p.likesCount}</button><span class="cm"><span>${CMI}${p.commentsCount}</span></span></div>`;
   $("#cmHead").textContent="Komentar ("+p.commentsCount+")";
 }
-const curPost=()=>state.posts.find(x=>x.id===state.detailId);
-function openDetail(id){const p=state.posts.find(x=>x.id===id);if(!p)return;if(state.detailId!==id)state.liked=false;state.detailId=id;renderDetail(p);go("detail")}
+const curPost=()=>findPost(state.detailId,state.detailCid);
+function openDetail(id,cid){cid=cid||null;const p=findPost(id,cid);if(!p)return;if(state.detailId!==id)state.liked=false;state.detailId=id;state.detailCid=cid;renderDetail(p);go("detail")}
 function refreshDetail(){
   const id=state.detailId,p=curPost();
   if(p){renderDetail(p);return}
-  state.detailId=null;go("forum");
+  state.detailId=null;go(state.detailCid?"cdetail":"forum");
   if(state.deletedByMe!==id)toast("Postingan ini sudah dihapus");
 }
 
@@ -512,10 +695,11 @@ function stopDetail(){
   const t=$("#cmText");if(t)t.value="";
 }
 function startDetail(fb){
-  const id=state.detailId;if(!id||detailFor===id)return;
-  stopDetail();detailFor=id;state.cmLoading=true;state.cmErr=null;renderComments();
-  unsubCm=DataService.listenComments(fb,id,list=>{if(detailFor!==id)return;state.comments=list;state.cmLoading=false;state.cmErr=null;renderComments()},err=>{if(detailFor!==id)return;console.warn("Komentar error",err);state.cmLoading=false;state.cmErr=err;renderComments()});
-  unsubLike=DataService.listenMyLike(fb,id,fb.auth.currentUser.uid,v=>{if(detailFor!==id)return;state.liked=v;const p=curPost();if(p)renderDetail(p)},err=>console.warn("Like error",err));
+  const id=state.detailId,cid=state.detailCid;if(!id)return;
+  const key=(cid||"")+"/"+id;if(detailFor===key)return;
+  stopDetail();detailFor=key;state.cmLoading=true;state.cmErr=null;renderComments();
+  unsubCm=DataService.listenComments(fb,id,list=>{if(detailFor!==key)return;state.comments=list;state.cmLoading=false;state.cmErr=null;renderComments()},err=>{if(detailFor!==key)return;console.warn("Komentar error",err);state.cmLoading=false;state.cmErr=err;renderComments()},cid);
+  unsubLike=DataService.listenMyLike(fb,id,fb.auth.currentUser.uid,v=>{if(detailFor!==key)return;state.liked=v;const p=curPost();if(p)renderDetail(p)},err=>console.warn("Like error",err),cid);
 }
 function syncDetail(){
   if(state.view==="detail"&&state.detailId&&FB)startDetail(FB);
@@ -527,7 +711,7 @@ let likeBusy=false;
 async function onLike(){
   if(likeBusy||!state.detailId)return;
   likeBusy=true;const b=$("#likeBtn");if(b)b.disabled=true;
-  try{const fb=await getFB();await DataService.toggleLike(fb,state.detailId)}
+  try{const fb=await getFB();await DataService.toggleLike(fb,state.detailId,state.detailCid)}
   catch(x){toast(errText(x))}
   finally{likeBusy=false;const p=curPost();if(p)renderDetail(p)}
 }
@@ -537,7 +721,7 @@ const cm={id:null,busy:false,reply:null};
 function cmItem(c,isReply,byId){
   const mine=c.authorUid===state.uid,r=byId[c.replyToId];
   const to=isReply&&c.replyToId&&c.replyToId!==c.parentId?`<div class="rto">Membalas ${esc(r?r.authorName:"komentar yang dihapus")}</div>`:"";
-  return `<div class="cmi${isReply?" rp":""}"><div class="av">${avatarHTML({displayName:c.authorName,photoURL:c.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(c.authorName)}</span><span class="time">${esc(fmtTime(c.createdAt))}</span></div>${to}<div class="ctext">${esc(c.content)}</div><div class="cact"><button class="lnk" data-reply="${esc(c.id)}">Balas</button>${mine?`<button class="lnk dng" data-delc="${esc(c.id)}">Hapus</button>`:""}</div></div></div>`;
+  return `<div class="cmi${isReply?" rp":""}"><div class="av">${avatarHTML({displayName:c.authorName,photoURL:c.authorPhotoURL})}</div><div class="body"><div class="top"><span class="who">${esc(c.authorName)}</span><span class="time">${esc(fmtTime(c.createdAt))}</span></div>${to}<div class="ctext">${esc(c.content)}</div><div class="cact"><button class="lnk" data-reply="${esc(c.id)}">Balas</button>${(mine||(state.detailCid&&isMod(state.myMember)))?`<button class="lnk dng" data-delc="${esc(c.id)}">Hapus</button>`:""}</div></div></div>`;
 }
 function renderComments(){
   const box=$("#cmList");if(!box)return;
@@ -560,7 +744,7 @@ function startReply(cid){
 function cancelReply(){cm.reply=null;const b=$("#rpBar");if(b)b.hidden=true}
 async function sendComment(){
   if(cm.busy||!state.detailId)return;
-  const pid=state.detailId,text=$("#cmText").value.trim(),box=$("#cmErr");
+  const pid=state.detailId,dcid=state.detailCid,text=$("#cmText").value.trim(),box=$("#cmErr");
   let err="";
   if(!text)err="Komentar tidak boleh kosong.";
   else if(text.length>1000)err="Komentar maksimal 1000 karakter.";
@@ -569,8 +753,8 @@ async function sendComment(){
   box.hidden=true;cm.busy=true;$("#cmSend").disabled=true;$("#cmSend").textContent="Mengirim...";
   try{
     const fb=await getFB();
-    if(!cm.id)cm.id=DataService.newCommentId(fb,pid);
-    await DataService.addComment(fb,pid,{content:text,parentId:cm.reply&&cm.reply.parentId,replyToId:cm.reply&&cm.reply.replyToId},cm.id);
+    if(!cm.id)cm.id=DataService.newCommentId(fb,pid,dcid);
+    await DataService.addComment(fb,pid,{content:text,parentId:cm.reply&&cm.reply.parentId,replyToId:cm.reply&&cm.reply.replyToId,cid:dcid},cm.id);
     cm.id=null;$("#cmText").value="";cancelReply();
   }catch(x){
     const unsure=!(x&&(x.pre||DEFINITE.has(x.code)));
@@ -579,19 +763,19 @@ async function sendComment(){
   }finally{cm.busy=false;$("#cmSend").disabled=false;$("#cmSend").textContent="Kirim komentar"}
 }
 function confirmDeleteComment(cid){
-  const c=state.comments.find(x=>x.id===cid),pid=state.detailId;if(!c||c.authorUid!==state.uid||!pid)return;
+  const c=state.comments.find(x=>x.id===cid),pid=state.detailId,cc2=state.detailCid;if(!c||!pid||!(c.authorUid===state.uid||(cc2&&isMod(state.myMember))))return;
   dialog("Hapus komentar ini?","Komentar akan dihapus permanen dan tidak dapat dibatalkan.",{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
-    const fb=await getFB();await DataService.deleteComment(fb,pid,cid);toast("Komentar dihapus");
+    const fb=await getFB();await DataService.deleteComment(fb,pid,cid,cc2);toast("Komentar dihapus");
   }});
 }
 
 /* Menu postingan (tiga titik) */
-let menuId=null;
-function closeMenu(){const m=$("#menu");if(m)m.hidden=true;menuId=null}
-function openMenu(btn,id){
+let menuId=null,menuCid=null;
+function closeMenu(){const m=$("#menu");if(m)m.hidden=true;menuId=null;menuCid=null}
+function openMenu(btn,id,cid){
   const m=$("#menu");
   if(!m.hidden&&menuId===id){closeMenu();return}
-  menuId=id;m.hidden=false;m.style.left="auto";
+  menuId=id;menuCid=cid||null;{const pp=findPost(id,menuCid);$("#mEdit").hidden=!(pp&&pp.authorUid===state.uid)}m.hidden=false;m.style.left="auto";
   const a=$("#app").getBoundingClientRect(),r=btn.getBoundingClientRect(),mh=m.offsetHeight,below=r.bottom-a.top+4;
   m.style.right=Math.max(8,a.right-r.right)+"px";
   m.style.top=(below+mh>a.height-80?Math.max(8,r.top-a.top-mh-4):below)+"px";
@@ -600,8 +784,8 @@ function openMenu(btn,id){
 
 /* Buat dan edit diskusi (satu form) */
 const CATS=["Diskusi Umum","Teknologi & Informatika","Berbagi Pengetahuan","Event & Kegiatan","Pendidikan","Hobi"];
-const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found","app/sb-load","app/bucket-missing","app/sb-denied","app/sb-failed","app/img-type","app/img-size","app/img-bad","app/upload-auth","app/upload-404","app/upload-failed","app/upload-network","app/upload-timeout","app/upload-bad-response"]);
-const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum",img:null};
+const DEFINITE=new Set(["permission-denied","invalid-argument","unauthenticated","app/no-user","app/no-profile","app/not-found","app/owner-cannot-leave","app/sb-load","app/bucket-missing","app/sb-denied","app/sb-failed","app/img-type","app/img-size","app/img-bad","app/upload-auth","app/upload-404","app/upload-failed","app/upload-network","app/upload-timeout","app/upload-bad-response"]);
+const compose={cat:"",posting:false,id:null,uncertain:false,editId:null,orig:null,from:"forum",img:null,cid:null};
 const isEdit=()=>!!compose.editId;
 function renderCats(){$("#nCats").innerHTML=CATS.map(c=>`<button type="button" class="chip ${c===compose.cat?"on":""}" data-c="${esc(c)}" aria-pressed="${c===compose.cat}">${esc(c)}</button>`).join("")}
 function renderImg(){
@@ -629,7 +813,7 @@ function setLock(b){compose.uncertain=b;$("#nTitle").readOnly=b;$("#nBody").read
 function resetCompose(keepUpload){
   const o=compose.img;
   if(o&&o.kind==="new"){URL.revokeObjectURL(o.url);if(o.uploaded&&!keepUpload)ImageService.remove(o.uploaded.path)}
-  Object.assign(compose,{cat:"",id:null,editId:null,orig:null,img:null});
+  Object.assign(compose,{cat:"",id:null,editId:null,orig:null,img:null,cid:null});
   $("#nTitle").value="";$("#nBody").value="";$("#nErr").hidden=true;$("#nHead").textContent="Buat diskusi";
   setLock(false);updCnt();renderCats();renderImg();setPosting(false);
 }
@@ -638,18 +822,18 @@ function composeDirty(){
   if(isEdit()){const o=compose.orig;return compose.cat!==o.category||$("#nTitle").value.trim()!==o.title||$("#nBody").value.trim()!==o.content||imgSig()!==(o.imagePath||"")}
   return !!(compose.cat||$("#nTitle").value.trim()||$("#nBody").value.trim()||compose.img);
 }
-function openCompose(){setSearch(false);closeMenu();if(isEdit())resetCompose();renderImg();go("new")}
-function openEdit(id){
-  const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
-  const from=state.view==="detail"?"detail":"forum";
+function openCompose(cid){setSearch(false);closeMenu();if(isEdit())resetCompose();renderImg();compose.cid=cid||null;$("#nHead").textContent=compose.cid&&state.community?"Diskusi di "+state.community.name:"Buat diskusi";go("new")}
+function openEdit(id,cid){
+  const p=findPost(id,cid||null);if(!p||p.authorUid!==state.uid)return;
+  const from=state.view==="detail"||state.view==="cdetail"?state.view:"forum";
   setSearch(false);resetCompose();
-  Object.assign(compose,{editId:id,orig:{category:p.category,title:p.title,content:p.content,imagePath:safeImg(p.imageURL)?p.imagePath:null},cat:p.category,from});
+  Object.assign(compose,{editId:id,orig:{category:p.category,title:p.title,content:p.content,imagePath:safeImg(p.imageURL)?p.imagePath:null},cat:p.category,from,cid:p.cid||null});
   if(safeImg(p.imageURL)&&p.imagePath)compose.img={kind:"old",url:p.imageURL,path:p.imagePath};
   $("#nTitle").value=p.title;$("#nBody").value=p.content;$("#nHead").textContent="Edit diskusi";
   updCnt();renderCats();renderImg();setPosting(false);go("new");
 }
 function leaveCompose(){
-  const to=isEdit()&&compose.from==="detail"&&state.detailId?"detail":"forum";
+  const to=isEdit()?(compose.from==="detail"&&state.detailId?"detail":compose.from==="cdetail"?"cdetail":"forum"):(compose.cid?"cdetail":"forum");
   resetCompose(compose.uncertain);go(to);if(to==="detail")refreshDetail();
 }
 function cancelCompose(){
@@ -682,13 +866,13 @@ async function publish(){
       image=im.uploaded;
     }else if(!im&&isEdit()&&compose.orig.imagePath)image=null;
     if(isEdit()){
-      await DataService.updatePost(fb,compose.editId,{category:compose.cat,title,content,image});
+      await DataService.updatePost(fb,compose.editId,{category:compose.cat,title,content,image,cid:compose.cid});
       if(compose.orig.imagePath&&image!==undefined)ImageService.remove(compose.orig.imagePath);
       detachImg();leaveCompose();toast("Perubahan disimpan");
     }else{
-      if(!compose.id)compose.id=DataService.newId(fb);
-      await DataService.createPost(fb,{category:compose.cat,title,content,image},compose.id);
-      detachImg();resetCompose();go("forum");toast("Diskusi dipublikasikan");
+      if(!compose.id)compose.id=DataService.newId(fb,compose.cid);
+      await DataService.createPost(fb,{category:compose.cat,title,content,image,cid:compose.cid},compose.id);
+      detachImg();{const dest=compose.cid?"cdetail":"forum";resetCompose();go(dest)}toast("Diskusi dipublikasikan");
     }
   }catch(x){
     const unsure=!isEdit()&&!(x&&(x.pre||DEFINITE.has(x.code)));
@@ -698,28 +882,246 @@ async function publish(){
 }
 
 /* Hapus postingan */
-function confirmDelete(id){
-  const p=state.posts.find(x=>x.id===id);if(!p||p.authorUid!==state.uid)return;
+function confirmDelete(id,cid){
+  const p=findPost(id,cid||null);if(!p||!(p.authorUid===state.uid||(p.cid&&isMod(state.myMember))))return;
   const t=p.title.length>60?p.title.slice(0,60)+"...":p.title;
   dialog("Hapus postingan ini?",`"${t}" akan dihapus permanen dan tidak dapat dibatalkan.`,{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
     const fb=await getFB();
     state.deletedByMe=id;
-    await DataService.deletePost(fb,id);
+    await DataService.deletePost(fb,id,p.cid);
     if(p.imagePath&&safeImg(p.imageURL))ImageService.remove(p.imagePath);
     toast("Postingan dihapus");
-    if(state.view==="detail"&&state.detailId===id){state.detailId=null;go("forum")}
+    if(state.view==="detail"&&state.detailId===id){state.detailId=null;go(p.cid?"cdetail":"forum")}
   }});
 }
 
+/* ===== KOMUNITAS ===== */
+const COMCATS=["Sekolah","Hobi","Teknologi","Pendidikan","Organisasi","Olahraga","Seni & Kreasi","Lainnya"];
+const ROLE={owner:"Owner",admin:"Admin",moderator:"Moderator",member:"Member"};
+const isMod=m=>!!m&&["owner","admin","moderator"].includes(m.role);
+const isAdm=m=>!!m&&["owner","admin"].includes(m.role);
+const canReadC=()=>!!state.community&&(state.community.visibility==="public"||!!state.myMember);
+const findPost=(id,cid)=>(cid?state.cposts:state.posts).find(x=>x.id===id);
+/* Matriks izin (cermin Firestore Rules; Rules tetap penentu akhir) */
+function roleOptions(actor,t){
+  if(!actor||t.uid===state.uid||t.role==="owner")return [];
+  if(actor.role==="owner")return ["admin","moderator","member"];
+  if(actor.role==="admin"&&["member","moderator"].includes(t.role))return ["moderator","member"];
+  return [];
+}
+function canRemove(actor,t){
+  if(!actor||t.uid===state.uid||t.role==="owner")return false;
+  return actor.role==="owner"||(actor.role==="admin"&&["member","moderator"].includes(t.role))||(actor.role==="moderator"&&t.role==="member");
+}
+const LOCK='<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+const CS={list:[],loading:true,err:null,sort:"new",cat:"",q:""};
+let unsubCList=null,cListGen=0;
+function stopCList(){cListGen++;if(unsubCList){unsubCList();unsubCList=null}}
+function startCList(fb){
+  stopCList();const g=cListGen;CS.loading=true;CS.err=null;renderCList();
+  unsubCList=DataService.listenCommunities(fb,CS.sort,l=>{if(g!==cListGen)return;CS.list=l;CS.loading=false;CS.err=null;renderCList()},e=>{if(g!==cListGen)return;console.warn("Komunitas error",e);CS.err=e;CS.loading=false;renderCList()});
+}
+const cAv=c=>avatarHTML({displayName:c.name,photoURL:safeImg(c.iconURL)?c.iconURL:null});
+function cCard(c){
+  return `<article class="card ccard" data-cid="${esc(c.id)}"><div class="av">${cAv(c)}</div><div class="body"><div class="top"><span class="who">${esc(c.name)}</span>${c.visibility==="private"?'<span class="tag alt">Privat</span>':""}</div><div class="snip">${esc(c.category)} · ${c.memberCount} anggota</div>${c.description?`<div class="snip desc">${esc(c.description)}</div>`:""}<button class="chip on" type="button" data-cview="${esc(c.id)}">Lihat Komunitas</button></div></article>`;
+}
+function renderCList(){
+  $("#cSort").innerHTML=[["new","Terbaru"],["pop","Populer"]].map(([k,l])=>`<button class="chip ${CS.sort===k?"on":""}" data-sort="${k}">${l}</button>`).join("");
+  $("#cCats").innerHTML=["",...COMCATS].map(c=>`<button class="chip ${CS.cat===c?"on":""}" data-ccat="${esc(c)}">${c?esc(c):"Semua"}</button>`).join("");
+  const box=$("#cList");
+  if(CS.loading){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  if(CS.err){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Komunitas gagal dimuat",esc(errText(CS.err)),'<div style="margin-top:14px"><button class="btn" id="cRetry">Coba lagi</button></div>');return}
+  const q=CS.q.trim().toLowerCase();
+  const list=CS.list.filter(c=>(!CS.cat||c.category===CS.cat)&&(!q||(c.name+" "+c.description).toLowerCase().includes(q)));
+  if(!list.length){
+    box.innerHTML=CS.list.length?emptyBlock(ICS,"Komunitas tidak ditemukan","Coba kata kunci atau kategori lain."):emptyBlock('<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',"Belum ada komunitas","Jadilah yang pertama membuat komunitas.",'<div style="margin-top:14px"><button class="btn" data-cnew="1">Buat Komunitas</button></div>');
+    return;
+  }
+  box.innerHTML=list.map(cCard).join("");
+}
+
+/* Konteks satu komunitas: dokumen, status saya, anggota, permintaan, postingan */
+const cc={on:null,u:[],lists:{m:null,p:null,r:null}};
+let cBusy=false,cDeleting=false;
+function stopCLists(){["m","p","r"].forEach(k=>{if(cc.lists[k]){cc.lists[k]();cc.lists[k]=null}})}
+function stopCCtx(){
+  cc.u.forEach(f=>f());cc.u=[];stopCLists();cc.on=null;
+  Object.assign(state,{cid:null,community:null,myMember:null,myReq:false,members:[],requests:[],cposts:[],cLoad:false,cTab:"posts",cpErr:null});
+}
+function startCCtx(fb){
+  const cid=state.cid;if(!cid||cc.on===cid)return;
+  stopCCtx();state.cid=cid;cc.on=cid;state.cLoad=true;renderCD();
+  const ok=()=>cc.on===cid,me=fb.auth.currentUser.uid;
+  cc.u.push(DataService.listenCommunity(fb,cid,c=>{
+    if(!ok())return;state.cLoad=false;state.community=c;
+    if(!c){if(!cDeleting)toast("Komunitas tidak tersedia");go("com");return}
+    renderCD();ensureCLists(fb);
+  },e=>{if(!ok())return;console.warn(e);toast(errText(e));go("com")}));
+  cc.u.push(DataService.listenMyMember(fb,cid,me,m=>{if(!ok())return;state.myMember=m;renderCD();ensureCLists(fb)},e=>console.warn("member",e)));
+  cc.u.push(DataService.listenMyRequest(fb,cid,me,r=>{if(!ok())return;state.myReq=r;renderCD()},e=>console.warn("request",e)));
+}
+function ensureCLists(fb){
+  const cid=cc.on;if(!cid)return;
+  const want=canReadC(),admin=isAdm(state.myMember);
+  if(!want){
+    ["m","p"].forEach(k=>{if(cc.lists[k]){cc.lists[k]();cc.lists[k]=null}});
+    if(state.members.length||state.cposts.length){state.members=[];state.cposts=[];renderCD()}
+  }else{
+    if(!cc.lists.m)cc.lists.m=DataService.listenMembers(fb,cid,l=>{if(cc.on!==cid)return;state.members=l;renderCD()},e=>console.warn("anggota",e));
+    if(!cc.lists.p)cc.lists.p=DataService.listenPosts(fb,l=>{
+      if(cc.on!==cid)return;closeMenu();state.cposts=l;state.cpErr=null;renderCD();
+      if(state.view==="detail"&&state.detailCid)refreshDetail();
+    },e=>{console.warn("posting komunitas",e);state.cpErr=e;renderCD()},cid);
+  }
+  if(admin&&!cc.lists.r)cc.lists.r=DataService.listenRequests(fb,cid,l=>{if(cc.on!==cid)return;state.requests=l;renderCD()},e=>console.warn("permintaan",e));
+  if(!admin&&cc.lists.r){cc.lists.r();cc.lists.r=null;if(state.requests.length){state.requests=[];renderCD()}}
+}
+function syncCommunity(){
+  const v=state.view;
+  if(v==="com"&&FB&&!unsubCList)startCList(FB);
+  if(v!=="com")stopCList();
+  const inCtx=v==="cdetail"||v==="cnew"||(v==="detail"&&state.detailCid)||(v==="new"&&compose.cid);
+  if(!inCtx)stopCCtx();
+  else if(state.cid&&FB)startCCtx(FB);
+}
+function openCommunity(id){state.cid=id;go("cdetail")}
+
+function actionsHTML(c){
+  const m=state.myMember,b=[];
+  if(!m){
+    if(c.visibility==="public")b.push('<button class="btn" data-ca="join">Gabung</button>');
+    else b.push(state.myReq?'<button class="btn alt" data-ca="cancelreq">Permintaan terkirim · Batalkan</button>':'<button class="btn" data-ca="request">Minta Bergabung</button>');
+  }else{
+    b.push('<button class="btn" data-ca="newpost">Tulis Diskusi</button>');
+    if(isAdm(m))b.push('<button class="btn alt" data-ca="edit">Edit Komunitas</button>');
+    b.push(m.role==="owner"?'<button class="btn danger" data-ca="del">Hapus Komunitas</button>':'<button class="btn alt" data-ca="leave">Keluar</button>');
+  }
+  return `<div class="acts" style="margin:12px 0">${b.join("")}</div>`;
+}
+function memberRow(m){
+  const opts=roleOptions(state.myMember,m),rem=canRemove(state.myMember,m);
+  const sel=opts.length?`<select class="fld rsel" data-role-uid="${esc(m.uid)}" aria-label="Ubah peran">${[m.role,...opts.filter(r=>r!==m.role)].map(r=>`<option value="${r}" ${r===m.role?"selected":""}>${ROLE[r]}</option>`).join("")}</select>`:"";
+  return `<div class="cmi"><div class="av">${avatarHTML({displayName:m.displayName,photoURL:m.photoURL})}</div><div class="body"><div class="top"><span class="who">${esc(m.displayName)}${m.uid===state.uid?" (Anda)":""}</span><span class="tag">${ROLE[m.role]||"Member"}</span></div>${sel||rem?`<div class="cact" style="align-items:center">${sel}${rem?`<button class="lnk dng" data-ca="remove" data-uid="${esc(m.uid)}">Keluarkan</button>`:""}</div>`:""}</div></div>`;
+}
+function renderCD(){
+  const c=state.community;
+  if(state.cLoad||!c){$("#cdHead").innerHTML='<div class="sk"></div>';$("#cdTabs").innerHTML="";$("#cdBody").innerHTML="";return}
+  const m=state.myMember;
+  $("#cdHead").innerHTML=`<div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div><div class="cdh"><div class="av">${cAv(c)}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${ROLE[m.role]}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
+  const tabs=[["posts","Diskusi"],["members","Anggota ("+c.memberCount+")"]];
+  const showReq=isAdm(m)&&c.visibility==="private";
+  if(showReq)tabs.push(["requests","Permintaan"+(state.requests.length?" ("+state.requests.length+")":"")]);
+  if(state.cTab==="requests"&&!showReq)state.cTab="posts";
+  $("#cdTabs").innerHTML=tabs.map(([k,l])=>`<button class="chip ${state.cTab===k?"on":""}" data-ctab="${k}">${l}</button>`).join("");
+  const box=$("#cdBody");
+  if(!canReadC()){box.innerHTML=emptyBlock(LOCK,"Komunitas privat","Kirim permintaan bergabung. Diskusi dan anggota terlihat setelah Admin menyetujui.");return}
+  if(state.cTab==="members"){
+    box.innerHTML=state.members.length?state.members.map(memberRow).join(""):emptyBlock(ICS,"Belum ada anggota","");return}
+  if(state.cTab==="requests"){
+    box.innerHTML=state.requests.length?state.requests.map(r=>`<div class="cmi"><div class="av">${avatarHTML({displayName:r.displayName,photoURL:r.photoURL})}</div><div class="body"><div class="who">${esc(r.displayName)}</div><div class="cact"><button class="chip on" data-ca="approve" data-uid="${esc(r.uid)}">Terima</button><button class="chip" data-ca="reject" data-uid="${esc(r.uid)}">Tolak</button></div></div></div>`).join(""):emptyBlock(ICS,"Tidak ada permintaan","Permintaan bergabung akan muncul di sini.");return}
+  if(state.cpErr){box.innerHTML=emptyBlock('<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',"Diskusi gagal dimuat",esc(errText(state.cpErr)));return}
+  box.innerHTML=state.cposts.length?state.cposts.map(cardHTML).join(""):emptyBlock(CMI.replace(/^<svg viewBox="0 0 24 24">|<\/svg>$/g,""),"Belum ada diskusi",m?"Mulai diskusi pertama di komunitas ini.":"Gabung untuk memulai diskusi.");
+}
+async function cAct(a,el){
+  if(cBusy)return;const cid=state.cid;if(!cid)return;
+  const run=async(fn,okMsg)=>{cBusy=true;try{const fb=await getFB();await fn(fb);if(okMsg)toast(okMsg)}catch(x){toast(errText(x))}finally{cBusy=false}};
+  const uid=el&&el.dataset.uid;
+  if(a==="join")return run(fb=>DataService.joinCommunity(fb,cid),"Anda bergabung");
+  if(a==="request")return run(fb=>DataService.requestJoin(fb,cid),"Permintaan terkirim");
+  if(a==="cancelreq")return run(fb=>DataService.cancelRequest(fb,cid,state.uid),"Permintaan dibatalkan");
+  if(a==="newpost")return openCompose(cid);
+  if(a==="edit")return openCF(true);
+  if(a==="approve")return run(fb=>DataService.approveRequest(fb,cid,uid),"Permintaan diterima");
+  if(a==="reject")return run(fb=>DataService.rejectRequest(fb,cid,uid),"Permintaan ditolak");
+  if(a==="leave")return dialog("Keluar dari komunitas?","Anda tidak bisa lagi membuat diskusi di komunitas ini.",{ok:"Keluar",cancel:"Batal",danger:true,keep:true,busy:"Memproses...",onOk:async()=>{const fb=await getFB();await DataService.removeMember(fb,cid,state.uid,true);toast("Anda keluar dari komunitas")}});
+  if(a==="remove"){
+    const t=state.members.find(x=>x.uid===uid);if(!t)return;
+    return dialog("Keluarkan anggota?",`${t.displayName} akan dikeluarkan dari komunitas.`,{ok:"Keluarkan",cancel:"Batal",danger:true,keep:true,busy:"Memproses...",onOk:async()=>{const fb=await getFB();await DataService.removeMember(fb,cid,uid,false);toast("Anggota dikeluarkan")}});
+  }
+  if(a==="del")return dialog("Hapus komunitas ini?","Komunitas dan seluruh diskusinya akan dihapus permanen dan tidak dapat dibatalkan.",{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
+    cDeleting=true;
+    try{const fb=await getFB();await DataService.deleteCommunity(fb,cid);toast("Komunitas dihapus");go("com")}
+    finally{cDeleting=false}
+  }});
+}
+
+/* Form buat/edit komunitas */
+const cf={cat:"",vis:"public",icon:null,cover:null,id:null,posting:false,editId:null,pick:null};
+function renderSlot(s){
+  const i=cf[s],box=$(s==="icon"?"#cfIcon":"#cfCover");
+  box.innerHTML=i?`<div class="prev"><img src="${esc(i.url)}" alt="Pratinjau"><button type="button" class="prm" data-srm="${s}" aria-label="Hapus gambar">${XI}</button></div>`:`<button type="button" class="btn alt" data-spick="${s}">${s==="icon"?"Pilih ikon komunitas":"Pilih cover"}</button>`;
+}
+function setSlot(s,n){const o=cf[s];if(o){URL.revokeObjectURL(o.url);if(o.uploaded)ImageService.remove(o.uploaded.path)}cf[s]=n;renderSlot(s)}
+function renderCFChips(){
+  $("#cfCats").innerHTML=COMCATS.map(c=>`<button type="button" class="chip ${cf.cat===c?"on":""}" data-cc="${esc(c)}" aria-pressed="${cf.cat===c}">${esc(c)}</button>`).join("");
+  $("#cfVis").innerHTML=[["public","Publik"],["private","Privat"]].map(([k,l])=>`<button type="button" class="chip ${cf.vis===k?"on":""}" data-vis="${k}" aria-pressed="${cf.vis===k}">${l}</button>`).join("");
+}
+const cfLabel=()=>cf.posting?(cf.editId?"Menyimpan...":"Membuat..."):(cf.editId?"Simpan Perubahan":"Buat Komunitas");
+function setCFPosting(b){cf.posting=b;$("#cfPub").disabled=b;$("#cfCancel").disabled=b;$("#cfBack").disabled=b;$("#cfPub").textContent=cfLabel()}
+function updCF(){$("#cfNc").textContent=$("#cfName").value.length+"/60";$("#cfDc").textContent=$("#cfDesc").value.length+"/1000"}
+function resetCF(keepUpload){
+  ["icon","cover"].forEach(s=>{const o=cf[s];if(o){URL.revokeObjectURL(o.url);if(o.uploaded&&!keepUpload)ImageService.remove(o.uploaded.path)}});
+  Object.assign(cf,{cat:"",vis:"public",icon:null,cover:null,id:null,editId:null,pick:null});
+  $("#cfName").value="";$("#cfDesc").value="";$("#cfErr").hidden=true;$("#cfImgs").hidden=false;
+  updCF();renderCFChips();renderSlot("icon");renderSlot("cover");setCFPosting(false);
+}
+function openCF(edit){
+  resetCF();
+  if(edit){
+    const c=state.community;if(!c)return;
+    Object.assign(cf,{editId:c.id,cat:c.category,vis:c.visibility});
+    $("#cfName").value=c.name;$("#cfDesc").value=c.description;$("#cfHead").textContent="Edit komunitas";$("#cfImgs").hidden=true;
+  }else $("#cfHead").textContent="Buat komunitas";
+  updCF();renderCFChips();setCFPosting(false);go("cnew");
+}
+const cfDirty=()=>!!($("#cfName").value.trim()||$("#cfDesc").value.trim()||cf.cat||cf.icon||cf.cover);
+function leaveCF(){const to=cf.editId?"cdetail":"com";resetCF();go(to)}
+function cancelCF(){
+  if(cf.posting)return;
+  if(!cf.editId&&cfDirty())dialog("Buang komunitas ini?","Data yang sudah Anda isi akan hilang.",{ok:"Buang",cancel:"Lanjut mengisi",onOk:leaveCF});
+  else leaveCF();
+}
+async function submitCF(){
+  if(cf.posting)return;
+  const name=$("#cfName").value.trim(),desc=$("#cfDesc").value.trim(),box=$("#cfErr");
+  let err="";
+  if(!name)err="Nama komunitas wajib diisi.";
+  else if(name.length>60)err="Nama komunitas maksimal 60 karakter.";
+  else if(desc.length>1000)err="Deskripsi maksimal 1000 karakter.";
+  else if(!cf.cat)err="Pilih kategori komunitas.";
+  else if(!navigator.onLine)err="Tidak ada koneksi internet. Periksa jaringan lalu coba lagi.";
+  if(err){box.textContent=err;box.hidden=false;return}
+  box.hidden=true;setCFPosting(true);
+  try{
+    const fb=await getFB();
+    if(cf.editId){
+      await DataService.updateCommunity(fb,cf.editId,{name,description:desc,category:cf.cat,visibility:cf.vis});
+      resetCF();go("cdetail");toast("Perubahan disimpan");
+    }else{
+      for(const s of ["icon","cover"]){const i=cf[s];if(i&&!i.uploaded){$("#cfPub").textContent="Mengunggah gambar...";i.uploaded=await ImageService.upload(fb,i.blob,i.ext)}}
+      if(!cf.id)cf.id=DataService.newCommunityId(fb);
+      const id=cf.id;
+      await DataService.createCommunity(fb,{name,description:desc,category:cf.cat,visibility:cf.vis,icon:cf.icon&&cf.icon.uploaded,cover:cf.cover&&cf.cover.uploaded},id);
+      ["icon","cover"].forEach(s=>{if(cf[s]){URL.revokeObjectURL(cf[s].url);cf[s]=null}});
+      resetCF();openCommunity(id);toast("Komunitas dibuat");
+    }
+  }catch(x){box.textContent=errText(x);box.hidden=false;setCFPosting(false)}
+}
+async function onCFile(){
+  const f=$("#cFile").files[0],s=cf.pick;$("#cFile").value="";if(!f||!s)return;
+  try{const r=await ImageService.prepare(f);setSlot(s,{blob:r.blob,ext:r.ext,url:URL.createObjectURL(r.blob),uploaded:null});$("#cfErr").hidden=true}
+  catch(x){$("#cfErr").textContent=errText(x);$("#cfErr").hidden=false}
+}
+
 /* ===== 5. NAVIGASI ===== */
-const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],com:["Komunitas","Daftar komunitas, anggota, dan diskusi komunitas akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
+const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
 Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Akan dibuat di tahap berikutnya.</div>`});
 function go(v){
-  state.view=v;$("#app").classList.toggle("compose",v==="new");
+  state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew");
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===v;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"?"com":v);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#main").scrollTop=0;
-  syncDetail();
+  syncDetail();syncCommunity();
 }
 function setSearch(open){
   const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
@@ -733,16 +1135,16 @@ $("#bSearch").addEventListener("click",()=>setSearch(!$("#sbar").classList.conta
 $("#bChat").addEventListener("click",()=>go("chat"));
 $("#bBack").addEventListener("click",()=>go("forum"));
 $("#bNotif").addEventListener("click",()=>go("act"));
-$("#bNew").addEventListener("click",openCompose);
+$("#bNew").addEventListener("click",()=>openCompose());
 $("#nCats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||compose.uncertain||compose.posting)return;compose.cat=b.dataset.c;renderCats()});
 $("#nTitle").addEventListener("input",updCnt);$("#nBody").addEventListener("input",updCnt);
 ["#nTitle","#nBody"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 $("#nPub").addEventListener("click",publish);
 $("#nCancel").addEventListener("click",cancelCompose);$("#nBack").addEventListener("click",cancelCompose);
-$("#dtBack").addEventListener("click",()=>go("forum"));
-$("#detailBody").addEventListener("click",e=>{const k=e.target.closest(".kebab");if(k)openMenu(k,k.dataset.menu)});
-$("#mEdit").addEventListener("click",()=>{const id=menuId;closeMenu();if(id)openEdit(id)});
-$("#mDel").addEventListener("click",()=>{const id=menuId;closeMenu();if(id)confirmDelete(id)});
+$("#dtBack").addEventListener("click",()=>go(state.detailCid?"cdetail":"forum"));
+$("#detailBody").addEventListener("click",e=>{const k=e.target.closest(".kebab");if(k)openMenu(k,k.dataset.menu,k.dataset.cid||null)});
+$("#mEdit").addEventListener("click",()=>{const id=menuId,c=menuCid;closeMenu();if(id)openEdit(id,c)});
+$("#mDel").addEventListener("click",()=>{const id=menuId,c=menuCid;closeMenu();if(id)confirmDelete(id,c)});
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest(".kebab"))closeMenu()});
 $("#main").addEventListener("scroll",closeMenu,{passive:true});
 window.addEventListener("resize",closeMenu);
@@ -763,7 +1165,7 @@ $("#cmText").addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView(
 $("#all").addEventListener("click",()=>{state.filter="Semua";$("#q").value="";renderChips();renderFeed()});
 $("#feed").addEventListener("click",e=>{
   const k=e.target.closest(".kebab");
-  if(k){openMenu(k,k.dataset.menu);return}
+  if(k){openMenu(k,k.dataset.menu,k.dataset.cid||null);return}
   const c=e.target.closest(".card");
   if(c)openDetail(c.dataset.id);
   else if(e.target.closest("#emptyNew"))openCompose();
@@ -829,6 +1231,7 @@ const MSG={
  "deadline-exceeded":"Server terlalu lama merespons. Coba lagi.",
  "app/no-profile":"Profil belum tersedia. Keluar lalu masuk lagi.",
  "app/no-user":"Sesi berakhir. Masuk kembali.",
+ "app/owner-cannot-leave":"Owner tidak bisa keluar. Hapus komunitas jika ingin mengakhirinya (pemindahan kepemilikan belum tersedia).",
  "app/img-type":"Format gambar harus JPG, PNG, atau WebP.",
  "app/img-size":"Ukuran gambar terlalu besar (maksimal 8 MB; hasil kompresi maksimal 2 MB).",
  "app/img-bad":"File gambar tidak dapat dibaca.",
@@ -895,9 +1298,9 @@ function enterApp(u,p,fb){
   setBusy(false);go("forum");startFeed(fb);
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopDetail();stopFeed();resetCompose();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
-  stopFeed();stopDetail();
+  stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
@@ -937,7 +1340,45 @@ async function initAuth(){
 }
 
 shell().forEach(x=>x.inert=true);
-renderChips();renderCats();renderImg();syncNav();initAuth();
+/* Wiring komunitas */
+$("#cQ").addEventListener("input",()=>{CS.q=$("#cQ").value;renderCList()});
+$("#v-com").addEventListener("click",e=>{
+  if(e.target.closest("[data-cnew]")){openCF(false);return}
+  const so=e.target.closest("[data-sort]");
+  if(so){CS.sort=so.dataset.sort;if(FB)startCList(FB);return}
+  const ct=e.target.closest("[data-ccat]");if(ct){CS.cat=ct.dataset.ccat;renderCList();return}
+  if(e.target.closest("#cRetry")){if(FB)startCList(FB);return}
+  const cd=e.target.closest("[data-cid]");if(cd)openCommunity(cd.dataset.cid);
+});
+$("#v-com").addEventListener("keydown",e=>{const cd=e.target.closest&&e.target.closest(".ccard");if(cd&&e.target===cd&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openCommunity(cd.dataset.cid)}});
+$("#cdBack").addEventListener("click",()=>go("com"));
+$("#v-cdetail").addEventListener("click",e=>{
+  const k=e.target.closest(".kebab");if(k){openMenu(k,k.dataset.menu,k.dataset.cid||null);return}
+  const t=e.target.closest("[data-ctab]");if(t){state.cTab=t.dataset.ctab;renderCD();return}
+  const a=e.target.closest("[data-ca]");if(a){cAct(a.dataset.ca,a);return}
+  const c=e.target.closest(".card");if(c)openDetail(c.dataset.id,state.cid);
+});
+$("#v-cdetail").addEventListener("keydown",e=>{if(e.target.closest(".kebab"))return;const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openDetail(c.dataset.id,state.cid)}});
+$("#v-cdetail").addEventListener("change",async e=>{
+  const s=e.target.closest("[data-role-uid]");if(!s||cBusy||!state.cid)return;
+  cBusy=true;
+  try{const fb=await getFB();await DataService.setRole(fb,state.cid,s.dataset.roleUid,s.value);toast("Peran diperbarui")}
+  catch(x){toast(errText(x));renderCD()}
+  finally{cBusy=false}
+});
+$("#cfName").addEventListener("input",updCF);$("#cfDesc").addEventListener("input",updCF);
+$("#cfCats").addEventListener("click",e=>{const b=e.target.closest("[data-cc]");if(b&&!cf.posting){cf.cat=b.dataset.cc;renderCFChips()}});
+$("#cfVis").addEventListener("click",e=>{const b=e.target.closest("[data-vis]");if(b&&!cf.posting){cf.vis=b.dataset.vis;renderCFChips()}});
+$("#v-cnew").addEventListener("click",e=>{
+  if(cf.posting)return;
+  const p=e.target.closest("[data-spick]");if(p){cf.pick=p.dataset.spick;$("#cFile").click();return}
+  const r=e.target.closest("[data-srm]");if(r)setSlot(r.dataset.srm,null);
+});
+$("#cFile").addEventListener("change",onCFile);
+$("#cfPub").addEventListener("click",submitCF);
+$("#cfCancel").addEventListener("click",cancelCF);$("#cfBack").addEventListener("click",cancelCF);
+["#cfName","#cfDesc"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
+renderChips();renderCats();renderImg();renderCFChips();renderSlot("icon");renderSlot("cover");renderCList();syncNav();initAuth();
 </script>
 </body>
 </html>
