@@ -403,6 +403,8 @@ nav button:active{background:var(--nav-active)}
 .pm-row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--border)}.pm-row:first-of-type{border-top:0}
 .pm-file{width:100%;margin:8px 0}
 /* ===== STAGE 12: benefit Premium ===== */
+.dvb{background:linear-gradient(135deg,#8B6CFF,#38BDF8) !important;color:#fff !important;border:2px solid #29251C !important;border-radius:999px !important;padding:0 9px 0 7px !important;line-height:16px !important;letter-spacing:.04em;text-shadow:0 1px 0 rgba(41,37,28,.35);box-shadow:1px 1px 0 #29251C !important}
+.dvb::before{content:"</>";margin-right:4px;font-size:9px;letter-spacing:0}
 .plb{display:inline-flex;align-items:center;margin-left:6px;padding:0 6px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:16px;background:#F5D900;color:#381609;border:2px solid #29251C;border-radius:6px;vertical-align:middle}
 .pfr{box-shadow:0 0 0 2px #F5D900,0 0 0 4px #29251C !important}
 .pbn{display:block;width:calc(100% + 32px);max-width:none;height:112px;margin:-20px -16px 12px;object-fit:cover;border-bottom:var(--bw) solid var(--border);border-radius:calc(var(--r-xl) - 2px) calc(var(--r-xl) - 2px) 0 0}
@@ -966,6 +968,19 @@ const Bdg=(()=>{
   return {h,start,stop,isP,has:u=>devs.has(u)};
 })();
 /* ===== STAGE 12: Pin chat, banner GIF, bingkai avatar (hanya Premium aktif atau Developer; divalidasi Firestore Rules) ===== */
+/* ===== STAGE 12: efek suara (Web Audio, tanpa file audio) ===== */
+var Snd=(()=>{
+  let ctx=null;
+  const ac=()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=ctx||new AC();if(ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx}catch(e){return null}};
+  const SEQ={send:[[880,0,.07],[1175,.07,.1]],vn:[[660,0,.08],[880,.08,.08],[1175,.16,.12]],join:[[523,0,.09],[659,.09,.09],[784,.18,.16]],leave:[[587,0,.09],[440,.09,.14]],end:[[740,0,.12],[554,.12,.12],[415,.24,.22]]};
+  function play(n){
+    try{const c=ac(),q=SEQ[n];if(!c||!q)return;const t=c.currentTime;
+      q.forEach(([f,d,l])=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.012);g.gain.exponentialRampToValueAtTime(.0005,t+d+l);
+        o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+l+.03)})}catch(e){}
+  }
+  return {play};
+})();
 var Pin=(()=>{
   let set=new Set(),unsub=null,owner=null;
   function stop(){if(unsub){try{unsub()}catch(e){}unsub=null}set=new Set();owner=null}
@@ -1130,7 +1145,7 @@ document.addEventListener("blkchange",()=>{
     if(state.view==="cdetail")renderCD();
     if(state.view==="pblk")renderBlockList();
     if(state.view==="pset")renderSettings();
-    if(Prof.p){Prof.render();const first=Prof.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(state.uid)}
+    if(Prof.p){Prof.render();const first=Prof.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!"}
     Act.sync();Chat.refresh();
   }catch(e){console.warn("render ulang blokir",e)}
 });
@@ -2132,7 +2147,7 @@ const Prof={
     try{this.unsub=ProfileService.listen(fb,u.uid,d=>{
       if(g!==this.gen||!d)return;
       this.p={displayName:d.displayName||"Pengguna",photoURL:d.photoURL||null,bio:typeof d.bio==="string"?d.bio:"",createdAt:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():null};
-      const first=this.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(u.uid);
+      const first=this.p.displayName.trim().split(/\s+/)[0]||"Passone";$("#greet").innerHTML="Halo, "+esc(first)+"!";
       this.render();
     },e=>console.warn("Profil error",e))}catch(e){console.warn(e)}
     this.loadCount(fb,u.uid,g);
@@ -2282,7 +2297,7 @@ function renderProfile(u,p){Prof.start(FB,u,p)}
 function enterApp(u,p,fb){
   state.uid=u.uid;FB=fb;
   const first=(p.displayName||"").trim().split(/\s+/)[0]||"Passone";
-  $("#greet").innerHTML="Halo, "+esc(first)+"!"+Bdg.h(u.uid);
+  $("#greet").innerHTML="Halo, "+esc(first)+"!";
   renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
   setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);Blk.start(fb,u.uid);Bdg.start(fb);setTimeout(()=>Live.handleHash(),0);
@@ -3180,7 +3195,7 @@ const Chat=(()=>{
     box(r.cid).set(id,{text,replyTo:r.reply,at:new Date(),failed:false});
     clearReply();
     el.value="";syncComp();drafts.delete(r.cid);autoGrow();stopTyping();r.stick=true;r.fresh=false;
-    commit(r.cid,r.peer,id);renderMsgs();toBottom();
+    commit(r.cid,r.peer,id);renderMsgs();toBottom();Snd.play("send");
   }
   async function resend(id){
     const r=room;if(!r)return;const o=box(r.cid).get(id);if(!o||!o.failed||o.checking)return;
@@ -3205,7 +3220,7 @@ const Chat=(()=>{
     if(!navigator.onLine){toast("Tidak ada koneksi internet");return false}
     const id=ChatService.newMessageId(fb,r.cid);
     box(r.cid).set(id,{kind:"voice",blob:v.blob,mime:v.mime,dur:v.dur,size:v.blob.size,text:VN_LABEL,replyTo:r.reply,at:new Date(),failed:false,progress:0});
-    clearReply();r.stick=true;r.fresh=false;commit(r.cid,r.peer,id);renderMsgs();toBottom();return true;
+    clearReply();r.stick=true;r.fresh=false;commit(r.cid,r.peer,id);renderMsgs();toBottom();Snd.play("vn");return true;
   }
   function autoGrow(){const t=$("#crText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight+4)+"px"}
 
@@ -3843,7 +3858,7 @@ const Live=(()=>{
       if(g!==gen){stopLocal();return}
       micOn=!!aTrack;camOn=!!vTrack;
       await R.onDisconnect(pref).remove();      /* peserta hilang otomatis bila koneksi putus */
-      await R.set(pref,{mic:micOn,cam:camOn,joinedAt:R.serverTimestamp()});
+      await R.set(pref,{mic:micOn,cam:camOn,joinedAt:R.serverTimestamp()});Snd.play("join");
       const js=(await R.get(pref)).val();
       if(!js||typeof js.joinedAt!=="number")throw {code:"app/live-join"};
       joinedAt=js.joinedAt;rid=id;meta=m;joined=true;pendingRid=null;
@@ -4107,7 +4122,7 @@ const Live=(()=>{
   async function leave(end){
     if(!joined||!rid)return;
     const id=rid,wasHost=isHost(),others=[...parts.keys()].filter(u=>u!==me).length;
-    teardown();rid=null;const m=meta;meta=null;clearHash();
+    teardown();rid=null;const m=meta;meta=null;clearHash();Snd.play(end||others===0?"end":"leave");
     go("com");
     try{
       if(R){
