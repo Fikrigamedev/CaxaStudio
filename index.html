@@ -173,6 +173,46 @@ textarea.fld{min-height:160px}
 .rsel{width:auto;min-height:38px;padding:4px 10px;font-size:14px}
 .cact .chip{min-height:34px;padding:0 12px;font-size:13px}
 #cQ{margin:0 0 10px}
+/* ===== Tahap 5: Chat ===== */
+.sec .chip,.subhead .chip{min-height:40px}
+.subhead .chip{margin-left:auto;margin-right:8px}
+.chitem{width:100%;text-align:left;font:inherit;color:inherit}
+.chitem span.body,.chitem .row{display:flex}
+.chitem span.body{flex-direction:column}
+.chitem.un .snip{color:var(--text);font-weight:700}
+.avwrap{position:relative;flex:none}
+.ondot{position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:50%;background:var(--success);border:var(--bw) solid var(--border)}
+.chres{cursor:default}
+.chlink{display:grid;place-items:center;text-decoration:none}
+#chQ{margin:0 0 12px}
+.app.room header,.app.room nav,.app.room .search{display:none}
+.app.room main{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.app.room #v-chatroom{display:flex;flex-direction:column;flex:1;min-height:0}
+.app.room .toast{bottom:88px}
+.crhead{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 6px;background:var(--surface);border-bottom:var(--bw) solid var(--border)}
+.crhead .av{width:42px;height:42px;font-size:16px}
+.crst{min-height:17px;font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crst.on{color:var(--success);font-weight:700}
+.crnet{padding:6px 14px;background:var(--primary);color:var(--on-primary);border-bottom:var(--bw) solid var(--border);font-size:12px;font-weight:500;text-align:center}
+.crwrap{flex:1;min-height:0;position:relative}
+.crmsgs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:10px 14px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.crold{display:block;margin:0 auto 10px}
+.crday{text-align:center;margin:8px 0 12px}
+.crday span{display:inline-block;padding:3px 12px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-pill);font-size:12px;font-weight:700}
+.msg{display:flex;margin-bottom:10px}
+.msg.me{justify-content:flex-end}
+.bub{max-width:82%;min-width:0;padding:8px 12px 6px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-xl) var(--r-xl) var(--r-xl) 4px;box-shadow:var(--sh)}
+.msg.me .bub{background:var(--primary);color:var(--on-primary);border-radius:var(--r-xl) var(--r-xl) 4px var(--r-xl)}
+.mtx{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45}
+.mmeta{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px;font-size:11px;opacity:.75}
+.mmeta .rd{font-weight:700}
+.crfail{min-height:32px;padding:0 10px;background:var(--danger);color:#fff;border:var(--bw) solid var(--border);border-radius:var(--r-pill);font-size:12px;font-weight:700}
+.msg:has(.crfail) .mmeta{opacity:1}
+.crdown{position:absolute;right:14px;bottom:10px}
+.crcomp{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 12px 12px;background:var(--surface);border-top:var(--bw) solid var(--border)}
+.crcomp textarea.fld{flex:1;min-width:0;min-height:48px;max-height:120px;height:48px;resize:none;border-radius:var(--r-xl);line-height:1.35}
+.crcomp .ibtn{width:48px;height:48px}
+.ibtn:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -180,7 +220,7 @@ textarea.fld{min-height:160px}
   <header>
     <div class="logo">Prampass.</div>
     <button class="ibtn" id="bSearch" aria-label="Cari" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
-    <button class="ibtn" id="bChat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg></button>
+    <button class="ibtn" id="bChat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span class="dot" id="chatDot" hidden></span></button>
     <button class="ibtn" id="bNotif" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="notifDot">3</span></button>
     <button class="ibtn pri" id="bNew" aria-label="Buat postingan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
@@ -260,8 +300,19 @@ textarea.fld{min-height:160px}
       </div>
     </section>
     <section class="view" id="v-chat">
-      <div class="subhead"><button class="ibtn" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Chat</h2></div>
-      <div class="empty"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg><b>Belum ada percakapan</b>Chat pribadi antaranggota dibuat di Tahap 5.</div>
+      <div class="subhead"><button class="ibtn" id="bBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Chat</h2><button type="button" class="chip on" id="chNew">Chat baru</button></div>
+      <div id="chList"></div>
+    </section>
+    <section class="view" id="v-chatnew">
+      <div class="subhead"><button class="ibtn" id="chfBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Chat baru</h2></div>
+      <input class="fld" id="chQ" type="search" maxlength="80" placeholder="Cari nama pengguna..." aria-label="Cari nama pengguna" autocomplete="off">
+      <div id="chRes"></div>
+    </section>
+    <section class="view" id="v-chatroom">
+      <div class="crhead"><button class="ibtn" id="crBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="av" id="crAv"></div><div class="body"><div class="who" id="crName"></div><div class="crst" id="crStatus" aria-live="polite"></div></div></div>
+      <div class="crnet" id="crNet" role="status" hidden></div>
+      <div class="crwrap"><div class="crmsgs" id="crMsgs" role="log" aria-label="Pesan"></div><button type="button" class="chip on crdown" id="crDown" hidden>Pesan baru ↓</button></div>
+      <div class="crcomp"><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
     </section>
   </main>
 
@@ -1238,7 +1289,7 @@ function go(v){
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"?"com":v);b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#main").scrollTop=0;
-  syncDetail();syncCommunity();
+  syncDetail();syncCommunity();Chat.sync();
 }
 function setSearch(open){
   const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
@@ -1412,12 +1463,12 @@ function enterApp(u,p,fb){
   $("#greet").textContent="Halo, "+first+"!";
   renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
-  setBusy(false);go("forum");startFeed(fb);
+  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
   if(sessionUid===user.uid)return;
-  stopFeed();stopDetail();stopCList();stopCCtx();
+  Chat.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
@@ -1442,8 +1493,8 @@ async function signIn(){
   }catch(e){showLogin(errText(e))}
 }
 async function logout(){
-  try{const fb=await getFB();await fb.Au.signOut(fb.auth);go("forum");$("#q").value="";setSearch(false)}
-  catch(e){toast("Gagal keluar. Coba lagi.")}
+  try{const fb=await getFB();await Chat.offline();await fb.Au.signOut(fb.auth);go("forum");$("#q").value="";setSearch(false)}
+  catch(e){Chat.resume();toast("Gagal keluar. Coba lagi.")}
 }
 $("#bGoogle").addEventListener("click",signIn);
 $("#v-pro").addEventListener("click",e=>{if(e.target.closest("#bOut"))dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout})});
@@ -1455,6 +1506,501 @@ async function initAuth(){
     fb.Au.getRedirectResult(fb.auth).catch(e=>{pendingErr=errText(e);if(!sessionUid)showLogin()});
   }catch(e){showLogin(errText(e))}
 }
+
+/* ===== TAHAP 5: CHAT — LAYANAN DATA =====
+   Firestore: conversations/{uidKecil_uidBesar} + subkoleksi messages. */
+const CHAT_PAGE=30,CHAT_LIST=30,CHAT_LIST_MAX=90,CHAT_MAXLEN=2000;
+const chatId=(a,b)=>{if(!a||!b||a===b)throw {code:"app/chat-self"};return a<b?a+"_"+b:b+"_"+a};
+const chatCmpTs=(a,b)=>a.seconds-b.seconds||a.nanoseconds-b.nanoseconds;
+/* Dibaca = createdAt pesan <= lastRead lawan bicara (keduanya waktu server). */
+const chatIsRead=(m,peerRead)=>!m.pending&&!!m.ts&&!!peerRead&&chatCmpTs(m.ts,peerRead)<=0;
+function chatMapConv(id,x,me){
+  const p=x&&x.participants;
+  if(!Array.isArray(p)||p.length!==2||p[0]===p[1]||!p.includes(me))return null;
+  const peer=p[0]===me?p[1]:p[0],l=x.lastMessage;
+  if(l&&(typeof l.id!=="string"||typeof l.text!=="string"||typeof l.senderUid!=="string"))return null;
+  return {id,peer,
+    last:l?{id:l.id,text:l.text,senderUid:l.senderUid,at:l.createdAt&&l.createdAt.toDate?l.createdAt.toDate():null}:null,
+    unread:Math.max(0,Math.floor(Number(x.unread&&x.unread[me])||0)),
+    peerRead:(x.lastRead&&x.lastRead[peer])||null};
+}
+function chatMapMsg(d){
+  const x=d.data({serverTimestamps:"estimate"});
+  if(!x||typeof x.text!=="string"||typeof x.senderUid!=="string"||!x.createdAt||!x.createdAt.toDate)return null;
+  return {id:d.id,senderUid:x.senderUid,text:x.text,ts:x.createdAt,pending:d.metadata.hasPendingWrites};
+}
+/* Penyimpanan pesan per ruang: dikunci ID (tanpa duplikat), riwayat lama tidak terbuang saat jendela realtime bergeser. */
+const chatStore=()=>({map:new Map(),synced:false,cursor:null,hasMore:false});
+function chatMerge(st,docs,removed,meta){
+  removed.forEach(id=>{const m=st.map.get(id);if(m&&m.pending)st.map.delete(id)});   /* tulisan lokal yang ditolak server */
+  if(!meta.fromCache&&st.synced&&meta.count>=CHAT_PAGE){
+    /* Jendela baru tidak bersinggungan dengan data lama (lama terputus): buang agar tidak ada celah riwayat. */
+    const old=[...st.map.values()].filter(m=>!m.pending);
+    if(old.length&&!docs.some(d=>{const o=st.map.get(d.id);return o&&!o.pending})){old.forEach(m=>st.map.delete(m.id));st.synced=false}
+  }
+  docs.forEach(m=>st.map.set(m.id,m));
+  if(!meta.fromCache&&!st.synced){st.synced=true;st.cursor=meta.last||null;st.hasMore=meta.count>=CHAT_PAGE}
+}
+function chatMergeOlder(st,res){
+  res.docs.forEach(m=>{if(!st.map.has(m.id))st.map.set(m.id,m)});
+  if(res.last)st.cursor=res.last;
+  st.hasMore=res.count>=CHAT_PAGE;
+}
+/* Urutan tampil: pesan tersimpan menurut waktu server, lalu yang masih antre. */
+const chatSorted=st=>[...st.map.values()].sort((a,b)=>(a.pending?1:0)-(b.pending?1:0)||chatCmpTs(a.ts,b.ts)||(a.id<b.id?-1:a.id>b.id?1:0));
+const chatVariants=t=>[...new Set([t,t.toLowerCase(),t.toUpperCase(),t.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())])];
+
+const ChatService={
+  _conv(fb,cid){return fb.F.doc(fb.db,"conversations",cid)},
+  _msgs(fb,cid){return fb.F.collection(fb.db,"conversations",cid,"messages")},
+  listenList(fb,me,max,onData,onErr){
+    const {F,db}=fb;
+    /* Percakapan tanpa pesan tidak punya lastAt sehingga otomatis tidak ikut daftar. */
+    const q=F.query(F.collection(db,"conversations"),F.where("participants","array-contains",me),F.orderBy("lastAt","desc"),F.limit(max));
+    return F.onSnapshot(q,{includeMetadataChanges:true},s=>onData(
+      s.docs.map(d=>chatMapConv(d.id,d.data({serverTimestamps:"estimate"}),me)).filter(c=>c&&c.last),s.size,s.metadata.fromCache),onErr);
+  },
+  listenConv(fb,cid,me,onData,onErr){
+    return fb.F.onSnapshot(this._conv(fb,cid),s=>onData(s.exists()?chatMapConv(s.id,s.data({serverTimestamps:"estimate"}),me):null),onErr);
+  },
+  /* ID deterministik + transaksi: satu pasangan pengguna = satu percakapan. */
+  async ensure(fb,me,peer){
+    const {F,db}=fb,cid=chatId(me,peer),ref=this._conv(fb,cid);
+    await F.runTransaction(db,async tx=>{
+      if((await tx.get(ref)).exists())return;
+      if(!(await tx.get(F.doc(db,"profiles",peer))).exists())throw {code:"app/chat-no-user"};
+      tx.set(ref,{participants:[me,peer].sort(),createdAt:F.serverTimestamp(),lastMessage:null,
+        unread:{[me]:0,[peer]:0},lastRead:{[me]:null,[peer]:null}});
+    });
+    return cid;
+  },
+  _page(s){return {docs:s.docs.map(chatMapMsg).filter(Boolean),count:s.size,last:s.docs[s.docs.length-1]||null}},
+  listenMessages(fb,cid,onData,onErr){
+    const {F}=fb,q=F.query(this._msgs(fb,cid),F.orderBy("createdAt","desc"),F.limit(CHAT_PAGE));
+    return F.onSnapshot(q,{includeMetadataChanges:true},s=>{
+      const p=this._page(s);
+      onData(p.docs,s.docChanges().filter(c=>c.type==="removed").map(c=>c.doc.id),{fromCache:s.metadata.fromCache,count:p.count,last:p.last});
+    },onErr);
+  },
+  async older(fb,cid,cursor){
+    const {F}=fb;
+    return this._page(await F.getDocs(F.query(this._msgs(fb,cid),F.orderBy("createdAt","desc"),F.startAfter(cursor),F.limit(CHAT_PAGE))));
+  },
+  newMessageId(fb,cid){return fb.F.doc(this._msgs(fb,cid)).id},
+  /* Pesan + pratinjau + unread ditulis atomik dalam satu batch. */
+  send(fb,cid,me,peer,mid,text){
+    const {F,db}=fb,b=F.writeBatch(db);
+    b.set(F.doc(this._msgs(fb,cid),mid),{senderUid:me,text,createdAt:F.serverTimestamp()});
+    b.update(this._conv(fb,cid),{lastMessage:{id:mid,text,senderUid:me,createdAt:F.serverTimestamp()},
+      lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
+    return b.commit();
+  },
+  async messageSaved(fb,cid,mid){return (await fb.F.getDocFromServer(fb.F.doc(this._msgs(fb,cid),mid))).exists()},
+  /* Tandai dibaca hanya jika pesan terakhir di server memang sudah tampil di layar. */
+  markRead(fb,cid,me,seen){
+    const {F,db}=fb,ref=this._conv(fb,cid);
+    return F.runTransaction(db,async tx=>{
+      const s=await tx.get(ref);if(!s.exists())return false;
+      const x=s.data(),l=x.lastMessage;
+      if(!l||!(x.unread&&x.unread[me]>0)||!seen(l.id))return false;
+      tx.update(ref,{["unread."+me]:0,["lastRead."+me]:l.createdAt});
+      return true;
+    });
+  },
+  /* Cari berdasarkan awalan nama di profiles (publik, tanpa email). */
+  async search(fb,me,term){
+    const {F,db}=fb,col=F.collection(db,"profiles");
+    const snaps=await Promise.all(chatVariants(term).map(v=>F.getDocs(F.query(col,F.orderBy("displayName"),F.startAt(v),F.endAt(v+""),F.limit(10)))));
+    const out=new Map();
+    snaps.forEach(s=>s.docs.forEach(d=>{const x=d.data();if(d.id!==me&&typeof x.displayName==="string")out.set(d.id,{uid:d.id,displayName:x.displayName,photoURL:x.photoURL||null})}));
+    return [...out.values()].sort((a,b)=>a.displayName.localeCompare(b.displayName,"id")).slice(0,20);
+  }
+};
+
+/* ===== TAHAP 5: CHAT — TAMPILAN, PRESENCE, TYPING ===== */
+Object.assign(MSG,{
+  "app/chat-self":"Anda tidak bisa mengirim chat ke diri sendiri.",
+  "app/chat-no-user":"Pengguna tidak ditemukan."
+});
+const TYPING_TTL=7000,TYPING_EVERY=3000,TYPING_IDLE=4000;
+const chatClock=d=>d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+function chatDay(d){
+  const a=new Date(d),b=new Date();a.setHours(0,0,0,0);b.setHours(0,0,0,0);
+  const n=Math.round((b-a)/864e5);
+  return n===0?"Hari ini":n===1?"Kemarin":d.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:d.getFullYear()===b.getFullYear()?undefined:"numeric"});
+}
+const chatListTime=d=>!d?"":chatDay(d)==="Hari ini"?chatClock(d):chatDay(d);
+const ERRI='<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>';
+const BUBI='<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>';
+
+const Chat=(()=>{
+  let gen=0,me=null,fb=null;
+  let list=[],listLoading=true,listErr=null,listMax=CHAT_LIST,listCount=0,unsubList=null;
+  let room=null,searchSeq=0,searchTimer=0;
+  const profiles=new Map(),pending=new Set(),drafts=new Map(),outbox=new Map();
+  /* Realtime Database */
+  let R=null,rdb=null,connected=false,offset=0,myConn=null,infoOff=[],leaving=false;
+  const watches=new Map(),granted=new Set();
+  const typ={ref:null,last:0,idle:0};
+
+  const alive=g=>g===gen&&!!me;
+  const prof=uid=>profiles.get(uid)||{displayName:"Pengguna",photoURL:null};
+  function needProfile(uid){
+    if(!fb||profiles.has(uid)||pending.has(uid))return;
+    pending.add(uid);const g=gen;
+    fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid)).then(s=>{
+      if(!alive(g))return;
+      const x=s.exists()?s.data():{};
+      profiles.set(uid,{displayName:x.displayName||"Pengguna",photoURL:x.photoURL||null});
+      renderList();renderHead();
+    }).catch(e=>console.warn("profil",e)).finally(()=>pending.delete(uid));
+  }
+  const isOnline=uid=>{const w=watches.get(uid);return connected&&!!(w&&w.val&&w.val.connections)};
+
+  /* ---------- daftar percakapan ---------- */
+  function startList(){
+    if(unsubList)unsubList();const g=gen;listErr=null;listLoading=!list.length;renderList();
+    unsubList=ChatService.listenList(fb,me,listMax,(l,count,fromCache)=>{
+      if(!alive(g))return;
+      if(fromCache&&!l.length&&listLoading){renderList();return}
+      list=l;listCount=count;listLoading=false;listErr=null;
+      l.forEach(c=>{needProfile(c.peer);grant(c.peer)});
+      renderList();renderBadge();syncWatches();
+    },e=>{if(!alive(g))return;console.warn("daftar chat",e);unsubList=null;listErr=e;listLoading=false;renderList()});
+  }
+  function renderBadge(){
+    const n=list.reduce((s,c)=>s+c.unread,0),d=$("#chatDot");
+    d.hidden=!n;d.textContent=n>99?"99+":String(n);
+    $("#bChat").setAttribute("aria-label",n?`Chat, ${n} pesan belum dibaca`:"Chat");
+  }
+  function renderList(){
+    if(state.view!=="chat")return;
+    const box=$("#chList");
+    if(listErr){
+      const u=String(listErr.message||"").match(/https:\/\/console\.firebase\.google\.com\/\S+/);
+      box.innerHTML=emptyBlock(ERRI,"Chat gagal dimuat",esc(errText(listErr)),`<div class="acts" style="margin-top:14px">${u?`<a class="btn alt chlink" href="${esc(u[0])}" target="_blank" rel="noopener">Buat indeks Firestore</a>`:""}<button class="btn" data-chretry="1">Coba lagi</button></div>`);return;
+    }
+    if(listLoading){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
+    if(!list.length){box.innerHTML=emptyBlock(BUBI,"Belum ada percakapan","Mulai chat pribadi dengan anggota lain.",'<div style="margin-top:14px"><button class="btn" data-chnew="1">Mulai chat</button></div>');return}
+    const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.peer:null;
+    box.innerHTML=list.map(c=>{
+      const p=prof(c.peer),on=isOnline(c.peer);
+      return `<button type="button" class="card chitem${c.unread?" un":""}" data-peer="${esc(c.peer)}"><span class="avwrap"><span class="av">${avatarHTML(p)}</span>${on?'<i class="ondot" aria-label="Online"></i>':""}</span><span class="body"><span class="top"><span class="who">${esc(p.displayName)}</span><span class="time">${esc(chatListTime(c.last.at))}</span></span><span class="row"><span class="snip">${c.last.senderUid===me?"Anda: ":""}${esc(c.last.text.slice(0,120))}</span>${c.unread?`<span class="badge">${c.unread>99?"99+":c.unread}</span>`:""}</span></span></button>`;
+    }).join("")+(listCount>=listMax&&listMax<CHAT_LIST_MAX?'<button class="btn alt" data-chmore="1">Muat percakapan lain</button>':"");
+    if(focus){const el=box.querySelector(`[data-peer="${CSS.escape(focus)}"]`);if(el)el.focus({preventScroll:true})}
+  }
+
+  /* ---------- pencarian ---------- */
+  function onSearch(){
+    clearTimeout(searchTimer);const q=$("#chQ").value.trim(),seq=++searchSeq,box=$("#chRes");
+    if(q.length<2){box.innerHTML=emptyBlock(ICS,"Cari anggota","Ketik minimal 2 huruf awal nama.");return}
+    box.innerHTML='<div class="sk"></div><div class="sk"></div>';
+    searchTimer=setTimeout(async()=>{
+      try{
+        const r=await ChatService.search(fb,me,q);if(seq!==searchSeq||!me)return;
+        r.forEach(u=>profiles.set(u.uid,{displayName:u.displayName,photoURL:u.photoURL}));
+        box.innerHTML=r.length?r.map(u=>`<div class="card chres"><div class="av">${avatarHTML(u)}</div><div class="body"><div class="who">${esc(u.displayName)}</div></div><button type="button" class="chip on" data-peer="${esc(u.uid)}">Chat</button></div>`).join(""):emptyBlock(ICS,"Pengguna tidak ditemukan",navigator.onLine?"Coba awalan nama lain.":"Periksa koneksi internet.");
+      }catch(e){if(seq!==searchSeq)return;console.warn("cari pengguna",e);box.innerHTML=emptyBlock(ERRI,"Pencarian gagal",esc(errText(e)),'<div style="margin-top:14px"><button class="btn" data-chsretry="1">Coba lagi</button></div>')}
+    },350);
+  }
+
+  /* ---------- ruang chat ---------- */
+  function open(peer){
+    if(!me||!peer)return;
+    let cid;try{cid=chatId(me,peer)}catch(e){toast(errText(e));return}
+    closeRoom();
+    const c=list.find(x=>x.id===cid)||null;
+    room={cid,peer,conv:c,known:!!c,store:chatStore(),err:null,u:[],stick:true,fresh:false,newest:null,marking:false,loadingOld:false,typing:false,typingTimer:0,typingOff:null};
+    needProfile(peer);
+    $("#crText").value=drafts.get(cid)||"";
+    go("chatroom");
+    autoGrow();renderHead();renderNet();renderMsgs();
+    attachRoom(room);
+  }
+  async function attachRoom(r){
+    const g=gen,ok=()=>alive(g)&&room===r;
+    const fail=e=>{if(!ok())return;console.warn("ruang chat",e);detach(r);r.err=e;renderMsgs()};
+    try{
+      if(!r.known){await ChatService.ensure(fb,me,r.peer);if(!ok())return;r.known=true}
+      grant(r.peer);
+      r.u.push(ChatService.listenConv(fb,r.cid,me,c=>{if(!ok())return;r.conv=c;renderMsgs();maybeRead()},fail));
+      r.u.push(ChatService.listenMessages(fb,r.cid,(docs,removed,meta)=>{
+        if(!ok())return;
+        const was=r.store.synced;chatMerge(r.store,docs,removed,meta);
+        const top=docs.find(m=>m.senderUid===r.peer);
+        if(top&&top.id!==r.newest){if(was&&!r.stick)r.fresh=true;r.newest=top.id}
+        renderMsgs();maybeRead();
+      },fail));
+      watchTyping(r);
+    }catch(e){fail(e)}
+  }
+  function detach(r){
+    r.u.forEach(f=>f());r.u=[];
+    if(r.typingOff){r.typingOff();r.typingOff=null}
+    clearTimeout(r.typingTimer);r.typing=false;
+  }
+  function closeRoom(){
+    if(!room)return;
+    stopTyping();drafts.set(room.cid,$("#crText").value);detach(room);room=null;
+    $("#crMsgs").innerHTML="";$("#crText").value="";$("#crDown").hidden=true;fitKeyboard();
+  }
+  function retryRoom(){
+    const r=room;if(!r)return;detach(r);
+    Object.assign(r,{err:null,store:chatStore(),stick:true,known:false});renderMsgs();attachRoom(r);
+  }
+  function lastSeenText(ms){
+    const d=new Date(ms),day=chatDay(d);
+    return "Terakhir dilihat "+(day==="Hari ini"||day==="Kemarin"?day.toLowerCase():day)+" "+chatClock(d);
+  }
+  function renderHead(){
+    if(!room)return;
+    const p=prof(room.peer),w=watches.get(room.peer),av=$("#crAv"),key=room.peer+"|"+p.displayName+"|"+p.photoURL;
+    if(av.dataset.k!==key){av.dataset.k=key;av.innerHTML=avatarHTML(p)}
+    $("#crName").textContent=p.displayName;
+    let s="";
+    if(room.typing)s="sedang mengetik...";
+    else if(isOnline(room.peer))s="Online";
+    else if(connected&&w&&w.val&&typeof w.val.lastSeen==="number")s=lastSeenText(w.val.lastSeen);
+    $("#crStatus").textContent=s;$("#crStatus").classList.toggle("on",room.typing||s==="Online");
+  }
+  function renderNet(){const n=$("#crNet");n.hidden=navigator.onLine;n.textContent="Tidak ada koneksi. Pesan akan terkirim saat tersambung, selama halaman ini tidak ditutup."}
+  const atBottom=b=>b.scrollHeight-b.scrollTop-b.clientHeight<80;
+  function toBottom(){const b=$("#crMsgs");b.scrollTop=b.scrollHeight;if(room){room.stick=true;room.fresh=false}$("#crDown").hidden=true}
+  function renderMsgs(prepend){
+    const r=room;if(!r)return;
+    const box=$("#crMsgs"),top=box.scrollTop,height=box.scrollHeight;
+    const locked=!!r.err||!r.known;
+    $("#crSend").disabled=locked||!$("#crText").value.trim();
+    if(r.err){box.innerHTML=emptyBlock(ERRI,"Percakapan gagal dimuat",esc(errText(r.err)),'<div style="margin-top:14px"><button class="btn" data-crretry="1">Coba lagi</button></div>');$("#crDown").hidden=true;return}
+    const items=chatSorted(r.store),ob=outbox.get(r.cid);
+    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,at:o.at,pending:true})});
+    if(!r.store.synced&&!items.length){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
+    let day="",html=r.store.hasMore?`<button type="button" class="chip crold" data-crold="1" ${r.loadingOld?"disabled":""}>${r.loadingOld?"Memuat...":"Muat pesan sebelumnya"}</button>`:"";
+    if(!items.length)html+=emptyBlock(BUBI,"Belum ada pesan","Kirim pesan pertama Anda.");
+    items.forEach(m=>{
+      const d=m.at||m.ts.toDate(),dd=chatDay(d),mine=m.senderUid===me,o=ob&&ob.get(m.id);
+      if(dd!==day){day=dd;html+=`<div class="crday"><span>${esc(dd)}</span></div>`}
+      let st="";
+      if(mine){
+        if(o&&o.failed)st=`<button type="button" class="crfail" data-crresend="${esc(m.id)}">Gagal · Kirim ulang</button>`;
+        else if(m.pending)st="<span>Mengirim...</span>";
+        else st=chatIsRead(m,r.conv&&r.conv.peerRead)?'<span class="rd">✓✓ Dibaca</span>':"<span>✓ Terkirim</span>";
+      }
+      html+=`<div class="msg${mine?" me":""}"><div class="bub"><div class="mtx">${esc(m.text)}</div><div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
+    });
+    box.innerHTML=html;
+    if(prepend)box.scrollTop=top+(box.scrollHeight-height);
+    else if(r.stick)box.scrollTop=box.scrollHeight;
+    else box.scrollTop=top;
+    $("#crDown").hidden=!r.fresh;
+  }
+  async function loadOlder(){
+    const r=room;if(!r||r.loadingOld||!r.store.cursor)return;
+    if(!navigator.onLine){toast("Tidak ada koneksi internet");return}
+    const st=r.store,cur=st.cursor;r.loadingOld=true;r.stick=false;renderMsgs();
+    try{
+      const res=await ChatService.older(fb,r.cid,cur);
+      if(room!==r||r.store!==st||st.cursor!==cur)return;
+      chatMergeOlder(st,res);r.loadingOld=false;renderMsgs(true);
+    }catch(e){if(room===r)toast(errText(e))}
+    finally{if(room===r&&r.loadingOld){r.loadingOld=false;renderMsgs()}}
+  }
+  async function maybeRead(){
+    const r=room;
+    if(!r||r.marking||state.view!=="chatroom"||document.hidden||!navigator.onLine||!r.stick)return;
+    if(!r.conv||!r.conv.unread||!r.conv.last||!r.store.map.has(r.conv.last.id))return;
+    r.marking=true;let done=false;
+    try{done=await ChatService.markRead(fb,r.cid,me,id=>room===r&&!document.hidden&&r.stick&&r.store.map.has(id))}
+    catch(e){console.warn("tandai dibaca",e)}
+    finally{r.marking=false}
+    if(done&&room===r)setTimeout(maybeRead,300);
+  }
+
+  /* ---------- kirim ---------- */
+  function box(cid){let m=outbox.get(cid);if(!m)outbox.set(cid,m=new Map());return m}
+  function commit(cid,peer,id){
+    const o=box(cid).get(id);if(!o)return;const g=gen;
+    o.failed=false;
+    const done=()=>{if(!alive(g))return;box(cid).delete(id);if(room&&room.cid===cid)renderMsgs()};
+    const fail=e=>{if(!alive(g))return;console.warn("kirim pesan",e);o.failed=true;toast(errText(e));if(room&&room.cid===cid)renderMsgs()};
+    try{ChatService.send(fb,cid,me,peer,id,o.text).then(done,fail)}catch(e){fail(e)}
+  }
+  function send(){
+    const r=room;if(!r||r.err||!r.known)return;
+    const el=$("#crText"),text=el.value.trim();if(!text)return;
+    if(text.length>CHAT_MAXLEN){toast(`Pesan maksimal ${CHAT_MAXLEN} karakter`);return}
+    const id=ChatService.newMessageId(fb,r.cid);
+    box(r.cid).set(id,{text,at:new Date(),failed:false});
+    el.value="";drafts.delete(r.cid);autoGrow();stopTyping();r.stick=true;r.fresh=false;
+    commit(r.cid,r.peer,id);renderMsgs();toBottom();
+  }
+  async function resend(id){
+    const r=room;if(!r)return;const o=box(r.cid).get(id);if(!o||!o.failed||o.checking)return;
+    if(!navigator.onLine){toast("Tidak ada koneksi internet");return}
+    o.checking=true;
+    try{
+      /* Periksa dulu ke server agar tidak pernah ganda. */
+      if(await ChatService.messageSaved(fb,r.cid,id))box(r.cid).delete(id);else commit(r.cid,r.peer,id);
+    }catch(e){toast(errText(e))}
+    finally{o.checking=false;if(room===r)renderMsgs()}
+  }
+  function autoGrow(){const t=$("#crText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight+4)+"px"}
+
+  /* ---------- Realtime Database: presence ---------- */
+  async function startRT(){
+    const g=gen;
+    try{
+      const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+      const [A,D]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-database.js")]);
+      if(!alive(g))return;
+      R=D;rdb=R.getDatabase(A.getApp());R.goOnline(rdb);
+      infoOff.push(R.onValue(R.ref(rdb,".info/serverTimeOffset"),s=>{offset=s.val()||0}));
+      infoOff.push(R.onValue(R.ref(rdb,".info/connected"),s=>{
+        if(!alive(g))return;
+        connected=s.val()===true;
+        if(connected){goPresent();if(room)watchTyping(room)}
+        else{myConn=null;typ.ref=null;typ.last=0;if(room){clearTimeout(room.typingTimer);room.typing=false}}
+        renderList();renderHead();
+      }));
+      list.forEach(c=>grant(c.peer));if(room){grant(room.peer);watchTyping(room)}
+      syncWatches();
+    }catch(e){console.warn("Realtime Database tidak tersedia",e)}
+  }
+  async function goPresent(){
+    if(!R||!rdb||!me||!connected||leaving||document.hidden||myConn)return;
+    const c=R.push(R.ref(rdb,`presence/${me}/connections`)),seen=R.ref(rdb,`presence/${me}/lastSeen`);myConn=c;
+    try{
+      /* onDisconnect didaftarkan SEBELUM menyatakan online. */
+      await R.onDisconnect(c).remove();
+      await R.onDisconnect(seen).set(R.serverTimestamp());
+      if(myConn!==c||document.hidden)return;
+      await R.set(c,true);
+    }catch(e){console.warn("presence",e);if(myConn===c)myConn=null}
+  }
+  function goAway(){
+    const c=myConn;myConn=null;if(!c||!R||!me)return Promise.resolve();
+    return Promise.all([R.remove(c),R.set(R.ref(rdb,`presence/${me}/lastSeen`),R.serverTimestamp())]).catch(e=>console.warn("presence",e));
+  }
+  /* Saya mengizinkan lawan chat membaca presence saya. */
+  function grant(peer){
+    if(!R||!rdb||!me||granted.has(peer)||peer===me)return;
+    granted.add(peer);
+    R.set(R.ref(rdb,`chatContacts/${me}/${peer}`),true).catch(e=>{granted.delete(peer);console.warn("izin presence",e)});
+  }
+  function unwatch(uid){const w=watches.get(uid);if(!w)return;clearTimeout(w.timer);if(w.off)w.off();watches.delete(uid)}
+  function syncWatches(){
+    if(!R||!rdb)return;
+    const want=new Set(state.view==="chatroom"&&room?[room.peer]:state.view==="chat"?list.slice(0,20).map(c=>c.peer):[]);
+    [...watches.keys()].forEach(u=>{if(!want.has(u))unwatch(u)});
+    want.forEach(uid=>{
+      if(watches.has(uid))return;
+      const w={val:null,off:null,timer:0};watches.set(uid,w);
+      w.off=R.onValue(R.ref(rdb,"presence/"+uid),s=>{if(watches.get(uid)!==w)return;w.val=s.val();renderList();renderHead()},
+        ()=>{   /* belum diizinkan: coba lagi nanti */
+          if(watches.get(uid)!==w)return;w.off=null;w.val=null;
+          w.timer=setTimeout(()=>{if(watches.get(uid)===w){watches.delete(uid);syncWatches()}},15000);
+        });
+    });
+  }
+
+  /* ---------- typing ---------- */
+  function watchTyping(r){
+    if(!R||!rdb||!r.known||r.err||r.typingOff)return;
+    const off=R.onValue(R.ref(rdb,`typing/${r.cid}/${r.peer}`),s=>{
+      if(room!==r)return;
+      clearTimeout(r.typingTimer);
+      const v=s.val(),left=typeof v==="number"?TYPING_TTL-Math.max(0,Date.now()+offset-v):0;
+      r.typing=left>0;
+      if(r.typing)r.typingTimer=setTimeout(()=>{r.typing=false;if(room===r)renderHead()},left);
+      renderHead();
+    },e=>{console.warn("typing",e);r.typingOff=null});
+    r.typingOff=off;
+  }
+  function onType(){
+    const r=room;if(!r||!R||!rdb||!connected||!r.known)return;
+    if(!$("#crText").value.trim()){stopTyping();return}
+    clearTimeout(typ.idle);typ.idle=setTimeout(stopTyping,TYPING_IDLE);
+    if(Date.now()-typ.last<TYPING_EVERY)return;
+    typ.last=Date.now();typ.ref=R.ref(rdb,`typing/${r.cid}/${me}`);
+    R.onDisconnect(typ.ref).remove().catch(e=>console.warn("typing",e));
+    R.set(typ.ref,R.serverTimestamp()).catch(e=>console.warn("typing",e));
+  }
+  function stopTyping(){
+    clearTimeout(typ.idle);const ref=typ.ref;typ.ref=null;typ.last=0;
+    if(ref&&R)R.remove(ref).catch(e=>console.warn("typing",e));
+  }
+
+  /* ---------- siklus hidup ---------- */
+  function start(f,uid){
+    stop();fb=f;me=uid;gen++;startList();startRT();
+  }
+  function stop(){
+    closeRoom();gen++;
+    if(unsubList){unsubList();unsubList=null}
+    [...watches.keys()].forEach(unwatch);infoOff.forEach(f=>f());infoOff=[];
+    if(R&&rdb)R.goOffline(rdb);   /* memutus koneksi menjalankan onDisconnect */
+    me=null;connected=false;myConn=null;leaving=false;list=[];listLoading=true;listErr=null;listMax=CHAT_LIST;listCount=0;
+    profiles.clear();pending.clear();drafts.clear();outbox.clear();granted.clear();searchSeq++;clearTimeout(searchTimer);
+    $("#chList").innerHTML="";$("#chRes").innerHTML="";$("#chQ").value="";$("#chatDot").hidden=true;
+  }
+  /* Dipanggil sebelum signOut, selagi masih terautentikasi. */
+  async function offline(){leaving=true;stopTyping();await Promise.race([goAway(),new Promise(r=>setTimeout(r,1500))])}
+  function sync(){
+    const v=state.view;
+    $("#app").classList.toggle("room",v==="chatroom");
+    if(v!=="chatroom")closeRoom();
+    if(v==="chat"){if(me&&listErr)startList();renderList()}
+    if(v!=="chatnew"){searchSeq++;clearTimeout(searchTimer)}
+    syncWatches();fitKeyboard();
+  }
+
+  /* Keyboard Android: cadangan bila browser tidak mengecilkan layout sendiri. */
+  function fitKeyboard(){
+    const vv=window.visualViewport,app=$("#app");if(!vv)return;
+    const open=state.view==="chatroom"&&Math.abs(vv.scale-1)<.05&&window.innerHeight-vv.height>100;
+    app.style.height=open?vv.height+"px":"";
+    if(open)window.scrollTo(0,0);
+    if(room&&room.stick)toBottom();
+  }
+
+  /* ---------- event ---------- */
+  $("#chNew").addEventListener("click",()=>{go("chatnew");$("#chQ").value="";onSearch();$("#chQ").focus()});
+  $("#chfBack").addEventListener("click",()=>go("chat"));
+  $("#crBack").addEventListener("click",()=>go("chat"));
+  $("#chList").addEventListener("click",e=>{
+    const p=e.target.closest("[data-peer]");if(p){open(p.dataset.peer);return}
+    if(e.target.closest("[data-chnew]")){$("#chNew").click();return}
+    if(e.target.closest("[data-chretry]")){startList();return}
+    if(e.target.closest("[data-chmore]")){listMax=Math.min(CHAT_LIST_MAX,listMax+CHAT_LIST);startList()}
+  });
+  $("#chQ").addEventListener("input",onSearch);
+  $("#chRes").addEventListener("click",e=>{const p=e.target.closest("[data-peer]");if(p){open(p.dataset.peer);return}if(e.target.closest("[data-chsretry]"))onSearch()});
+  $("#crMsgs").addEventListener("click",e=>{
+    if(e.target.closest("[data-crold]")){loadOlder();return}
+    if(e.target.closest("[data-crretry]")){retryRoom();return}
+    const s=e.target.closest("[data-crresend]");if(s)resend(s.dataset.crresend);
+  });
+  $("#crMsgs").addEventListener("scroll",()=>{
+    if(!room)return;room.stick=atBottom($("#crMsgs"));
+    if(room.stick){room.fresh=false;$("#crDown").hidden=true;maybeRead()}
+  },{passive:true});
+  $("#crDown").addEventListener("click",()=>{toBottom();maybeRead()});
+  $("#crSend").addEventListener("pointerdown",e=>e.preventDefault());   /* keyboard tetap terbuka */
+  $("#crSend").addEventListener("click",send);
+  $("#crText").addEventListener("input",()=>{autoGrow();$("#crSend").disabled=!room||!!room.err||!room.known||!$("#crText").value.trim();onType();if(room&&room.stick)toBottom()});
+  $("#crText").addEventListener("blur",stopTyping);
+  $("#crText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();send()}});
+  document.addEventListener("visibilitychange",()=>{if(!me)return;if(document.hidden){stopTyping();goAway()}else{goPresent();maybeRead()}});
+  window.addEventListener("pagehide",()=>{if(me){stopTyping();goAway()}});
+  window.addEventListener("pageshow",()=>{if(me)goPresent()});
+  window.addEventListener("online",()=>{if(!me)return;renderNet();renderList();if(listErr)startList();maybeRead()});
+  window.addEventListener("offline",()=>{if(me){renderNet();renderList()}});
+  if(window.visualViewport){visualViewport.addEventListener("resize",fitKeyboard);visualViewport.addEventListener("scroll",fitKeyboard)}
+  window.addEventListener("resize",()=>{if(room&&room.stick)toBottom()});
+  setInterval(()=>{if(!me)return;renderList();renderHead()},60000);
+
+  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open};
+})();
 
 shell().forEach(x=>x.inert=true);
 /* Wiring komunitas */
