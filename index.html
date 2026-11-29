@@ -213,6 +213,23 @@ textarea.fld{min-height:160px}
 .crcomp textarea.fld{flex:1;min-width:0;min-height:48px;max-height:120px;height:48px;resize:none;border-radius:var(--r-xl);line-height:1.35}
 .crcomp .ibtn{width:48px;height:48px}
 .ibtn:disabled{opacity:.5;cursor:default}
+.msg{position:relative;touch-action:pan-y}
+.msg .bub{transform:translateX(var(--dx,0));transition:transform .15s;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.msg.swiping .bub{transition:none}
+.rpi{position:absolute;left:4px;top:50%;width:22px;height:22px;margin-top:-11px;opacity:var(--p,0);pointer-events:none}
+.msg.me .rpi{left:12%}
+.msg.ready .rpi{background:var(--primary);color:var(--on-primary);border-radius:50%;padding:2px}
+.msg.flash .bub{outline:3px solid var(--secondary);outline-offset:3px}
+.mtx.gone{font-style:italic;opacity:.75}
+.qt{display:block;width:100%;min-width:140px;margin:0 0 6px;padding:6px 8px;text-align:left;background:var(--bg);color:var(--text);border:0;border-left:4px solid var(--border);border-radius:var(--r-sm);font-size:13px}
+.qt b,.qt span{display:block;overflow-wrap:anywhere}
+.qt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.qt.off span{font-style:italic;color:var(--text2)}
+.crreply{display:flex;align-items:center;gap:8px;padding:8px 8px 0 12px;background:var(--surface);border-top:var(--bw) solid var(--border)}
+.crreply .qt{flex:1;min-width:0;margin:0}
+.crreply .qt span{-webkit-line-clamp:1}
+.crreply:not([hidden])+.crcomp{border-top:0}
+.dlg .btn.dng{color:var(--danger);border-color:var(--danger)}
 </style>
 </head>
 <body>
@@ -312,6 +329,7 @@ textarea.fld{min-height:160px}
       <div class="crhead"><button class="ibtn" id="crBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><div class="av" id="crAv"></div><div class="body"><div class="who" id="crName"></div><div class="crst" id="crStatus" aria-live="polite"></div></div></div>
       <div class="crnet" id="crNet" role="status" hidden></div>
       <div class="crwrap"><div class="crmsgs" id="crMsgs" role="log" aria-label="Pesan"></div><button type="button" class="chip on crdown" id="crDown" hidden>Pesan baru ↓</button></div>
+      <div class="crreply" id="crReply" hidden><button type="button" class="qt" id="crReplyGo"><b id="crReplyName"></b><span id="crReplyText"></span></button><button type="button" class="ibtn" id="crReplyX" aria-label="Batal balas"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="crcomp"><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
     </section>
   </main>
@@ -327,6 +345,7 @@ textarea.fld{min-height:160px}
   <div class="lb" id="lb" hidden><button class="ibtn" id="lbX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><img id="lbImg" alt="Gambar diskusi"></div>
   <div class="scrim" id="ie"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ieT"><h3 id="ieT"></h3><div id="iePrev"></div><p id="ieP">Pratinjau gambar baru. Belum tersimpan sampai Anda menekan Simpan.</p><p class="errbox" id="ieErr" role="alert" hidden></p><div class="acts" style="margin-top:14px"><button class="btn" id="ieSave">Simpan</button><button class="btn alt" id="ieChg">Pilih gambar lain</button><button class="btn alt" id="ieNo">Batal</button></div></div></div>
   <input type="file" id="ieFile" accept="image/jpeg,image/png,image/webp" hidden>
+  <div class="scrim" id="crAct"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="caT"><h3 id="caT">Aksi pesan</h3><div class="acts" style="margin-top:12px"><button type="button" class="btn" id="caReply" data-ca2="reply">Balas</button><button type="button" class="btn alt" id="caCopy" data-ca2="copy">Salin teks</button><button type="button" class="btn alt" id="caMe" data-ca2="me">Hapus untuk saya</button><button type="button" class="btn alt dng" id="caAll" data-ca2="all">Hapus untuk semua</button><button type="button" class="btn alt" id="caNo">Batal</button></div></div></div>
   <div class="scrim" id="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><h3 id="dT"></h3><p id="dP"></p><div class="acts"><button class="btn" id="dOk">Mengerti</button><button class="btn alt" id="dNo" hidden>Batal</button></div></div></div>
   <div class="boot" id="boot" role="status" aria-label="Memuat"><div class="logo">Prampass.</div><div class="spin"></div></div>
   <div class="login" id="login" hidden>
@@ -1520,14 +1539,17 @@ function chatMapConv(id,x,me){
   const peer=p[0]===me?p[1]:p[0],l=x.lastMessage;
   if(l&&(typeof l.id!=="string"||typeof l.text!=="string"||typeof l.senderUid!=="string"))return null;
   return {id,peer,
-    last:l?{id:l.id,text:l.text,senderUid:l.senderUid,at:l.createdAt&&l.createdAt.toDate?l.createdAt.toDate():null}:null,
+    last:l?{id:l.id,text:l.text,deleted:l.deleted===true,senderUid:l.senderUid,at:l.createdAt&&l.createdAt.toDate?l.createdAt.toDate():null}:null,
     unread:Math.max(0,Math.floor(Number(x.unread&&x.unread[me])||0)),
     peerRead:(x.lastRead&&x.lastRead[peer])||null};
 }
 function chatMapMsg(d){
   const x=d.data({serverTimestamps:"estimate"});
   if(!x||typeof x.text!=="string"||typeof x.senderUid!=="string"||!x.createdAt||!x.createdAt.toDate)return null;
-  return {id:d.id,senderUid:x.senderUid,text:x.text,ts:x.createdAt,pending:d.metadata.hasPendingWrites};
+  const q=x.replyTo,deleted=x.deleted===true;
+  return {id:d.id,senderUid:x.senderUid,text:deleted?"":x.text,deleted,
+    replyTo:q&&typeof q.id==="string"&&typeof q.senderUid==="string"?{id:q.id,senderUid:q.senderUid}:null,
+    ts:x.createdAt,pending:d.metadata.hasPendingWrites};
 }
 /* Penyimpanan pesan per ruang: dikunci ID (tanpa duplikat), riwayat lama tidak terbuang saat jendela realtime bergeser. */
 const chatStore=()=>({map:new Map(),synced:false,cursor:null,hasMore:false});
@@ -1588,14 +1610,43 @@ const ChatService={
   },
   newMessageId(fb,cid){return fb.F.doc(this._msgs(fb,cid)).id},
   /* Pesan + pratinjau + unread ditulis atomik dalam satu batch. */
-  send(fb,cid,me,peer,mid,text){
-    const {F,db}=fb,b=F.writeBatch(db);
-    b.set(F.doc(this._msgs(fb,cid),mid),{senderUid:me,text,createdAt:F.serverTimestamp()});
+  send(fb,cid,me,peer,mid,text,replyTo){
+    const {F,db}=fb,b=F.writeBatch(db),data={senderUid:me,text,createdAt:F.serverTimestamp()};
+    if(replyTo)data.replyTo={id:replyTo.id,senderUid:replyTo.senderUid};   /* hanya referensi, isi tidak disalin */
+    b.set(F.doc(this._msgs(fb,cid),mid),data);
     b.update(this._conv(fb,cid),{lastMessage:{id:mid,text,senderUid:me,createdAt:F.serverTimestamp()},
       lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
     return b.commit();
   },
   async messageSaved(fb,cid,mid){return (await fb.F.getDocFromServer(fb.F.doc(this._msgs(fb,cid),mid))).exists()},
+  async getMessage(fb,cid,mid){const s=await fb.F.getDoc(fb.F.doc(this._msgs(fb,cid),mid));return s.exists()?chatMapMsg(s):null},
+  /* Penghapusan terbaru, termasuk untuk pesan lama di luar jendela realtime. */
+  listenDeleted(fb,cid,onData,onErr){
+    const {F}=fb,q=F.query(this._msgs(fb,cid),F.orderBy("deletedAt","desc"),F.limit(CHAT_PAGE));
+    return F.onSnapshot(q,s=>onData(s.docs.map(d=>d.id)),onErr);
+  },
+  /* Hapus untuk semua: isi dikosongkan (dokumen tetap ada agar balasan tetap valid). */
+  deleteForAll(fb,cid,me,mid){
+    const {F,db}=fb,mref=F.doc(this._msgs(fb,cid),mid),cref=this._conv(fb,cid);
+    return F.runTransaction(db,async tx=>{
+      const m=await tx.get(mref),c=await tx.get(cref);
+      if(!m.exists())throw {code:"app/chat-no-msg"};
+      if(m.data().senderUid!==me)throw {code:"permission-denied"};
+      if(m.data().deleted===true)return;
+      tx.update(mref,{text:"",deleted:true,deletedAt:F.serverTimestamp()});
+      const l=c.exists()&&c.data().lastMessage;
+      if(l&&l.id===mid)tx.update(cref,{lastMessage:{id:l.id,text:"",senderUid:l.senderUid,createdAt:l.createdAt,deleted:true}});
+    });
+  },
+  /* Hapus untuk saya: daftar ID pribadi di chat_hidden/{uid}/chats/{cid}. */
+  listenHidden(fb,me,onData,onErr){
+    return fb.F.onSnapshot(fb.F.collection(fb.db,"chat_hidden",me,"chats"),s=>onData(
+      new Map(s.docs.map(d=>[d.id,new Set(Array.isArray(d.data().ids)?d.data().ids:[])]))),onErr);
+  },
+  hide(fb,me,cid,mid){
+    const {F,db}=fb;
+    return F.setDoc(F.doc(db,"chat_hidden",me,"chats",cid),{ids:F.arrayUnion(mid),updatedAt:F.serverTimestamp()},{merge:true});
+  },
   /* Tandai dibaca hanya jika pesan terakhir di server memang sudah tampil di layar. */
   markRead(fb,cid,me,seen){
     const {F,db}=fb,ref=this._conv(fb,cid);
@@ -1620,7 +1671,8 @@ const ChatService={
 /* ===== TAHAP 5: CHAT — TAMPILAN, PRESENCE, TYPING ===== */
 Object.assign(MSG,{
   "app/chat-self":"Anda tidak bisa mengirim chat ke diri sendiri.",
-  "app/chat-no-user":"Pengguna tidak ditemukan."
+  "app/chat-no-user":"Pengguna tidak ditemukan.",
+  "app/chat-no-msg":"Pesan tidak ditemukan."
 });
 const TYPING_TTL=7000,TYPING_EVERY=3000,TYPING_IDLE=4000;
 const chatClock=d=>d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
@@ -1631,6 +1683,9 @@ function chatDay(d){
 }
 const chatListTime=d=>!d?"":chatDay(d)==="Hari ini"?chatClock(d):chatDay(d);
 const ERRI='<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>';
+const DEL_MINE="Pesan ini telah dihapus oleh Anda",DEL_PEER="Pesan ini telah dihapus";
+const SWIPE_MIN=56,SWIPE_MAX=80,PRESS_MS=500;
+const RPI='<svg class="rpi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 17-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2"/></svg>';
 const BUBI='<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>';
 
 const Chat=(()=>{
@@ -1642,6 +1697,11 @@ const Chat=(()=>{
   let R=null,rdb=null,connected=false,offset=0,myConn=null,infoOff=[],leaving=false;
   const watches=new Map(),granted=new Set();
   const typ={ref:null,last:0,idle:0};
+  /* Hapus untuk saya + balasan */
+  let hidden=new Map(),hiddenReady=false,unsubHidden=null;
+  const replies=new Map();
+  let act=null,swipe=null,press=0,noClick=0,flashTimer=0;
+  const isHidden=(cid,id)=>!!(hidden.get(cid)&&hidden.get(cid).has(id));
 
   const alive=g=>g===gen&&!!me;
   const prof=uid=>profiles.get(uid)||{displayName:"Pengguna",photoURL:null};
@@ -1657,6 +1717,11 @@ const Chat=(()=>{
   }
   const isOnline=uid=>{const w=watches.get(uid);return connected&&!!(w&&w.val&&w.val.connections)};
 
+  function startHidden(){
+    if(unsubHidden)unsubHidden();const g=gen;
+    unsubHidden=ChatService.listenHidden(fb,me,m=>{if(!alive(g))return;hidden=m;hiddenReady=true;renderList();renderMsgs()},
+      e=>{if(!alive(g))return;console.warn("pesan tersembunyi",e);unsubHidden=null;hiddenReady=true;renderList();renderMsgs()});
+  }
   /* ---------- daftar percakapan ---------- */
   function startList(){
     if(unsubList)unsubList();const g=gen;listErr=null;listLoading=!list.length;renderList();
@@ -1684,8 +1749,9 @@ const Chat=(()=>{
     if(!list.length){box.innerHTML=emptyBlock(BUBI,"Belum ada percakapan","Mulai chat pribadi dengan anggota lain.",'<div style="margin-top:14px"><button class="btn" data-chnew="1">Mulai chat</button></div>');return}
     const focus=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.peer:null;
     box.innerHTML=list.map(c=>{
-      const p=prof(c.peer),on=isOnline(c.peer);
-      return `<button type="button" class="card chitem${c.unread?" un":""}" data-peer="${esc(c.peer)}"><span class="avwrap"><span class="av">${avatarHTML(p)}</span>${on?'<i class="ondot" aria-label="Online"></i>':""}</span><span class="body"><span class="top"><span class="who">${esc(p.displayName)}</span><span class="time">${esc(chatListTime(c.last.at))}</span></span><span class="row"><span class="snip">${c.last.senderUid===me?"Anda: ":""}${esc(c.last.text.slice(0,120))}</span>${c.unread?`<span class="badge">${c.unread>99?"99+":c.unread}</span>`:""}</span></span></button>`;
+      const p=prof(c.peer),on=isOnline(c.peer),mine=c.last.senderUid===me;
+      const snip=isHidden(c.id,c.last.id)?"Pesan dihapus untuk Anda":c.last.deleted?(mine?DEL_MINE:DEL_PEER):(mine?"Anda: ":"")+c.last.text.slice(0,120);
+      return `<button type="button" class="card chitem${c.unread?" un":""}" data-peer="${esc(c.peer)}"><span class="avwrap"><span class="av">${avatarHTML(p)}</span>${on?'<i class="ondot" aria-label="Online"></i>':""}</span><span class="body"><span class="top"><span class="who">${esc(p.displayName)}</span><span class="time">${esc(chatListTime(c.last.at))}</span></span><span class="row"><span class="snip">${esc(snip)}</span>${c.unread?`<span class="badge">${c.unread>99?"99+":c.unread}</span>`:""}</span></span></button>`;
     }).join("")+(listCount>=listMax&&listMax<CHAT_LIST_MAX?'<button class="btn alt" data-chmore="1">Muat percakapan lain</button>':"");
     if(focus){const el=box.querySelector(`[data-peer="${CSS.escape(focus)}"]`);if(el)el.focus({preventScroll:true})}
   }
@@ -1710,11 +1776,12 @@ const Chat=(()=>{
     let cid;try{cid=chatId(me,peer)}catch(e){toast(errText(e));return}
     closeRoom();
     const c=list.find(x=>x.id===cid)||null;
-    room={cid,peer,conv:c,known:!!c,store:chatStore(),err:null,u:[],stick:true,fresh:false,newest:null,marking:false,loadingOld:false,typing:false,typingTimer:0,typingOff:null};
+    room={cid,peer,conv:c,known:!!c,store:chatStore(),err:null,u:[],stick:true,fresh:false,newest:null,marking:false,loadingOld:false,typing:false,typingTimer:0,typingOff:null,typingRetry:0,dead:new Set(),quotes:new Map(),reply:replies.get(cid)||null,flash:null};
     needProfile(peer);
     $("#crText").value=drafts.get(cid)||"";
     go("chatroom");
-    autoGrow();renderHead();renderNet();renderMsgs();
+    autoGrow();renderHead();renderNet();renderReply();renderMsgs();
+    if(!unsubHidden)startHidden();
     attachRoom(room);
   }
   async function attachRoom(r){
@@ -1731,22 +1798,24 @@ const Chat=(()=>{
         if(top&&top.id!==r.newest){if(was&&!r.stick)r.fresh=true;r.newest=top.id}
         renderMsgs();maybeRead();
       },fail));
+      r.u.push(ChatService.listenDeleted(fb,r.cid,ids=>{if(!ok())return;ids.forEach(id=>r.dead.add(id));renderMsgs()},e=>console.warn("pesan dihapus",e)));
       watchTyping(r);
     }catch(e){fail(e)}
   }
   function detach(r){
     r.u.forEach(f=>f());r.u=[];
     if(r.typingOff){r.typingOff();r.typingOff=null}
-    clearTimeout(r.typingTimer);r.typing=false;
+    clearTimeout(r.typingTimer);clearTimeout(r.typingRetry);r.typing=false;
   }
   function closeRoom(){
     if(!room)return;
-    stopTyping();drafts.set(room.cid,$("#crText").value);detach(room);room=null;
+    stopTyping();closeActions();endGesture();clearTimeout(flashTimer);
+    drafts.set(room.cid,$("#crText").value);detach(room);room=null;$("#crReply").hidden=true;
     $("#crMsgs").innerHTML="";$("#crText").value="";$("#crDown").hidden=true;fitKeyboard();
   }
   function retryRoom(){
     const r=room;if(!r)return;detach(r);
-    Object.assign(r,{err:null,store:chatStore(),stick:true,known:false});renderMsgs();attachRoom(r);
+    Object.assign(r,{err:null,store:chatStore(),dead:new Set(),quotes:new Map(),stick:true,known:false});renderMsgs();attachRoom(r);
   }
   function lastSeenText(ms){
     const d=new Date(ms),day=chatDay(d);
@@ -1773,11 +1842,12 @@ const Chat=(()=>{
     $("#crSend").disabled=locked||!$("#crText").value.trim();
     if(r.err){box.innerHTML=emptyBlock(ERRI,"Percakapan gagal dimuat",esc(errText(r.err)),'<div style="margin-top:14px"><button class="btn" data-crretry="1">Coba lagi</button></div>');$("#crDown").hidden=true;return}
     const items=chatSorted(r.store),ob=outbox.get(r.cid);
-    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,at:o.at,pending:true})});
-    if(!r.store.synced&&!items.length){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
+    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true})});
+    const shown=items.filter(m=>!isHidden(r.cid,m.id));
+    if(!hiddenReady||(!r.store.synced&&!items.length)){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
     let day="",html=r.store.hasMore?`<button type="button" class="chip crold" data-crold="1" ${r.loadingOld?"disabled":""}>${r.loadingOld?"Memuat...":"Muat pesan sebelumnya"}</button>`:"";
-    if(!items.length)html+=emptyBlock(BUBI,"Belum ada pesan","Kirim pesan pertama Anda.");
-    items.forEach(m=>{
+    if(!shown.length&&!r.store.hasMore)html+=emptyBlock(BUBI,"Belum ada pesan","Kirim pesan pertama Anda.");
+    shown.forEach(m=>{
       const d=m.at||m.ts.toDate(),dd=chatDay(d),mine=m.senderUid===me,o=ob&&ob.get(m.id);
       if(dd!==day){day=dd;html+=`<div class="crday"><span>${esc(dd)}</span></div>`}
       let st="";
@@ -1786,22 +1856,155 @@ const Chat=(()=>{
         else if(m.pending)st="<span>Mengirim...</span>";
         else st=chatIsRead(m,r.conv&&r.conv.peerRead)?'<span class="rd">✓✓ Dibaca</span>':"<span>✓ Terkirim</span>";
       }
-      html+=`<div class="msg${mine?" me":""}"><div class="bub"><div class="mtx">${esc(m.text)}</div><div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
+      const gone=isGone(r,m);if(gone)st="";
+      const body=gone?`<div class="mtx gone">${mine?DEL_MINE:DEL_PEER}</div>`:`${m.replyTo?quoteHTML(r,m.replyTo):""}<div class="mtx">${esc(m.text)}</div>`;
+      html+=`<div class="msg${mine?" me":""}${r.flash===m.id?" flash":""}" data-mid="${esc(m.id)}">${RPI}<div class="bub" tabindex="0" aria-haspopup="menu">${body}<div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
     });
     box.innerHTML=html;
     if(prepend)box.scrollTop=top+(box.scrollHeight-height);
     else if(r.stick)box.scrollTop=box.scrollHeight;
     else box.scrollTop=top;
     $("#crDown").hidden=!r.fresh;
+    renderReply();
+    if(act&&!findMsg(r,act))closeActions();
   }
+
+  /* ---------- balasan ---------- */
+  const isGone=(r,m)=>!!m.deleted||r.dead.has(m.id);
+  const senderName=(r,uid)=>uid===me?"Anda":prof(r.peer).displayName;
+  function quoteText(r,id){
+    if(isHidden(r.cid,id))return {t:"Pesan dihapus untuk Anda",off:true};
+    if(r.dead.has(id))return {t:"Pesan telah dihapus",off:true};
+    let m=r.store.map.get(id);if(m===undefined)m=r.quotes.get(id);
+    if(m===undefined){fetchQuote(r,id);return {t:"Memuat...",off:true}}
+    if(m===false)return {t:"Pesan tidak dapat dimuat",off:true};
+    if(m===null||m.deleted)return {t:"Pesan telah dihapus",off:true};
+    return {t:m.text.slice(0,120),off:false};
+  }
+  /* Pesan asli di luar halaman yang termuat: ambil satu kali. */
+  function fetchQuote(r,id){
+    r.quotes.set(id,undefined);
+    if(r.fetching&&r.fetching.has(id))return;
+    (r.fetching||(r.fetching=new Set())).add(id);
+    ChatService.getMessage(fb,r.cid,id).then(m=>r.quotes.set(id,m),e=>{console.warn("kutipan",e);r.quotes.set(id,false)})
+      .finally(()=>{r.fetching.delete(id);if(room===r)renderMsgs()});
+  }
+  function quoteHTML(r,ref){
+    const q=quoteText(r,ref.id);
+    return `<button type="button" class="qt${q.off?" off":""}" data-crjump="${esc(ref.id)}"><b>${esc(senderName(r,ref.senderUid))}</b><span>${esc(q.t)}</span></button>`;
+  }
+  function renderReply(){
+    const r=room,bar=$("#crReply");
+    if(!r||!r.reply){bar.hidden=true;return}
+    $("#crReplyName").textContent="Membalas "+senderName(r,r.reply.senderUid);
+    $("#crReplyText").textContent=quoteText(r,r.reply.id).t;
+    bar.hidden=false;
+  }
+  const findMsg=(r,id)=>{
+    const m=r.store.map.get(id);if(m)return isHidden(r.cid,id)?null:m;
+    const o=outbox.get(r.cid)&&outbox.get(r.cid).get(id);
+    return o?{id,senderUid:me,text:o.text,pending:true,failed:o.failed}:null;
+  };
+  const canReply=(r,m)=>!!m&&!m.pending&&!isGone(r,m);
+  function setReply(id){
+    const r=room;if(!r)return;const m=findMsg(r,id);if(!canReply(r,m))return;
+    r.reply={id:m.id,senderUid:m.senderUid};replies.set(r.cid,r.reply);
+    const stick=r.stick;renderReply();if(stick)toBottom();
+    $("#crText").focus({preventScroll:true});
+  }
+  function clearReply(){if(!room)return;room.reply=null;replies.delete(room.cid);renderReply()}
+  async function jumpTo(id){
+    const r=room;if(!r||r.jumping)return;
+    if(isHidden(r.cid,id)){toast("Pesan asli sudah Anda hapus");return}
+    r.jumping=true;
+    try{
+      for(let i=0;i<10&&!r.store.map.has(id)&&r.store.hasMore;i++){if(!await loadOlder()||room!==r)break}
+      if(room!==r)return;
+      const el=$("#crMsgs").querySelector(`[data-mid="${CSS.escape(id)}"]`);
+      if(!el){toast("Pesan asli tidak tersedia");return}
+      const b=$("#crMsgs");r.stick=false;r.flash=id;el.classList.add("flash");
+      b.scrollTop=el.offsetTop-(b.clientHeight-el.offsetHeight)/2;
+      r.stick=atBottom(b);
+      clearTimeout(flashTimer);flashTimer=setTimeout(()=>{if(room!==r)return;r.flash=null;const x=b.querySelector(".msg.flash");if(x)x.classList.remove("flash")},1600);
+    }finally{r.jumping=false}
+  }
+
+  /* ---------- menu aksi & hapus ---------- */
+  function openActions(id){
+    const r=room;if(!r)return;const m=findMsg(r,id);if(!m||(m.pending&&!m.failed))return;
+    endGesture();act=id;
+    const gone=!m.failed&&isGone(r,m),mine=m.senderUid===me;
+    $("#caReply").hidden=!canReply(r,m);$("#caCopy").hidden=gone;$("#caAll").hidden=!(mine&&!m.pending&&!gone);
+    $("#crAct").dataset.at=Date.now();$("#crAct").classList.add("on");
+    $("#caNo").focus({preventScroll:true});
+  }
+  function closeActions(){act=null;$("#crAct").classList.remove("on")}
+  function runAction(a){
+    const r=room,id=act;closeActions();if(!r||!id)return;
+    const m=findMsg(r,id);if(!m)return;
+    if(a==="reply"){setReply(id);return}
+    if(a==="copy"){(navigator.clipboard?navigator.clipboard.writeText(m.text):Promise.reject()).then(()=>toast("Teks disalin"),()=>toast("Gagal menyalin"));return}
+    const cid=r.cid,g=gen;
+    if(a==="me")dialog("Hapus untuk saya?","Pesan hanya hilang dari tampilan Anda dan tidak bisa dikembalikan. Lawan chat tetap melihatnya.",{ok:"Hapus",cancel:"Batal",danger:true,onOk:()=>{
+      if(!alive(g))return;
+      if(m.failed){box(cid).delete(id);if(room&&room.cid===cid)renderMsgs();return}
+      if(isHidden(cid,id))return;
+      /* Tidak ditunggu: Firestore menerapkan langsung dan menyinkronkan saat tersambung. */
+      ChatService.hide(fb,me,cid,id).then(()=>{if(alive(g)&&!unsubHidden)startHidden()}).catch(e=>{console.warn("hapus untuk saya",e);toast(errText(e))});
+    }});
+    if(a==="all"&&m.senderUid===me)dialog("Hapus untuk semua?","Isi pesan akan dihapus untuk Anda dan lawan chat. Tindakan ini tidak bisa dibatalkan.",{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{
+      if(!alive(g))return;
+      if(!navigator.onLine)throw {code:"unavailable"};
+      await ChatService.deleteForAll(fb,cid,me,id);
+      if(room&&room.cid===cid){room.dead.add(id);if(room.reply&&room.reply.id===id)clearReply();renderMsgs()}
+    }});
+  }
+
+  /* ---------- gestur: geser kanan = balas, tekan lama = menu ---------- */
+  function endGesture(){
+    clearTimeout(press);const s=swipe;swipe=null;if(!s)return;
+    const el=s.row();if(!el)return;
+    el.classList.remove("swiping","ready");el.style.removeProperty("--dx");el.style.removeProperty("--p");
+  }
+  function onDown(e){
+    const row=e.target.closest(".msg"),bub=e.target.closest(".bub");
+    if(!row||!bub||!e.isPrimary||e.button>0||e.target.closest(".crfail"))return;
+    endGesture();noClick=0;
+    const id=row.dataset.mid;
+    swipe={id,pid:e.pointerId,x:e.clientX,y:e.clientY,dx:0,on:false,touch:e.pointerType!=="mouse",
+      row:()=>$("#crMsgs").querySelector(`[data-mid="${CSS.escape(id)}"]`)};
+    press=setTimeout(()=>{noClick=Date.now();openActions(id)},PRESS_MS);
+  }
+  function onMove(e){
+    const s=swipe;if(!s||e.pointerId!==s.pid)return;
+    const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.on){
+      if(Math.hypot(dx,dy)<10)return;
+      clearTimeout(press);
+      const r=room;
+      if(!s.touch||dx<=0||Math.abs(dx)<Math.abs(dy)*1.4||!r||!canReply(r,findMsg(r,s.id))){swipe=null;return}
+      s.on=true;try{$("#crMsgs").setPointerCapture(s.pid)}catch(_){}
+    }
+    const was=s.dx>=SWIPE_MIN;s.dx=Math.max(0,Math.min(SWIPE_MAX,dx));noClick=Date.now();
+    const el=s.row();if(!el)return;
+    el.classList.add("swiping");el.classList.toggle("ready",s.dx>=SWIPE_MIN);
+    el.style.setProperty("--dx",s.dx+"px");el.style.setProperty("--p",Math.min(1,s.dx/SWIPE_MIN));
+    if(!was&&s.dx>=SWIPE_MIN&&navigator.vibrate)navigator.vibrate(12);
+  }
+  function onUp(e){
+    const s=swipe;if(!s||e.pointerId!==s.pid)return;
+    const fire=e.type==="pointerup"&&s.on&&s.dx>=SWIPE_MIN;
+    endGesture();if(fire)setReply(s.id);
+  }
+
   async function loadOlder(){
-    const r=room;if(!r||r.loadingOld||!r.store.cursor)return;
+    const r=room;if(!r||r.loadingOld||!r.store.cursor)return false;
     if(!navigator.onLine){toast("Tidak ada koneksi internet");return}
     const st=r.store,cur=st.cursor;r.loadingOld=true;r.stick=false;renderMsgs();
     try{
       const res=await ChatService.older(fb,r.cid,cur);
       if(room!==r||r.store!==st||st.cursor!==cur)return;
-      chatMergeOlder(st,res);r.loadingOld=false;renderMsgs(true);
+      chatMergeOlder(st,res);r.loadingOld=false;renderMsgs(true);return true;
     }catch(e){if(room===r)toast(errText(e))}
     finally{if(room===r&&r.loadingOld){r.loadingOld=false;renderMsgs()}}
   }
@@ -1823,14 +2026,15 @@ const Chat=(()=>{
     o.failed=false;
     const done=()=>{if(!alive(g))return;box(cid).delete(id);if(room&&room.cid===cid)renderMsgs()};
     const fail=e=>{if(!alive(g))return;console.warn("kirim pesan",e);o.failed=true;toast(errText(e));if(room&&room.cid===cid)renderMsgs()};
-    try{ChatService.send(fb,cid,me,peer,id,o.text).then(done,fail)}catch(e){fail(e)}
+    try{ChatService.send(fb,cid,me,peer,id,o.text,o.replyTo).then(done,fail)}catch(e){fail(e)}
   }
   function send(){
     const r=room;if(!r||r.err||!r.known)return;
     const el=$("#crText"),text=el.value.trim();if(!text)return;
     if(text.length>CHAT_MAXLEN){toast(`Pesan maksimal ${CHAT_MAXLEN} karakter`);return}
     const id=ChatService.newMessageId(fb,r.cid);
-    box(r.cid).set(id,{text,at:new Date(),failed:false});
+    box(r.cid).set(id,{text,replyTo:r.reply,at:new Date(),failed:false});
+    clearReply();
     el.value="";drafts.delete(r.cid);autoGrow();stopTyping();r.stick=true;r.fresh=false;
     commit(r.cid,r.peer,id);renderMsgs();toBottom();
   }
@@ -1906,6 +2110,7 @@ const Chat=(()=>{
   /* ---------- typing ---------- */
   function watchTyping(r){
     if(!R||!rdb||!r.known||r.err||r.typingOff)return;
+    let failed=false;
     const off=R.onValue(R.ref(rdb,`typing/${r.cid}/${r.peer}`),s=>{
       if(room!==r)return;
       clearTimeout(r.typingTimer);
@@ -1913,8 +2118,9 @@ const Chat=(()=>{
       r.typing=left>0;
       if(r.typing)r.typingTimer=setTimeout(()=>{r.typing=false;if(room===r)renderHead()},left);
       renderHead();
-    },e=>{console.warn("typing",e);r.typingOff=null});
-    r.typingOff=off;
+    },e=>{console.warn("typing",e);failed=true;r.typingOff=null;
+      clearTimeout(r.typingRetry);r.typingRetry=setTimeout(()=>{if(room===r)watchTyping(r)},15000);});
+    if(!failed)r.typingOff=off;
   }
   function onType(){
     const r=room;if(!r||!R||!rdb||!connected||!r.known)return;
@@ -1932,11 +2138,13 @@ const Chat=(()=>{
 
   /* ---------- siklus hidup ---------- */
   function start(f,uid){
-    stop();fb=f;me=uid;gen++;startList();startRT();
+    stop();fb=f;me=uid;gen++;startHidden();startList();startRT();
   }
   function stop(){
     closeRoom();gen++;
     if(unsubList){unsubList();unsubList=null}
+    if(unsubHidden){unsubHidden();unsubHidden=null}
+    hidden=new Map();hiddenReady=false;replies.clear();
     [...watches.keys()].forEach(unwatch);infoOff.forEach(f=>f());infoOff=[];
     if(R&&rdb)R.goOffline(rdb);   /* memutus koneksi menjalankan onDisconnect */
     me=null;connected=false;myConn=null;leaving=false;list=[];listLoading=true;listErr=null;listMax=CHAT_LIST;listCount=0;
@@ -1978,8 +2186,23 @@ const Chat=(()=>{
   $("#crMsgs").addEventListener("click",e=>{
     if(e.target.closest("[data-crold]")){loadOlder();return}
     if(e.target.closest("[data-crretry]")){retryRoom();return}
-    const s=e.target.closest("[data-crresend]");if(s)resend(s.dataset.crresend);
+    const s=e.target.closest("[data-crresend]");if(s){resend(s.dataset.crresend);return}
+    const j=e.target.closest("[data-crjump]");if(j&&Date.now()-noClick>400)jumpTo(j.dataset.crjump);
   });
+  $("#crMsgs").addEventListener("pointerdown",onDown);
+  $("#crMsgs").addEventListener("pointermove",onMove);
+  $("#crMsgs").addEventListener("pointerup",onUp);
+  $("#crMsgs").addEventListener("pointercancel",onUp);
+  $("#crMsgs").addEventListener("contextmenu",e=>{const row=e.target.closest(".msg");if(!row)return;e.preventDefault();if(!act){noClick=Date.now();openActions(row.dataset.mid)}});
+  $("#crMsgs").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("bub")){e.preventDefault();openActions(e.target.parentNode.dataset.mid)}});
+  $("#crAct").addEventListener("click",e=>{
+    if(Date.now()-$("#crAct").dataset.at<350)return;   /* abaikan klik sisa dari tekan lama */
+    const b=e.target.closest("[data-ca2]");if(b){runAction(b.dataset.ca2);return}
+    if(e.target.id==="crAct"||e.target.closest("#caNo"))closeActions();
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&act)closeActions()});
+  $("#crReplyX").addEventListener("click",clearReply);
+  $("#crReplyGo").addEventListener("click",()=>{if(room&&room.reply)jumpTo(room.reply.id)});
   $("#crMsgs").addEventListener("scroll",()=>{
     if(!room)return;room.stick=atBottom($("#crMsgs"));
     if(room.stick){room.fresh=false;$("#crDown").hidden=true;maybeRead()}
@@ -1993,7 +2216,7 @@ const Chat=(()=>{
   document.addEventListener("visibilitychange",()=>{if(!me)return;if(document.hidden){stopTyping();goAway()}else{goPresent();maybeRead()}});
   window.addEventListener("pagehide",()=>{if(me){stopTyping();goAway()}});
   window.addEventListener("pageshow",()=>{if(me)goPresent()});
-  window.addEventListener("online",()=>{if(!me)return;renderNet();renderList();if(listErr)startList();maybeRead()});
+  window.addEventListener("online",()=>{if(!me)return;if(!unsubHidden)startHidden();if(room){room.quotes.forEach((v,k)=>{if(v===false)room.quotes.delete(k)});renderMsgs()}renderNet();renderList();if(listErr)startList();maybeRead()});
   window.addEventListener("offline",()=>{if(me){renderNet();renderList()}});
   if(window.visualViewport){visualViewport.addEventListener("resize",fitKeyboard);visualViewport.addEventListener("scroll",fitKeyboard)}
   window.addEventListener("resize",()=>{if(room&&room.stick)toBottom()});
