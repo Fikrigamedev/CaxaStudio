@@ -364,6 +364,17 @@ nav button:active{background:var(--nav-active)}
 .skm .sx{height:44px;border-radius:18px}
 .skcm{display:flex;gap:10px;margin-bottom:14px}.skcm .body{display:flex;flex-direction:column}
 @media (prefers-reduced-motion:reduce){.skw::after{animation:none;opacity:0}.s10-bob,.s10-swing,.s10-pulse,.s10-tilt{animation:none}}
+
+/* ===== STAGE 10B: kelola aktivitas ===== */
+.act-item .ack{flex:none;width:22px;height:22px;margin-top:10px;border:var(--bw) solid var(--border);border-radius:6px;background:var(--surface);transition:background-color .12s}
+.act-item.sel{background:color-mix(in srgb,var(--primary) 22%,var(--surface))}
+.act-item.sel .ack{background:var(--primary);box-shadow:inset 0 0 0 3px var(--surface)}
+.act-bar{position:sticky;bottom:8px;display:grid;gap:8px;padding:10px;margin-top:6px;background:var(--bg);border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);z-index:2}
+.act-bar .btn{margin:0}
+.emsep{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--text2);font-size:13px}
+.emsep::before,.emsep::after{content:"";flex:1;height:2px;background:var(--border);opacity:.25}
+.emlinks{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lnk{background:none;border:0;padding:10px 0;font:inherit;font-size:13px;text-decoration:underline;color:var(--text);min-height:40px}
 </style>
 <script>
 /* STAGE 10: skeleton reusable + feedback animasi (kelas biasa, tanpa framework) */
@@ -558,7 +569,18 @@ document.addEventListener('click',function(e){
       <div class="logo">Prampass.</div>
       <div class="hero"><svg viewBox="0 0 24 24"><path d="m3 11 15-7v16L3 13Z"/><path d="M7 14v5a2 2 0 0 0 4 0v-3.5"/></svg><div><b>Selamat datang!</b><span>Diskusi, komunitas, dan chat dalam satu aplikasi.</span></div></div>
       <button class="btn gbtn" id="bGoogle"><svg viewBox="0 0 24 24" style="stroke:none"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09a6.6 6.6 0 0 1 0-4.18V7.07H2.18a11 11 0 0 0 0 9.86z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span id="gTxt">Masuk dengan Google</span></button>
+      <div class="emsep"><span>atau dengan email</span></div>
+      <form id="emForm" novalidate autocomplete="on">
+        <input class="fld" id="emName" type="text" maxlength="80" placeholder="Nama tampilan" autocomplete="nickname" aria-label="Nama tampilan" hidden>
+        <input class="fld" id="emMail" type="email" inputmode="email" maxlength="254" placeholder="Email" autocomplete="email" aria-label="Email" style="margin-top:10px">
+        <input class="fld" id="emPass" type="password" maxlength="128" placeholder="Password" autocomplete="current-password" aria-label="Password" style="margin-top:10px">
+        <input class="fld" id="emPass2" type="password" maxlength="128" placeholder="Ulangi password" autocomplete="new-password" aria-label="Ulangi password" style="margin-top:10px" hidden>
+        <button class="btn" id="emGo" type="submit" style="margin-top:12px">Masuk</button>
+        <div class="emlinks"><button type="button" class="lnk" id="emSwitch">Belum punya akun? Daftar</button><button type="button" class="lnk" id="emForgot">Lupa password?</button></div>
+      </form>
+      <p class="note" id="emOk" role="status" hidden style="color:var(--text)"></p>
       <p class="errbox" id="loginErr" role="alert" hidden></p>
+      <p class="note">Lupa email? Coba akun Google yang pernah Anda pakai. Demi keamanan, email terdaftar tidak pernah ditampilkan.</p>
       <p class="note">Dengan masuk, Anda bergabung dengan komunitas Prampass Forum.</p>
     </div>
   </div>
@@ -1775,7 +1797,7 @@ const ProfileService={
       if(a.exists())data=a.data();
       else{
         data={uid:user.uid,
-          displayName:(user.displayName||(user.email||"Pengguna").split("@")[0]).slice(0,80),
+          displayName:(user.displayName||window.__pfName||(user.email||"Pengguna").split("@")[0]).slice(0,80),
           photoURL:okPhoto(user.photoURL)?user.photoURL.slice(0,2048):null};
         tx.set(pub,{...data,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
       }
@@ -1971,12 +1993,12 @@ async function savePE(){
 /* --- Pengaturan --- */
 const PROV={"google.com":"Google","password":"Email & kata sandi","phone":"Nomor telepon"};
 function renderSettings(){
-  const u=FB&&FB.auth.currentUser,m=Theme.get();
+  const u=FB&&FB.auth.currentUser,m=Theme.get(),hasPw=!!(u&&u.providerData&&u.providerData.some(x=>x.providerId==="password"));
   const prov=u&&u.providerData&&u.providerData.length?u.providerData.map(x=>PROV[x.providerId]||x.providerId).join(", "):"Tidak diketahui";
   const th=[["light","Terang"],["dark","Gelap"],["system","Ikuti sistem"]];
   $("#psBody").innerHTML=`<div class="setg"><h3>Profil</h3><button class="srow" id="psEdit"><span>Edit profil<small>Nama, bio, dan foto profil</small></span><span class="v">›</span></button></div>
 <div class="setg"><h3>Tampilan</h3><div class="chips wrap" role="group" aria-label="Tema">${th.map(([k,l])=>`<button type="button" class="chip ${m===k?"on":""}" data-th="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}</div><div class="cnt" style="text-align:left">Pilihan tersimpan di perangkat ini.</div></div>
-<div class="setg"><h3>Akun</h3><div class="srow"><span>Masuk dengan</span><span class="v">${esc(prov)}</span></div><div class="srow"><span>Email<small>Hanya terlihat oleh Anda</small></span><span class="v">${esc(u&&u.email||"—")}</span></div><button class="btn out" id="psOut" style="margin-top:8px">Keluar</button></div>`;
+<div class="setg"><h3>Akun</h3><div class="srow"><span>Masuk dengan</span><span class="v">${esc(prov)}</span></div><div class="srow"><span>Email<small>Hanya terlihat oleh Anda</small></span><span class="v">${esc(u&&u.email||"—")}</span></div>${hasPw?`<button class="srow" id="psPw"><span>Ganti password<small>Perlu password saat ini</small></span><span class="v">›</span></button><div id="pwForm" hidden style="margin:8px 0"><input class="fld" id="pwCur" type="password" autocomplete="current-password" placeholder="Password saat ini" aria-label="Password saat ini"><input class="fld" id="pwNew" type="password" autocomplete="new-password" placeholder="Password baru (min. 6 karakter)" aria-label="Password baru" style="margin-top:10px"><input class="fld" id="pwNew2" type="password" autocomplete="new-password" placeholder="Ulangi password baru" aria-label="Ulangi password baru" style="margin-top:10px"><p class="errbox" id="pwErr" role="alert" hidden></p><button class="btn" id="pwSave" style="margin-top:10px">Simpan password</button></div>`:'<div class="srow"><span>Password<small>Akun ini dikelola oleh Google. Ubah password lewat pengaturan akun Google Anda.</small></span></div>'}<button class="btn out" id="psOut" style="margin-top:8px">Keluar</button></div>`;
 }
 const confirmLogout=()=>dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout});
 function openSettings(){renderSettings();go("pset")}
@@ -1998,7 +2020,24 @@ $("#v-pset").addEventListener("click",e=>{
   if(t){if(!Theme.set(t.dataset.th))toast("Pilihan tema tidak dapat disimpan di browser ini");renderSettings();return}
   if(e.target.closest("#psEdit"))openPE();
   else if(e.target.closest("#psOut"))confirmLogout();
+  else if(e.target.closest("#psPw")){const f=$("#pwForm");f.hidden=!f.hidden;if(!f.hidden)$("#pwCur").focus()}
+  else if(e.target.closest("#pwSave"))changePw();
 });
+async function changePw(){
+  const u=FB&&FB.auth.currentUser,cur=$("#pwCur").value,n1=$("#pwNew").value,n2=$("#pwNew2").value,b=$("#pwSave"),er=$("#pwErr");
+  const fail=t=>{er.textContent=t;er.hidden=false};er.hidden=true;
+  if(!u||!u.email)return fail("Sesi tidak valid. Masuk lagi.");
+  if(!cur)return fail("Isi password saat ini.");
+  if(n1.length<6)return fail(MSG["app/em-short"]);
+  if(n1!==n2)return fail(MSG["app/em-match"]);
+  if(n1===cur)return fail("Password baru harus berbeda dari yang lama.");
+  b.disabled=true;b.textContent="Menyimpan...";
+  try{
+    const {Au}=FB;await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,cur));
+    await Au.updatePassword(u,n1);toast("Password berhasil diganti");renderSettings();
+  }catch(e){fail(e&&(e.code==="auth/wrong-password"||e.code==="auth/invalid-credential")?"Password saat ini salah.":errText(e));b.disabled=false;b.textContent="Simpan password"}
+  finally{$("#pwCur")&&($("#pwCur").value="");$("#pwNew")&&($("#pwNew").value="");$("#pwNew2")&&($("#pwNew2").value="")}
+}
 /* @@PROF_END */
 
 function renderProfile(u,p){Prof.start(FB,u,p)}
@@ -2045,6 +2084,51 @@ async function logout(){
   catch(e){Chat.resume();toast("Gagal keluar. Coba lagi.")}
 }
 $("#bGoogle").addEventListener("click",signIn);
+/* ===== STAGE 10C: Email/Password (login, daftar, lupa password). Password tidak pernah disimpan/dilog. ===== */
+Object.assign(MSG,{
+ "app/em-mail":"Masukkan email yang valid.","app/em-pass":"Password wajib diisi.","app/em-short":"Password minimal 6 karakter.",
+ "app/em-match":"Konfirmasi password tidak sama.","app/em-name":"Nama tampilan wajib diisi (maks. 80 karakter).",
+ "auth/invalid-credential":"Email atau password salah.","auth/wrong-password":"Email atau password salah.","auth/user-not-found":"Email atau password salah.",
+ "auth/invalid-email":"Format email tidak valid.","auth/email-already-in-use":"Email ini sudah terdaftar. Coba masuk, atau pakai Lupa password.",
+ "auth/weak-password":"Password terlalu lemah. Gunakan minimal 6 karakter.","auth/too-many-requests":"Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.",
+ "auth/operation-not-allowed":"Login email belum diaktifkan di Firebase Console (Authentication → Sign-in method → Email/Password).",
+ "auth/user-disabled":"Akun ini dinonaktifkan.","auth/requires-recent-login":"Sesi terlalu lama. Keluar lalu masuk lagi, kemudian coba kembali."
+});
+let emMode="login",emBusy=false;
+const emE=e=>{const x=$("#loginErr");x.textContent=e;x.hidden=!e;if(e)$("#emOk").hidden=true};
+function emRender(){
+  const m=emMode,su=m==="signup",rs=m==="reset";
+  $("#emName").hidden=!su;$("#emPass2").hidden=!su;$("#emPass").hidden=rs;
+  $("#emPass").autocomplete=su?"new-password":"current-password";
+  $("#emGo").textContent=su?"Daftar":rs?"Kirim tautan reset":"Masuk";
+  $("#emSwitch").textContent=rs?"Kembali ke login":su?"Sudah punya akun? Masuk":"Belum punya akun? Daftar";
+  $("#emForgot").hidden=rs||su;emE("");$("#emOk").hidden=true;
+}
+$("#emSwitch").addEventListener("click",()=>{emMode=emMode==="login"?"signup":"login";emRender()});
+$("#emForgot").addEventListener("click",()=>{emMode="reset";emRender()});
+$("#emForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();if(emBusy)return;
+  const mail=$("#emMail").value.trim(),pw=$("#emPass").value,pw2=$("#emPass2").value,nm=$("#emName").value.trim().replace(/\s+/g," ");
+  let c="";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail))c="app/em-mail";
+  else if(emMode!=="reset"&&!pw)c="app/em-pass";
+  else if(emMode==="signup"&&(!nm||nm.length>80))c="app/em-name";
+  else if(emMode==="signup"&&pw.length<6)c="app/em-short";
+  else if(emMode==="signup"&&pw!==pw2)c="app/em-match";
+  if(c){emE(MSG[c]);return}
+  emBusy=true;emE("");const go=$("#emGo"),lab=go.textContent;go.disabled=true;go.textContent="Memproses...";
+  try{
+    const fb=await getFB(),{Au,auth}=fb;
+    if(emMode==="login")await Au.signInWithEmailAndPassword(auth,mail,pw);
+    else if(emMode==="signup"){window.__pfName=nm;try{await Au.createUserWithEmailAndPassword(auth,mail,pw)}finally{setTimeout(()=>{window.__pfName=null},8000)}}
+    else{
+      try{await Au.sendPasswordResetEmail(auth,mail)}
+      catch(e){if(e&&(e.code==="auth/user-not-found"))void 0;else throw e}
+      const o=$("#emOk");o.textContent="Jika email tersebut terdaftar, tautan untuk mengatur ulang password telah dikirim. Periksa juga folder spam.";o.hidden=false;
+    }
+  }catch(e){emE(errText(e))}
+  finally{emBusy=false;go.disabled=false;go.textContent=lab;$("#emPass").value="";$("#emPass2").value=""}
+});
 $("#v-pro").addEventListener("click",e=>{if(e.target.closest("#bOut"))dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout})});
 async function initAuth(){
   setTimeout(()=>{if(!$("#boot").hidden)showLogin("Pemeriksaan sesi terlalu lama. Periksa koneksi lalu masuk kembali.")},12000);
@@ -3119,7 +3203,7 @@ const getRT=(()=>{let p=null;return()=>p||(p=(async()=>{
 
 /* ===== STAGE 9A: AKTIVITAS (notifikasi Firestore: notifications/{uid}/items/{id}) ===== */
 const Act=(()=>{
-  let fb=null,me=null,gen=0,items=[],loaded=false,err=null,unsubL=null,unsubB=null,unsubI=null,limit=30,hasMore=false,badgeN=0,inv=[],busy=false;
+  let fb=null,me=null,gen=0,items=[],loaded=false,err=null,unsubL=null,unsubB=null,unsubI=null,limit=30,hasMore=false,badgeN=0,inv=[],busy=false,manage=false;const sel=new Set();
   const profs=new Map(),pend=new Set(),Extra=new Map();let extraUnsub=null;
   const TXT={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",reply:"membalas komentar Anda",c_join:"bergabung ke komunitas Anda",c_request:"meminta bergabung ke komunitas Anda"};
   const BELL='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
@@ -3145,7 +3229,7 @@ const Act=(()=>{
   function row(i){
     const n=who(i),line=i.type==="invite"?`mengundang Anda ke Live Room ${i.mode==="video"?"video":"suara"}`:(TXT[i.type]||"berinteraksi dengan Anda");
     const prev=i.type==="invite"?i.room:i.preview;
-    return `<button type="button" class="act-item${i.read?"":" un"}" data-act="${esc(i.src+":"+i.id)}"><span class="av">${avatarHTML({displayName:n,photoURL:photo(i)})}</span><span class="abody"><span class="aline"><b>${esc(n)}</b> ${esc(line)}</span>${prev?`<span class="aprev">${esc(prev)}</span>`:""}<span class="atime">${esc(fmtTime(i.at))}</span></span>${i.read?"":'<i class="udot" aria-label="Belum dibaca"></i>'}</button>`;
+    return `<button type="button" class="act-item${i.read?"":" un"}${manage&&sel.has(i.src+":"+i.id)?" sel":""}" data-act="${esc(i.src+":"+i.id)}"${manage?` aria-pressed="${sel.has(i.src+":"+i.id)}"`:""}>${manage?'<span class="ack" aria-hidden="true"></span>':""}<span class="av">${avatarHTML({displayName:n,photoURL:photo(i)})}</span><span class="abody"><span class="aline"><b>${esc(n)}</b> ${esc(line)}</span>${prev?`<span class="aprev">${esc(prev)}</span>`:""}<span class="atime">${esc(fmtTime(i.at))}</span></span>${i.read?"":'<i class="udot" aria-label="Belum dibaca"></i>'}</button>`;
   }
   function render(){
     const v=$("#v-act");if(!v)return;
@@ -3153,10 +3237,10 @@ const Act=(()=>{
     if(!loaded){v.innerHTML=SK.card(4);return}
     if(err&&!items.length&&!inv.length){v.innerHTML=emptyBlock(ERRI,"Aktivitas gagal dimuat",esc(errText(err)),'<div style="margin-top:14px"><button class="btn" data-actretry="1">Coba lagi</button></div>');return}
     const list=all();
-    if(!list.length){v.innerHTML=emptyBlock(BELL,"Belum ada aktivitas","Like, komentar, balasan, dan undangan akan muncul di sini.");return}
+    if(!list.length){manage=false;sel.clear();v.innerHTML=emptyBlock(BELL,"Belum ada aktivitas","Like, komentar, balasan, dan undangan akan muncul di sini.");return}
     list.forEach(i=>{if(i.src==="r")need(i.fromUid)});
-    v.innerHTML=`<div class="act-top"><h2 style="margin:0;font-size:21px;font-weight:700">Aktivitas</h2>${unreadCount()?'<button type="button" class="chip" data-actall="1">Tandai semua dibaca</button>':""}</div>`
-      +list.map(row).join("")+(hasMore?'<button type="button" class="chip" style="display:block;margin:4px auto 12px" data-actmore="1">Muat lainnya</button>':"");
+    v.innerHTML=`<div class="act-top"><h2 style="margin:0;font-size:21px;font-weight:700">Aktivitas</h2>${manage?'<span style="display:flex;gap:8px"><button type="button" class="chip" data-actpick="1">'+(sel.size===list.length?"Batal pilih":"Pilih semua")+'</button><button type="button" class="chip" data-actdone="1">Selesai</button></span>':'<span style="display:flex;gap:8px"><button type="button" class="chip" data-actmanage="1">Kelola</button>'+(unreadCount()?'<button type="button" class="chip" data-actall="1">Tandai semua dibaca</button>':"")+'</span>'}</div>`
+      +list.map(row).join("")+(manage?`<div class="act-bar"><button type="button" class="btn" data-actdel="1" ${sel.size&&!busy?"":"disabled"}>Hapus terpilih${sel.size?" ("+sel.size+")":""}</button><button type="button" class="btn alt" data-actread="1" ${sel.size&&!busy?"":"disabled"}>Tandai dibaca</button><button type="button" class="btn out" data-actclear="1" ${busy?"disabled":""}>Bersihkan semua</button></div>`:"")+(hasMore?'<button type="button" class="chip" style="display:block;margin:4px auto 12px" data-actmore="1">Muat lainnya</button>':"");
   }
   function startList(){
     if(unsubL){unsubL();unsubL=null}const g=gen,{F,db}=fb;
@@ -3185,7 +3269,7 @@ const Act=(()=>{
   function stop(){
     gen++;[unsubL,unsubB].forEach(u=>u&&u());unsubL=unsubB=null;
     if(unsubI){try{unsubI()}catch(e){}unsubI=null}
-    items=[];inv=[];badgeN=0;loaded=false;err=null;limit=30;hasMore=false;busy=false;fb=null;me=null;profs.clear();pend.clear();dropExtra();
+    items=[];inv=[];manage=false;sel.clear();badgeN=0;loaded=false;err=null;limit=30;hasMore=false;busy=false;fb=null;me=null;profs.clear();pend.clear();dropExtra();
     badge();const v=$("#v-act");if(v)v.innerHTML="";
   }
   function markOne(i){
@@ -3204,6 +3288,34 @@ const Act=(()=>{
       const un=inv.filter(x=>!x.read);
       if(un.length){const {R,rdb}=await getRT();await Promise.all(un.map(x=>R.update(R.ref(rdb,`userInvites/${me}/${x.id}`),{read:true})))}
     }catch(e){toast(errText(e))}finally{busy=false}
+  }
+  /* ---- STAGE 10B: kelola aktivitas (hanya milik sendiri; konten sumber TIDAK disentuh) ---- */
+  async function removeKeys(keys){
+    const {F,db}=fb,fi=keys.filter(k=>k[0]==="f").map(k=>k.slice(2)),ri=keys.filter(k=>k[0]==="r").map(k=>k.slice(2));
+    for(let i=0;i<fi.length;i+=400){const b=F.writeBatch(db);fi.slice(i,i+400).forEach(id=>b.delete(F.doc(db,"notifications",me,"items",id)));await b.commit()}
+    if(ri.length){const {R,rdb}=await getRT(),u={};ri.forEach(id=>{if(RID_RE.test(id))u[`userInvites/${me}/${id}`]=null});await R.update(R.ref(rdb),u)}
+  }
+  async function run(fn,okMsg){
+    if(busy||!fb)return;busy=true;render();
+    try{await fn();toast(okMsg)}catch(e){toast(e&&(e.code==="permission-denied"||e.code==="PERMISSION_DENIED")?"Ditolak server. Pasang Rules terbaru (lihat panduan).":errText(e))}
+    finally{busy=false;sel.clear();render()}
+  }
+  function delSel(){
+    const keys=[...sel];if(!keys.length||busy)return;
+    dialog("Hapus aktivitas terpilih?",`${keys.length} aktivitas akan dihapus dari daftar Anda. Postingan dan komentar asli tidak terpengaruh.`,{ok:"Hapus",cancel:"Batal",danger:true,onOk:()=>run(()=>removeKeys(keys),"Aktivitas dihapus")});
+  }
+  function readSel(){
+    const keys=[...sel],list=all().filter(x=>keys.includes(x.src+":"+x.id)&&!x.read);
+    if(!list.length){toast("Semua yang dipilih sudah dibaca");return}
+    run(async()=>{list.forEach(markOne)},"Ditandai dibaca");
+  }
+  function clearAll(){
+    if(busy)return;
+    dialog("Bersihkan semua aktivitas?","Semua aktivitas dan undangan di daftar Anda akan dihapus. Tindakan ini tidak menghapus postingan, komentar, atau komunitas.",{ok:"Bersihkan",cancel:"Batal",danger:true,onOk:()=>run(async()=>{
+      const {F,db}=fb,col=F.collection(db,"notifications",me,"items");
+      for(let k=0;k<25;k++){const s=await F.getDocs(F.query(col,F.limit(400)));if(s.empty)break;const b=F.writeBatch(db);s.docs.forEach(d=>b.delete(d.ref));await b.commit();if(s.size<400)break}
+      const {R,rdb}=await getRT();await R.remove(R.ref(rdb,`userInvites/${me}`));
+    },"Aktivitas dibersihkan")});
   }
   /* ---- membuka postingan dari Aktivitas (postingan di luar daftar dimuat satu dokumen + dipantau) ---- */
   function postFrom(d,cid){
@@ -3261,7 +3373,15 @@ const Act=(()=>{
     if(e.target.closest("[data-actretry]")){if(fb){err=null;loaded=false;render();startList()}return}
     if(e.target.closest("[data-actall]")){markAll();return}
     if(e.target.closest("[data-actmore]")){limit=Math.min(200,limit+30);if(fb)startList();return}
-    const b=e.target.closest("[data-act]");if(b)open(b.dataset.act);
+    if(e.target.closest("[data-actmanage]")){manage=true;sel.clear();render();return}
+    if(e.target.closest("[data-actdone]")){manage=false;sel.clear();render();return}
+    if(e.target.closest("[data-actpick]")){const a=all();if(sel.size===a.length)sel.clear();else a.forEach(x=>sel.add(x.src+":"+x.id));render();return}
+    if(e.target.closest("[data-actdel]")){delSel();return}
+    if(e.target.closest("[data-actread]")){readSel();return}
+    if(e.target.closest("[data-actclear]")){clearAll();return}
+    const b=e.target.closest("[data-act]");
+    if(b&&manage){const k=b.dataset.act;if(sel.has(k))sel.delete(k);else sel.add(k);render();return}
+    if(b)open(b.dataset.act);
   });
   return {start,stop,notify,dropExtra,extra:(id,cid)=>Extra.get((cid||"")+"/"+id)||null,sync:render};
 })();
