@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F5D900">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'">
 <title>Prampass Forum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +256,7 @@ textarea.fld{min-height:160px}
     <div class="logo">Prampass.</div>
     <button class="ibtn" id="bSearch" aria-label="Cari" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
     <button class="ibtn" id="bChat" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/><path d="M8.5 11h7M8.5 14h4"/></svg><span class="dot" id="chatDot" hidden></span></button>
-    <button class="ibtn" id="bNotif" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="notifDot">3</span></button>
+    <button class="ibtn" id="bNotif" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="notifDot" hidden></span></button>
     <button class="ibtn pri" id="bNew" aria-label="Buat postingan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
   <label class="search" id="sbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Cari diskusi, komunitas, atau anggota..." autocomplete="off"></label>
@@ -373,7 +374,7 @@ textarea.fld{min-height:160px}
   <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="mEdit">Edit Postingan</button><button role="menuitem" id="mDel" class="dng">Hapus Postingan</button></div>
   <nav id="nav">
     <button data-v="forum" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 12.5h5"/></svg>Forum</button>
-    <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot">3</span>Aktivitas</button>
+    <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Aktivitas</button>
     <button data-v="com"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 6"/></svg>Komunitas</button>
     <button data-v="pro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
   </nav>
@@ -769,7 +770,7 @@ const PEN='<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 
 const SUPA={url:"https://ychowmsgfvammroexqfp.supabase.co",key:"sb_publishable_f6Tom0vmqtlviHSFY6PJWQ_y7Ep-4zt",bucket:"post-images"};
 const SUPABASE_PUBLISHABLE_KEY=SUPA.key;   /* kunci publishable yang sama; bukan kunci baru */
 const UPLOAD_URL=`${SUPA.url}/functions/v1/upload-post-image`;
-const safeImg=u=>typeof u==="string"&&u.startsWith(`${SUPA.url}/storage/v1/object/public/${SUPA.bucket}/`);
+const safeImg=u=>typeof u==="string"&&u.length<=2048&&!u.includes("..")&&!/[\s<>"']/.test(u)&&u.startsWith(`${SUPA.url}/storage/v1/object/public/${SUPA.bucket}/`);
 let sbPromise=null;
 function getSB(){
   if(!sbPromise)sbPromise=(async()=>{
@@ -853,7 +854,7 @@ const ImageService={
     if(res.status===401)res=await send(true);          /* token kedaluwarsa: ambil token baru satu kali */
     const data=res.data;
     if(!res.ok||!data||data.success===false){
-      console.warn("Upload Edge Function gagal",res.status,data);
+      console.warn("Upload Edge Function gagal",res.status);
       const s=res.status;
       throw {code:s===401||s===403?"app/upload-auth":s===404?"app/upload-404":s===413?"app/img-size":s===415?"app/img-type":"app/upload-failed"};
     }
@@ -971,7 +972,7 @@ function startReply(cid){
 function cancelReply(){cm.reply=null;const b=$("#rpBar");if(b)b.hidden=true}
 async function sendComment(){
   if(cm.busy||!state.detailId)return;
-  const pid=state.detailId,dcid=state.detailCid,text=$("#cmText").value.trim(),box=$("#cmErr");
+  const pid=state.detailId,dcid=state.detailCid,text=cleanBio($("#cmText").value),box=$("#cmErr");
   let err="";
   if(!text)err="Komentar tidak boleh kosong.";
   else if(text.length>1000)err="Komentar maksimal 1000 karakter.";
@@ -1074,7 +1075,7 @@ function cancelCompose(){
 async function publish(){
   if(compose.posting)return;
   if(isEdit()&&!composeDirty()){toast("Tidak ada perubahan");leaveCompose();return}
-  const title=$("#nTitle").value.trim(),content=$("#nBody").value.trim();
+  const title=cleanName($("#nTitle").value),content=cleanBio($("#nBody").value);
   let err="";
   if(!compose.cat)err="Pilih kategori diskusi.";
   else if(!title)err="Judul wajib diisi.";
@@ -1235,15 +1236,15 @@ function actionsHTML(c){
 }
 function memberRow(m){
   const opts=roleOptions(state.myMember,m),rem=canRemove(state.myMember,m);
-  const sel=opts.length?`<select class="fld rsel" data-role-uid="${esc(m.uid)}" aria-label="Ubah peran">${[m.role,...opts.filter(r=>r!==m.role)].map(r=>`<option value="${r}" ${r===m.role?"selected":""}>${ROLE[r]}</option>`).join("")}</select>`:"";
-  return `<div class="cmi"><div class="av">${avatarHTML({displayName:m.displayName,photoURL:m.photoURL})}</div><div class="body"><div class="top"><span class="who">${esc(m.displayName)}${m.uid===state.uid?" (Anda)":""}</span><span class="tag">${ROLE[m.role]||"Member"}</span></div>${sel||rem?`<div class="cact" style="align-items:center">${sel}${rem?`<button class="lnk dng" data-ca="remove" data-uid="${esc(m.uid)}">Keluarkan</button>`:""}</div>`:""}</div></div>`;
+  const sel=opts.length?`<select class="fld rsel" data-role-uid="${esc(m.uid)}" aria-label="Ubah peran">${[m.role,...opts.filter(r=>r!==m.role)].map(r=>`<option value="${esc(r)}" ${r===m.role?"selected":""}>${esc(ROLE[r]||r)}</option>`).join("")}</select>`:"";
+  return `<div class="cmi"><div class="av">${avatarHTML({displayName:m.displayName,photoURL:m.photoURL})}</div><div class="body"><div class="top"><span class="who">${esc(m.displayName)}${m.uid===state.uid?" (Anda)":""}</span><span class="tag">${esc(ROLE[m.role]||"Member")}</span></div>${sel||rem?`<div class="cact" style="align-items:center">${sel}${rem?`<button class="lnk dng" data-ca="remove" data-uid="${esc(m.uid)}">Keluarkan</button>`:""}</div>`:""}</div></div>`;
 }
 function renderCD(){
   const c=state.community;
   if(state.cLoad||!c){$("#cdHead").innerHTML='<div class="sk"></div>';$("#cdTabs").innerHTML="";$("#cdBody").innerHTML="";return}
   const m=state.myMember;
   const ed=isAdm(m),edBtn=(k,l)=>ed?`<button type="button" class="edb" data-cimg="${k}" aria-label="${l}">${PEN}</button>`:"";
-  $("#cdHead").innerHTML=`<div class="cvw"><div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div>${edBtn("cover","Ubah cover komunitas")}</div><div class="cdh"><div class="avw"><div class="av">${cAv(c)}</div>${edBtn("icon","Ubah foto komunitas")}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${ROLE[m.role]}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
+  $("#cdHead").innerHTML=`<div class="cvw"><div class="ccover">${safeImg(c.coverURL)?`<img src="${esc(c.coverURL)}" alt="" data-hide="1" referrerpolicy="no-referrer">`:""}</div>${edBtn("cover","Ubah cover komunitas")}</div><div class="cdh"><div class="avw"><div class="av">${cAv(c)}</div>${edBtn("icon","Ubah foto komunitas")}</div><div class="body"><h3 class="dtitle" style="margin:0">${esc(c.name)}</h3></div></div><div style="margin:12px 0 8px"><span class="tag">${esc(c.category)}</span> <span class="tag alt">${c.visibility==="private"?"Privat":"Publik"}</span>${m?` <span class="tag alt">Peran Anda: ${esc(ROLE[m.role]||"Member")}</span>`:""}</div>${c.description?`<div class="dbody">${esc(c.description)}</div>`:""}<div class="note" style="text-align:left">${c.memberCount} anggota · dibuat oleh ${esc(c.ownerName)}</div>${actionsHTML(c)}`;
   const tabs=[["posts","Diskusi"],["members","Anggota ("+c.memberCount+")"]];
   const showReq=isAdm(m)&&c.visibility==="private";
   if(showReq)tabs.push(["requests","Permintaan"+(state.requests.length?" ("+state.requests.length+")":"")]);
@@ -1319,7 +1320,7 @@ function cancelCF(){
 }
 async function submitCF(){
   if(cf.posting)return;
-  const name=$("#cfName").value.trim(),desc=$("#cfDesc").value.trim(),box=$("#cfErr");
+  const name=cleanName($("#cfName").value),desc=cleanBio($("#cfDesc").value),box=$("#cfErr");
   let err="";
   if(!name)err="Nama komunitas wajib diisi.";
   else if(name.length>60)err="Nama komunitas maksimal 60 karakter.";
@@ -1446,7 +1447,7 @@ async function saveIE(){
 
 /* ===== 5. NAVIGASI ===== */
 const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
-Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Akan dibuat di tahap berikutnya.</div>`});
+Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Fitur ini belum tersedia di versi ini.</div>`});
 function go(v){
   state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew"||v==="pedit");
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
@@ -1601,7 +1602,7 @@ const ProfileService={
       else{
         data={uid:user.uid,
           displayName:(user.displayName||(user.email||"Pengguna").split("@")[0]).slice(0,80),
-          photoURL:/^https:\/\//.test(user.photoURL||"")?user.photoURL.slice(0,2048):null};
+          photoURL:okPhoto(user.photoURL)?user.photoURL.slice(0,2048):null};
         tx.set(pub,{...data,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
       }
       if(!b.exists())tx.set(prv,{uid:user.uid,email:user.email||"",createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
@@ -1639,8 +1640,10 @@ function showLogin(msg){
   const e=$("#loginErr");e.textContent=pendingErr;e.hidden=!pendingErr;pendingErr="";
 }
 const initial=u=>((u.displayName||u.email||"P").trim()[0]||"P").toUpperCase();
+/* Foto profil hanya dari host tepercaya (Google atau bucket Supabase kita): mencegah pelacakan lewat URL gambar eksternal. */
+const okPhoto=u=>typeof u==="string"&&u.length<=2048&&(/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|ggpht)\.com\//i.test(u)||safeImg(u));
 function avatarHTML(u){
-  const ok=typeof u.photoURL==="string"&&/^https:\/\//.test(u.photoURL);
+  const ok=okPhoto(u.photoURL);
   return ok?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer" data-i="${esc(initial(u))}">`:esc(initial(u));
 }
 document.addEventListener("error",e=>{
@@ -1835,7 +1838,7 @@ function enterApp(u,p,fb){
   setTimeout(()=>{ImageService.flush().catch(()=>{})},5000);   /* coba ulang pembersihan file yang tertunda (hanya file milik sendiri) */
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
   if(sessionUid===user.uid)return;
   Chat.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
@@ -1846,6 +1849,8 @@ async function onUser(fb,user){
     try{await fb.Au.signOut(fb.auth)}catch(_){showLogin()}
     return;
   }
+  /* Pengguna bisa keluar/berganti akun selagi profil dimuat: jangan masuk dengan sesi yang sudah usang. */
+  if(sessionUid!==user.uid||!fb.auth.currentUser||fb.auth.currentUser.uid!==user.uid)return;
   enterApp(user,prof,fb);
 }
 async function signIn(){
@@ -2380,7 +2385,7 @@ const Chat=(()=>{
   }
   function send(){
     const r=room;if(!r||r.err||!r.known)return;
-    const el=$("#crText"),text=el.value.trim();if(!text)return;
+    const el=$("#crText"),text=cleanBio(el.value);if(!text)return;
     if(text.length>CHAT_MAXLEN){toast(`Pesan maksimal ${CHAT_MAXLEN} karakter`);return}
     const id=ChatService.newMessageId(fb,r.cid);
     box(r.cid).set(id,{text,replyTo:r.reply,at:new Date(),failed:false});
