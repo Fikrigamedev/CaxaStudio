@@ -3312,7 +3312,7 @@ const Live=(()=>{
         if(iv!==true)return renderJoin({err:"Room ini hanya untuk pengguna yang diundang host.",title:"Tidak diundang"});
       }
       let count=0;
-      try{const ps=await R.get(R.ref(rdb,`rooms/${id}/participants`));count=ps.exists()?ps.numChildren():0}catch(e){console.warn("peserta",e)}
+      try{const ps=await R.get(R.ref(rdb,`rooms/${id}/participants`));count=ps.exists()?ps.numChildren():0}catch(e){console.warn("peserta",e);return renderJoin({err:"Gagal membaca daftar peserta ("+((e&&e.code)||(e&&e.message)||"?")+"). Jika PERMISSION_DENIED, pasang Realtime Database Rules terbaru.",title:"Gagal memuat room",retry:id})}
       if(!host&&count===0)return renderJoin({err:"Room belum memiliki peserta aktif. Minta host untuk memulainya.",title:"Room kosong"});
       if(count>=m.max)return renderJoin({err:`Room penuh (${m.max} peserta).`,title:"Room penuh"});
       cfg.mic=true;cfg.cam=m.mode==="video";
