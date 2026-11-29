@@ -248,6 +248,92 @@ textarea.fld{min-height:160px}
 .crreply .qt span{-webkit-line-clamp:1}
 .crreply:not([hidden])+.crcomp{border-top:0}
 .dlg .btn.dng{color:var(--danger);border-color:var(--danger)}
+/* ===== STAGE 9 ===== */
+.sec .row9{display:flex;align-items:center;gap:6px}
+.sec .row9 .ibtn.pri{margin:0;width:44px;height:44px}
+.act-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;margin-bottom:10px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);font:inherit;color:inherit;cursor:pointer}
+.act-item.un{box-shadow:var(--sh),inset 6px 0 0 var(--primary)}
+.act-item:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+.act-item .av{width:42px;height:42px;font-size:16px}
+.act-item .abody{flex:1;min-width:0}
+.act-item .aline{overflow-wrap:anywhere}
+.act-item .aprev{margin-top:4px;color:var(--text2);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.act-item .atime{margin-top:4px;font-size:12px;color:var(--text2)}
+.act-item .udot{width:10px;height:10px;border-radius:50%;background:var(--danger);flex:none;margin-top:6px}
+.act-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.act-top .chip{min-height:36px;font-size:13px}
+nav button{position:relative}
+nav .dot{top:2px;right:calc(50% - 22px)}
+/* Voice Note */
+.crcomp{position:relative}
+.crcomp:not(.typing) #crSend{display:none}
+.crcomp.typing #crMic{display:none}
+#crMic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:var(--primary);color:var(--on-primary);border:var(--bw) solid var(--border);box-shadow:2px 2px 0 var(--shadow);transition:transform .12s}
+#crMic.rec{background:var(--danger);color:#fff;transform:scale(1.18)}
+.crcomp.vn #crText,.crcomp.vn #crSend{display:none}
+.crcomp.vn.vfree #crMic{display:none}
+#vnBar{display:none;flex:1;min-width:0;align-items:center;gap:8px;min-height:48px}
+.crcomp.vn #vnBar{display:flex}
+.vndot{width:12px;height:12px;border-radius:50%;background:var(--danger);flex:none;animation:vnp 1s infinite}
+@keyframes vnp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.vndot{animation:none}}
+.vntime{font-variant-numeric:tabular-nums;min-width:38px}
+.vnwave{flex:1;min-width:0;height:32px}
+.vnhint{font-size:12px;color:var(--text2);white-space:nowrap}
+.vnhint.hot{color:var(--danger);font-weight:700}
+.vnlock{position:absolute;right:12px;bottom:70px;width:44px;padding:8px 0;display:none;flex-direction:column;align-items:center;gap:4px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-pill);box-shadow:var(--sh);font-size:11px;z-index:3}
+.vnlock.on{display:flex}.vnlock.hot{background:var(--primary)}
+.vnlock svg,#vnBar svg,.vnpl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vnBar .ibtn{width:44px;height:44px;flex:none}
+#vnBar .prog{flex:1;height:8px;background:var(--bg);border:var(--bw) solid var(--border);border-radius:var(--r-pill);overflow:hidden}
+#vnBar .prog i,.vnbar i{display:block;height:100%;width:0;background:var(--text)}
+.vn{display:flex;align-items:center;gap:10px;min-width:190px}
+.vnpl{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--text);border:var(--bw) solid var(--border)}
+.vnpl.dis{opacity:.5}
+.vnmid{flex:1;min-width:0}
+.vnbar{height:10px;background:rgba(0,0,0,.12);border:var(--bw) solid var(--border);border-radius:var(--r-pill);overflow:hidden;margin:6px 0 4px;touch-action:none}
+.vnt{font-size:12px;font-variant-numeric:tabular-nums}
+.vn.bad .vnt{color:var(--danger);font-weight:700}
+/* Live Room */
+.app.liveroom header,.app.liveroom nav,.app.liveroom .search{display:none}
+.app.liveroom main{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.app.liveroom #v-liveroom{display:flex;flex-direction:column;flex:1;min-height:0}
+.lrh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-bottom:var(--bw) solid var(--border)}
+.lrh .tt{flex:1;min-width:0}.lrh b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+.lrh small{color:var(--text2);font-size:12px}
+.lrinfo{padding:6px 14px;background:var(--primary);color:var(--on-primary);border-bottom:var(--bw) solid var(--border);font-size:12px;text-align:center}
+.lrinfo button{margin-left:8px;text-decoration:underline;background:none;border:0;font:inherit;color:inherit;font-weight:700}
+.lrgrid{flex:1;min-height:0;overflow-y:auto;padding:14px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.lrgrid.one{grid-template-columns:1fr}
+.lvt{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden;padding:8px}
+.video .lvt{aspect-ratio:3/4}
+.lvt.speaking{outline:4px solid var(--success);outline-offset:-4px}
+.lvt .av{width:72px;height:72px;font-size:28px}
+.lvt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+.lvt.hasvid video{display:block}.lvt.hasvid .av,.lvt.hasvid .lvs{display:none}
+.lvt.me video{transform:scaleX(-1)}
+.lvn{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;gap:6px;padding:3px 8px;background:var(--surface);color:var(--text);border:var(--bw) solid var(--border);border-radius:var(--r-pill);font-size:12px;font-weight:700}
+.lvn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvn svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.lvn .off{color:var(--danger)}
+.lvs{font-size:12px;color:var(--text2);margin-bottom:22px}
+.lrctl{display:flex;justify-content:center;gap:12px;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:var(--bw) solid var(--border)}
+.lrctl .ibtn{width:52px;height:52px;background:var(--surface);border:var(--bw) solid var(--border);box-shadow:2px 2px 0 var(--shadow)}
+.lrctl .ibtn.off{background:var(--danger);color:#fff}
+.lrctl .ibtn.leave{background:var(--danger);color:#fff}
+.lrctl svg,.lrh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lrsheet{position:absolute;inset:0;background:rgba(41,37,28,.55);display:none;align-items:flex-end;z-index:25}
+.lrsheet.on{display:flex}
+.lrsheet .in{width:100%;max-height:82%;overflow-y:auto;background:var(--surface);border-top:var(--bw) solid var(--border);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.lrsheet h3{margin:0 0 10px;font-size:17px}
+.lrp{display:flex;align-items:center;gap:10px;padding:6px 0}
+.lrp .av{width:38px;height:38px;font-size:15px}.lrp .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.lrp small{display:block;color:var(--text2)}
+.lrp .chip{min-height:34px;font-size:13px;padding:0 12px}
+.lrbox{padding:14px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh);margin:10px 0}
+.lrbox h3{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}.lrbox p{margin:0 0 8px;color:var(--text2);overflow-wrap:anywhere}
+.lrmedia{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.act-item .aline,.act-item .atime{display:block}
 </style>
 </head>
 <body>
@@ -271,7 +357,7 @@ textarea.fld{min-height:160px}
     </section>
     <section class="view" id="v-act"></section>
     <section class="view" id="v-com">
-      <div class="sec"><h2>Komunitas</h2><button class="chip on" id="cNew" data-cnew="1">Buat Komunitas</button></div>
+      <div class="sec"><h2>Komunitas</h2><div class="row9"><button type="button" class="ibtn pri" id="cLive" aria-label="Buat Live Room (suara atau video)"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="chip on" id="cNew" data-cnew="1">Buat Komunitas</button></div></div>
       <input class="fld" id="cQ" type="search" placeholder="Cari komunitas..." aria-label="Cari komunitas" autocomplete="off">
       <div class="chips" id="cSort"></div>
       <div class="chips" id="cCats"></div>
@@ -367,14 +453,42 @@ textarea.fld{min-height:160px}
       <div class="crnet" id="crNet" role="status" hidden></div>
       <div class="crwrap"><div class="crmsgs" id="crMsgs" role="log" aria-label="Pesan"></div><button type="button" class="chip on crdown" id="crDown" hidden>Pesan baru ↓</button></div>
       <div class="crreply" id="crReply" hidden><button type="button" class="qt" id="crReplyGo"><b id="crReplyName"></b><span id="crReplyText"></span></button><button type="button" class="ibtn" id="crReplyX" aria-label="Batal balas"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div class="crcomp"><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
+      <div class="crcomp"><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><div class="vnlock" id="vnLock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></div><div id="vnBar" role="group" aria-label="Perekam pesan suara"></div><button type="button" class="ibtn" id="crMic" aria-label="Tahan untuk merekam pesan suara"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
+    </section>
+    <section class="view" id="v-livenew">
+      <div class="subhead"><button class="ibtn" id="lvBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Buat Live Room</h2></div>
+      <label class="lbl" for="lvName">Nama room</label>
+      <input class="fld" id="lvName" maxlength="60" autocomplete="off" placeholder="Nama room">
+      <div class="cnt" id="lvNc">0/60</div>
+      <label class="lbl" for="lvDesc">Topik (opsional)</label>
+      <textarea class="fld" id="lvDesc" maxlength="200" rows="3" style="min-height:90px" placeholder="Apa yang akan dibahas?"></textarea>
+      <span class="lbl" id="lvModeL">Mode room</span>
+      <div class="chips wrap" id="lvMode" role="group" aria-labelledby="lvModeL"></div>
+      <span class="lbl" id="lvAccL">Akses</span>
+      <div class="chips wrap" id="lvAccess" role="group" aria-labelledby="lvAccL"></div>
+      <div class="cnt" id="lvMax" style="text-align:left"></div>
+      <div class="cnt" style="text-align:left">Suara dan video tersambung langsung antar perangkat (WebRTC). Pada jaringan tertentu koneksi bisa gagal karena belum ada server relay (TURN).</div>
+      <p class="errbox" id="lvErr" role="alert" hidden></p>
+      <div class="acts" style="margin-top:16px"><button class="btn" id="lvCreate">Mulai Room</button><button class="btn alt" id="lvCancel">Batal</button></div>
+    </section>
+    <section class="view" id="v-livejoin">
+      <div class="subhead"><button class="ibtn" id="ljBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Live Room</h2></div>
+      <div id="ljBody"></div>
+    </section>
+    <section class="view" id="v-liveroom">
+      <div class="lrh"><div class="tt"><b id="lrTitle"></b><small id="lrSub"></small></div></div>
+      <div class="lrinfo" id="lrInfo" role="status" hidden></div>
+      <div class="lrgrid" id="lrGrid"></div>
+      <div class="lrmedia" id="lrMedia" aria-hidden="true"></div>
+      <div class="lrctl" id="lrCtl"></div>
+      <div class="lrsheet" id="lrSheet"><div class="in" id="lrSheetIn" role="dialog" aria-modal="true" aria-label="Peserta dan undangan"></div></div>
     </section>
   </main>
 
   <div class="menu" id="menu" role="menu" hidden><button role="menuitem" id="mEdit">Edit Postingan</button><button role="menuitem" id="mDel" class="dng">Hapus Postingan</button></div>
   <nav id="nav">
     <button data-v="forum" class="on" aria-current="page"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/><path d="M8 9h8M8 12.5h5"/></svg>Forum</button>
-    <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Aktivitas</button>
+    <button data-v="act"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="actDot" hidden></span>Aktivitas</button>
     <button data-v="com"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 6"/></svg>Komunitas</button>
     <button data-v="pro"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil</button>
   </nav>
@@ -931,7 +1045,7 @@ function startDetail(fb){
 }
 function syncDetail(){
   if(state.view==="detail"&&state.detailId&&FB)startDetail(FB);
-  if(state.view!=="detail"&&state.view!=="new")stopDetail();
+  if(state.view!=="detail"&&state.view!=="new"){stopDetail();Act.dropExtra()}
 }
 
 /* Like */
@@ -939,7 +1053,7 @@ let likeBusy=false;
 async function onLike(){
   if(likeBusy||!state.detailId)return;
   likeBusy=true;const b=$("#likeBtn");if(b)b.disabled=true;
-  try{const fb=await getFB();await DataService.toggleLike(fb,state.detailId,state.detailCid)}
+  try{const fb=await getFB(),p0=curPost(),lr=await DataService.toggleLike(fb,state.detailId,state.detailCid);if(lr===true&&p0)Act.notify("like",{toUid:p0.authorUid,postId:p0.id,cid:state.detailCid,preview:p0.title})}
   catch(x){toast(errText(x))}
   finally{likeBusy=false;const p=curPost();if(p)renderDetail(p)}
 }
@@ -982,7 +1096,12 @@ async function sendComment(){
   try{
     const fb=await getFB();
     if(!cm.id)cm.id=DataService.newCommentId(fb,pid,dcid);
-    await DataService.addComment(fb,pid,{content:text,parentId:cm.reply&&cm.reply.parentId,replyToId:cm.reply&&cm.reply.replyToId,cid:dcid},cm.id);
+    const cmid=cm.id,rep0=cm.reply,rr=await DataService.addComment(fb,pid,{content:text,parentId:cm.reply&&cm.reply.parentId,replyToId:cm.reply&&cm.reply.replyToId,cid:dcid},cmid);
+    if(rr!=="exists"){
+      const p0=findPost(pid,dcid),tid=rep0?(rep0.replyToId||rep0.parentId):null,tc=tid?state.comments.find(x=>x.id===tid):null;
+      if(rep0&&tc)Act.notify("reply",{toUid:tc.authorUid,postId:pid,cid:dcid,commentId:cmid,preview:text});
+      else if(!rep0&&p0)Act.notify("comment",{toUid:p0.authorUid,postId:pid,cid:dcid,commentId:cmid,preview:text});
+    }
     cm.id=null;$("#cmText").value="";cancelReply();
   }catch(x){
     const unsure=!(x&&(x.pre||DEFINITE.has(x.code)));
@@ -1137,7 +1256,7 @@ const ROLE={owner:"Owner",admin:"Admin",moderator:"Moderator",member:"Member"};
 const isMod=m=>!!m&&["owner","admin","moderator"].includes(m.role);
 const isAdm=m=>!!m&&["owner","admin"].includes(m.role);
 const canReadC=()=>!!state.community&&(state.community.visibility==="public"||!!state.myMember);
-const findPost=(id,cid)=>(cid?state.cposts:state.posts).find(x=>x.id===id);
+const findPost=(id,cid)=>(cid?state.cposts:state.posts).find(x=>x.id===id)||Act.extra(id,cid||null);
 /* Matriks izin (cermin Firestore Rules; Rules tetap penentu akhir) */
 function roleOptions(actor,t){
   if(!actor||t.uid===state.uid||t.role==="owner")return [];
@@ -1263,8 +1382,8 @@ async function cAct(a,el){
   if(cBusy)return;const cid=state.cid;if(!cid)return;
   const run=async(fn,okMsg)=>{cBusy=true;try{const fb=await getFB();await fn(fb);if(okMsg)toast(okMsg)}catch(x){toast(errText(x))}finally{cBusy=false}};
   const uid=el&&el.dataset.uid;
-  if(a==="join")return run(fb=>DataService.joinCommunity(fb,cid),"Anda bergabung");
-  if(a==="request")return run(fb=>DataService.requestJoin(fb,cid),"Permintaan terkirim");
+  if(a==="join")return run(async fb=>{const r=await DataService.joinCommunity(fb,cid);if(r==="joined"&&state.community)Act.notify("c_join",{toUid:state.community.ownerUid,cid,preview:state.community.name})},"Anda bergabung");
+  if(a==="request")return run(async fb=>{const r=await DataService.requestJoin(fb,cid);if(r==="requested"&&state.community)Act.notify("c_request",{toUid:state.community.ownerUid,cid,preview:state.community.name})},"Permintaan terkirim");
   if(a==="cancelreq")return run(fb=>DataService.cancelRequest(fb,cid,state.uid),"Permintaan dibatalkan");
   if(a==="newpost")return openCompose(cid);
   if(a==="edit")return openCF(true);
@@ -1446,15 +1565,16 @@ async function saveIE(){
 }
 
 /* ===== 5. NAVIGASI ===== */
-const EMPTY={act:["Aktivitas","Notifikasi like, komentar, dan undangan akan muncul di sini."],pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
+const EMPTY={pro:["Profil","Foto, bio, dan postingan Anda akan muncul di sini."]};
 Object.keys(EMPTY).forEach(k=>{$("#v-"+k).innerHTML=`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>${EMPTY[k][0]} belum tersedia</b>${EMPTY[k][1]}<br>Fitur ini belum tersedia di versi ini.</div>`});
 function go(v){
-  state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew"||v==="pedit");
+  state.view=v;$("#app").classList.toggle("compose",v==="new"||v==="cnew"||v==="pedit"||v==="livenew");$("#app").classList.toggle("liveroom",v==="liveroom");
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
-  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"?"com":(v==="pedit"||v==="pset"?"pro":v));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelectorAll("#nav button").forEach(b=>{const on=b.dataset.v===(v==="cdetail"||v==="cnew"||v==="livenew"||v==="livejoin"||v==="liveroom"?"com":(v==="pedit"||v==="pset"?"pro":v));b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#main").scrollTop=0;
   syncDetail();syncCommunity();Chat.sync();
   if(v==="pro")Prof.refreshCount();
+  if(v==="act")Act.sync();
 }
 function setSearch(open){
   const s=$("#sbar");s.classList.toggle("on",open);$("#bSearch").setAttribute("aria-expanded",String(open));
@@ -1834,13 +1954,13 @@ function enterApp(u,p,fb){
   $("#greet").textContent="Halo, "+first+"!";
   renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
-  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);
+  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);setTimeout(()=>Live.handleHash(),0);
   setTimeout(()=>{ImageService.flush().catch(()=>{})},5000);   /* coba ulang pembersihan file yang tertunda (hanya file milik sendiri) */
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();Act.stop();Live.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
   if(sessionUid===user.uid)return;
-  Chat.stop();stopFeed();stopDetail();stopCList();stopCCtx();
+  Chat.stop();Act.stop();Live.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
@@ -1867,7 +1987,7 @@ async function signIn(){
   }catch(e){showLogin(errText(e))}
 }
 async function logout(){
-  try{const fb=await getFB();await Chat.offline();await fb.Au.signOut(fb.auth);go("forum");$("#q").value="";setSearch(false)}
+  try{const fb=await getFB();await Live.hardLeave();await Chat.offline();await fb.Au.signOut(fb.auth);go("forum");$("#q").value="";setSearch(false)}
   catch(e){Chat.resume();toast("Gagal keluar. Coba lagi.")}
 }
 $("#bGoogle").addEventListener("click",signIn);
@@ -1880,6 +2000,68 @@ async function initAuth(){
     fb.Au.getRedirectResult(fb.auth).catch(e=>{pendingErr=errText(e);if(!sessionUid)showLogin()});
   }catch(e){showLogin(errText(e))}
 }
+
+/* ===== STAGE 9B: VOICE NOTE — layanan (Supabase Edge Function terpisah: upload-voice-note) ===== */
+const VN_LABEL="Pesan suara",VN_MAX_S=300,VN_MAX_B=5*1024*1024,VN_BUCKET="voice-notes";
+const VN_MIMES=["audio/webm","audio/ogg","audio/mp4","audio/mpeg"];
+const VOICE_UPLOAD_URL=`${SUPA.url}/functions/v1/upload-voice-note`;
+const safeVoice=u=>typeof u==="string"&&u.length<=2048&&!u.includes("..")&&!/[\s<>"']/.test(u)&&u.startsWith(`${SUPA.url}/storage/v1/object/public/${VN_BUCKET}/`);
+const fmtDur=s=>{s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+Object.assign(MSG,{
+  "app/vn-type":"Format audio perangkat ini tidak didukung (harus WebM, OGG, MP4/M4A, atau MP3).",
+  "app/vn-empty":"Rekaman kosong.",
+  "app/vn-size":"Rekaman terlalu besar (maksimal 5 MB).",
+  "app/vn-auth":"Upload suara ditolak: sesi login tidak valid. Keluar lalu masuk lagi.",
+  "app/vn-404":"Fungsi upload-voice-note belum di-deploy di Supabase (lihat panduan).",
+  "app/vn-network":"Upload suara gagal: tidak ada koneksi ke server. Periksa jaringan lalu coba lagi.",
+  "app/vn-timeout":"Upload suara terlalu lama. Periksa koneksi lalu coba lagi.",
+  "app/vn-failed":"Upload suara gagal di server. Coba lagi.",
+  "app/vn-bad-response":"Respons server upload suara tidak valid. Rekaman tidak dikirim."
+});
+const VoiceService={
+  baseMime(m){return String(m||"").split(";")[0].trim().toLowerCase()},
+  /* Kontrak Edge Function: POST multipart {file, duration} -> {success:true,audioUrl,audioPath,uid}. Progres nyata (XHR). */
+  async upload(fb,blob,mime,dur,onProgress){
+    const u=fb.auth.currentUser;if(!u)throw {code:"app/no-user"};
+    const bm=this.baseMime(mime);
+    if(!VN_MIMES.includes(bm))throw {code:"app/vn-type"};
+    if(!blob||!blob.size)throw {code:"app/vn-empty"};
+    if(blob.size>VN_MAX_B)throw {code:"app/vn-size"};
+    const ext=bm==="audio/webm"?"webm":bm==="audio/ogg"?"ogg":bm==="audio/mp4"?"m4a":"mp3";
+    const send=async force=>{
+      let token;
+      try{token=await u.getIdToken(force)}
+      catch(e){throw {code:e&&e.code==="auth/network-request-failed"?"app/vn-network":"app/vn-auth"}}
+      const fd=new FormData();fd.append("file",blob,`voice.${ext}`);fd.append("duration",String(Math.round(dur||0)));
+      return new Promise((resolve,reject)=>{
+        const x=new XMLHttpRequest();x.open("POST",VOICE_UPLOAD_URL);
+        x.setRequestHeader("Authorization","Bearer "+token);x.setRequestHeader("apikey",SUPABASE_PUBLISHABLE_KEY);
+        x.timeout=90000;
+        if(x.upload)x.upload.onprogress=ev=>{if(onProgress)onProgress(ev.lengthComputable&&ev.total?Math.min(99,Math.floor(ev.loaded/ev.total*100)):null)};
+        x.onload=()=>{let d=null;try{d=JSON.parse(x.responseText)}catch(e){}resolve({status:x.status,ok:x.status>=200&&x.status<300,data:d})};
+        x.onerror=()=>reject({code:"app/vn-network"});
+        x.ontimeout=()=>reject({code:"app/vn-timeout"});
+        x.send(fd);
+      });
+    };
+    let res=await send(false);
+    if(res.status===401)res=await send(true);
+    const data=res.data;
+    if(!res.ok||!data||data.success===false){
+      const s=res.status;console.warn("Upload suara gagal",s);
+      throw {code:s===401||s===403?"app/vn-auth":s===404?"app/vn-404":s===413?"app/vn-size":s===415?"app/vn-type":"app/vn-failed"};
+    }
+    const url=data.audioUrl,path=data.audioPath;
+    if(data.success!==true||!safeVoice(url)||typeof path!=="string"||path.length>300||!path.startsWith(u.uid+"/")||path.includes("..")||(data.uid&&data.uid!==u.uid))throw {code:"app/vn-bad-response"};
+    if(onProgress)onProgress(100);
+    return {url,path};
+  },
+  /* Hanya file milik sendiri; dipanggil setelah pesan dihapus untuk semua. Gagal = diabaikan (file yatim, tidak berbahaya). */
+  async discard(path){
+    if(typeof path!=="string"||!state.uid||!path.startsWith(state.uid+"/")||path.includes("..")||path.length>300)return;
+    try{const sb=await getSB();await sb.storage.from(VN_BUCKET).remove([path])}catch(e){console.warn("hapus audio",e)}
+  }
+};
 
 /* ===== TAHAP 5: CHAT — LAYANAN DATA =====
    Firestore: conversations/{uidKecil_uidBesar} + subkoleksi messages. */
@@ -1901,8 +2083,9 @@ function chatMapConv(id,x,me){
 function chatMapMsg(d){
   const x=d.data({serverTimestamps:"estimate"});
   if(!x||typeof x.text!=="string"||typeof x.senderUid!=="string"||!x.createdAt||!x.createdAt.toDate)return null;
-  const q=x.replyTo,deleted=x.deleted===true;
-  return {id:d.id,senderUid:x.senderUid,text:deleted?"":x.text,deleted,
+  const q=x.replyTo,deleted=x.deleted===true,a=x.audio;
+  const audio=!deleted&&a&&typeof a==="object"&&safeVoice(a.url)&&Number.isFinite(a.dur)?{url:a.url,path:typeof a.path==="string"?a.path:"",dur:Math.max(0,Math.round(a.dur)),mime:typeof a.mime==="string"?a.mime:"",size:Number(a.size)||0}:null;
+  return {id:d.id,senderUid:x.senderUid,text:deleted?"":x.text,deleted,audio,
     replyTo:q&&typeof q.id==="string"&&typeof q.senderUid==="string"?{id:q.id,senderUid:q.senderUid}:null,
     ts:x.createdAt,pending:d.metadata.hasPendingWrites};
 }
@@ -1973,6 +2156,13 @@ const ChatService={
       lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
     return b.commit();
   },
+  sendVoice(fb,cid,me,peer,mid,up,dur,mime,size,replyTo){
+    const {F,db}=fb,b=F.writeBatch(db),data={senderUid:me,text:VN_LABEL,createdAt:F.serverTimestamp(),audio:{url:up.url,path:up.path,dur:Math.round(dur),mime:VoiceService.baseMime(mime),size}};
+    if(replyTo)data.replyTo={id:replyTo.id,senderUid:replyTo.senderUid};
+    b.set(F.doc(this._msgs(fb,cid),mid),data);
+    b.update(this._conv(fb,cid),{lastMessage:{id:mid,text:VN_LABEL,senderUid:me,createdAt:F.serverTimestamp()},lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
+    return b.commit();
+  },
   async messageSaved(fb,cid,mid){return (await fb.F.getDocFromServer(fb.F.doc(this._msgs(fb,cid),mid))).exists()},
   async getMessage(fb,cid,mid){const s=await fb.F.getDoc(fb.F.doc(this._msgs(fb,cid),mid));return s.exists()?chatMapMsg(s):null},
   /* Penghapusan terbaru, termasuk untuk pesan lama di luar jendela realtime. */
@@ -1983,15 +2173,17 @@ const ChatService={
   /* Hapus untuk semua: isi dikosongkan (dokumen tetap ada agar balasan tetap valid). */
   deleteForAll(fb,cid,me,mid){
     const {F,db}=fb,mref=F.doc(this._msgs(fb,cid),mid),cref=this._conv(fb,cid);
+    let ap=null;
     return F.runTransaction(db,async tx=>{
       const m=await tx.get(mref),c=await tx.get(cref);
       if(!m.exists())throw {code:"app/chat-no-msg"};
       if(m.data().senderUid!==me)throw {code:"permission-denied"};
       if(m.data().deleted===true)return;
+      ap=m.data().audio&&m.data().audio.path||null;
       tx.update(mref,{text:"",deleted:true,deletedAt:F.serverTimestamp()});
       const l=c.exists()&&c.data().lastMessage;
       if(l&&l.id===mid)tx.update(cref,{lastMessage:{id:l.id,text:"",senderUid:l.senderUid,createdAt:l.createdAt,deleted:true}});
-    });
+    }).then(r=>{if(ap)VoiceService.discard(ap);return r});
   },
   /* Hapus untuk saya: daftar ID pribadi di chat_hidden/{uid}/chats/{cid}. */
   listenHidden(fb,me,onData,onErr){
@@ -2042,6 +2234,214 @@ const DEL_MINE="Pesan ini telah dihapus oleh Anda",DEL_PEER="Pesan ini telah dih
 const SWIPE_MIN=56,SWIPE_MAX=80,PRESS_MS=500;
 const RPI='<svg class="rpi" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 17-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2"/></svg>';
 const BUBI='<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>';
+
+/* ===== STAGE 9B: VOICE NOTE — pemutar pesan & perekam ===== */
+const VNPlay=(()=>{
+  let a=null,cur=null,raf=0;const bad=new Set();
+  const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
+  function refresh(){
+    document.querySelectorAll("#crMsgs .vn[data-vn]").forEach(x=>{
+      const id=x.dataset.vn,on=id===cur,pl=on&&!!a&&!a.paused,b=x.querySelector(".vnpl"),f=x.querySelector(".vnbar i"),t=x.querySelector(".vnt"),d=Number(x.dataset.dur)||0;
+      if(b){const ph=pl?"pause":"play";if(b.dataset.ph!==ph){b.innerHTML=pl?PAUSE:PLAY;b.dataset.ph=ph;b.setAttribute("aria-label",pl?"Jeda":"Putar pesan suara")}}
+      if(f)f.style.width=on&&a&&d?Math.min(100,a.currentTime/d*100)+"%":"0";
+      if(t&&!x.classList.contains("bad"))t.textContent=on&&a&&(pl||a.currentTime>0)?fmtDur(a.currentTime)+" / "+fmtDur(d):fmtDur(d);
+    });
+  }
+  function loop(){cancelAnimationFrame(raf);refresh();if(a&&!a.paused)raf=requestAnimationFrame(loop)}
+  function stop(){
+    cancelAnimationFrame(raf);
+    if(a){a.onplay=a.onpause=a.onended=a.onerror=null;try{a.pause()}catch(e){}a.removeAttribute("src");try{a.load()}catch(e){}a=null}
+    cur=null;refresh();
+  }
+  function toggle(id,url){
+    if(cur===id&&a){if(a.paused)a.play().catch(()=>{});else a.pause();return}
+    stop();if(!safeVoice(url))return;bad.delete(id);cur=id;
+    const el=a=new Audio();el.preload="auto";
+    el.onplay=loop;el.onpause=loop;
+    el.onended=()=>{cur=null;a=null;refresh()};
+    el.onerror=()=>{bad.add(id);cur=null;a=null;toast("Audio gagal dimuat. Periksa koneksi lalu ketuk lagi.");const x=document.querySelector(`#crMsgs .vn[data-vn="${CSS.escape(id)}"]`);if(x){x.classList.add("bad");const t=x.querySelector(".vnt");if(t)t.textContent="Gagal dimuat · ketuk untuk coba lagi"}refresh()};
+    el.src=url;
+    el.play().catch(e=>{if(e&&e.name==="NotAllowedError")toast("Ketuk tombol putar sekali lagi")});
+  }
+  function seek(id,ratio){
+    if(cur!==id||!a)return;const x=document.querySelector(`#crMsgs .vn[data-vn="${CSS.escape(id)}"]`),d=x?Number(x.dataset.dur)||0:0;
+    if(!d)return;try{a.currentTime=Math.max(0,Math.min(1,ratio))*d}catch(e){}refresh();
+  }
+  return {toggle,stop,seek,refresh,isBad:id=>bad.has(id),PLAY};
+})();
+
+const VN=(()=>{
+  const HOLD=250,LOCK_PX=64,CANCEL_PX=96;
+  let st="idle",stream=null,rec=null,chunks=[],mime="",t0=0,tick=0,actx=null,an=null,raf=0,levels=[],seq=0,holdT=0,pid=null,sx=0,sy=0,released=false;
+  let blob=null,dur=0,purl=null,pa=null,praf=0;
+  const mic=()=>$("#crMic"),comp=()=>document.querySelector(".crcomp"),bar=()=>$("#vnBar");
+  const I={
+    trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    stop:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+    play:VNPlay.PLAY,
+    pause:'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>',
+    send:'<svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg>'
+  };
+  const elapsed=()=>Math.floor((Date.now()-t0)/1000);
+  const supported=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+  const haptic=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
+  function micErr(e){
+    const n=e&&e.name;
+    if(n==="NotAllowedError"||n==="PermissionDeniedError")return "Izin mikrofon ditolak. Aktifkan izin mikrofon untuk situs ini di pengaturan browser.";
+    if(n==="NotFoundError"||n==="DevicesNotFoundError")return "Perangkat ini tidak memiliki mikrofon.";
+    if(n==="NotReadableError"||n==="TrackStartError")return "Mikrofon sedang dipakai aplikasi lain.";
+    if(n==="SecurityError")return "Perekaman butuh koneksi aman (HTTPS).";
+    return "Mikrofon tidak dapat digunakan.";
+  }
+  const pickMime=()=>["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
+
+  function render(){
+    const c=comp();if(!c)return;
+    c.classList.toggle("vn",st!=="idle");
+    c.classList.toggle("vfree",st==="locked"||st==="preview");
+    mic().classList.toggle("rec",st==="hold");
+    $("#vnLock").classList.toggle("on",st==="hold");
+    const b=bar();
+    if(st==="idle"){b.innerHTML="";return}
+    if(st==="starting"){b.innerHTML='<span class="vnhint">Meminta izin mikrofon…</span>';return}
+    if(st==="hold"){b.innerHTML=`<span class="vndot"></span><b class="vntime" id="vnTime">0:00</b><canvas class="vnwave" id="vnWave" width="160" height="32" aria-hidden="true"></canvas><span class="vnhint" id="vnHint">‹ Geser untuk batal</span>`;return}
+    if(st==="locked"){b.innerHTML=`<button type="button" class="ibtn" data-vn="cancel" aria-label="Batalkan rekaman">${I.trash}</button><span class="vndot"></span><b class="vntime" id="vnTime">${fmtDur(elapsed())}</b><canvas class="vnwave" id="vnWave" width="160" height="32" aria-hidden="true"></canvas><button type="button" class="ibtn pri" data-vn="stop" aria-label="Hentikan rekaman">${I.stop}</button>`;return}
+    if(st==="preview"){b.innerHTML=`<button type="button" class="ibtn" data-vn="del" aria-label="Hapus rekaman">${I.trash}</button><button type="button" class="ibtn" data-vn="play" id="vnPlay" aria-label="Putar pratinjau">${I.play}</button><div class="prog"><i id="vnProg"></i></div><span class="vntime" id="vnPT">${fmtDur(dur)}</span><button type="button" class="ibtn pri" data-vn="send" aria-label="Kirim pesan suara">${I.send}</button>`;return}
+  }
+  /* Mikrofon HARUS dilepas di semua jalur keluar. */
+  function cleanup(){
+    clearInterval(tick);tick=0;cancelAnimationFrame(raf);raf=0;
+    if(stream){stream.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});stream=null}
+    if(actx){try{actx.close()}catch(e){}actx=null;an=null}
+    rec=null;
+  }
+  function dropPreview(){
+    cancelAnimationFrame(praf);
+    if(pa){pa.onplay=pa.onpause=pa.onended=pa.onerror=null;try{pa.pause()}catch(e){}pa.removeAttribute("src");pa=null}
+    if(purl){URL.revokeObjectURL(purl);purl=null}
+    blob=null;dur=0;
+  }
+  function discard(){
+    seq++;clearTimeout(holdT);holdT=0;pid=null;
+    if(rec){rec.ondataavailable=rec.onstop=rec.onerror=null;try{if(rec.state!=="inactive")rec.stop()}catch(e){}}
+    cleanup();chunks=[];dropPreview();st="idle";released=false;render();
+  }
+  async function begin(){
+    if(st!=="idle")return;
+    if(!Chat.canVoice()){toast("Percakapan belum siap. Coba sebentar lagi.");return}
+    if(!window.isSecureContext){toast("Perekaman butuh koneksi aman (HTTPS).");return}
+    if(!supported()){toast("Browser ini tidak mendukung perekaman suara.");return}
+    const my=++seq;st="starting";render();
+    let s;
+    try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+    catch(e){if(my===seq){st="idle";render()}toast(micErr(e));return}
+    if(my!==seq||st!=="starting"){s.getTracks().forEach(t=>t.stop());return}   /* dibatalkan selagi dialog izin terbuka */
+    let r;mime=pickMime();
+    try{r=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000})}
+    catch(e){s.getTracks().forEach(t=>t.stop());st="idle";render();toast("Perekaman tidak dapat dimulai di perangkat ini.");return}
+    stream=s;rec=r;chunks=[];
+    r.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+    r.onerror=()=>{discard();toast("Perekaman gagal. Coba lagi.")};
+    r.onstop=()=>onStopped(my);
+    s.getAudioTracks().forEach(t=>{t.onended=()=>{if(st==="hold"||st==="locked")finish()}});
+    try{r.start(1000)}catch(e){cleanup();st="idle";render();toast("Perekaman tidak dapat dimulai.");return}
+    t0=Date.now();
+    st=released?"locked":"hold";      /* jari sudah dilepas saat dialog izin: lanjut sebagai rekaman terkunci */
+    render();startMeter();
+    tick=setInterval(()=>{const e=elapsed(),el=$("#vnTime");if(el)el.textContent=fmtDur(e);if(e>=VN_MAX_S){finish();toast("Batas rekaman 5 menit tercapai")}},250);
+  }
+  function finish(){
+    if(!rec||(st!=="hold"&&st!=="locked"))return;
+    const r=rec;st="stopping";clearInterval(tick);tick=0;
+    try{r.stop()}catch(e){discard()}
+  }
+  function onStopped(my){
+    if(my!==seq||st!=="stopping")return;
+    const ms=Date.now()-t0,m=(rec&&rec.mimeType)||mime||"audio/webm";
+    cleanup();
+    const b=new Blob(chunks,{type:m});chunks=[];
+    if(ms<800){discard();toast("Rekaman terlalu singkat");return}
+    if(!b.size){discard();toast("Rekaman kosong. Coba lagi.");return}
+    if(!VN_MIMES.includes(VoiceService.baseMime(m))){discard();toast("Format rekaman perangkat ini tidak didukung.");return}
+    if(b.size>VN_MAX_B){discard();toast("Rekaman terlalu besar (maksimal 5 MB).");return}
+    blob=b;dur=Math.max(1,Math.round(ms/1000));purl=URL.createObjectURL(b);st="preview";render();
+  }
+  /* Visualisasi: amplitudo NYATA dari AnalyserNode (bukan animasi palsu). Jika AudioContext gagal, tidak ada gelombang. */
+  function startMeter(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      actx=new AC();if(actx.state==="suspended")actx.resume().catch(()=>{});
+      const src=actx.createMediaStreamSource(stream);an=actx.createAnalyser();an.fftSize=512;src.connect(an);
+      const buf=new Uint8Array(an.fftSize);levels=[];let last=0;
+      const draw=ts=>{
+        raf=requestAnimationFrame(draw);
+        if(!an||ts-last<60)return;last=ts;
+        an.getByteTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;s+=v*v}
+        levels.push(Math.min(1,Math.sqrt(s/buf.length)*3));if(levels.length>40)levels.shift();
+        const cv=$("#vnWave");if(!cv)return;const g=cv.getContext("2d"),w=cv.width,h=cv.height;
+        g.clearRect(0,0,w,h);g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text").trim()||"#29251C";
+        levels.forEach((l,i)=>{const bh=Math.max(3,l*h);g.fillRect(w-(levels.length-i)*4,(h-bh)/2,3,bh)});
+      };
+      raf=requestAnimationFrame(draw);
+    }catch(e){console.warn("meter",e)}
+  }
+  function playPrev(){
+    if(!purl)return;
+    if(pa&&!pa.paused){pa.pause();return}
+    if(!pa){
+      pa=new Audio(purl);
+      pa.onended=()=>{pa=null;paintP()};pa.onpause=paintP;pa.onplay=loopP;
+      pa.onerror=()=>{toast("Pratinjau tidak dapat diputar. Rekaman tetap bisa dikirim.");pa=null;paintP()};
+    }
+    pa.play().catch(()=>{});
+  }
+  function loopP(){cancelAnimationFrame(praf);paintP();if(pa&&!pa.paused)praf=requestAnimationFrame(loopP)}
+  function paintP(){
+    const b=$("#vnPlay");if(!b)return;const pl=!!(pa&&!pa.paused),p=$("#vnProg"),t=$("#vnPT");
+    b.innerHTML=pl?I.pause:I.play;
+    if(p)p.style.width=pa&&dur?Math.min(100,pa.currentTime/dur*100)+"%":"0";
+    if(t)t.textContent=pa&&pl?fmtDur(pa.currentTime)+" / "+fmtDur(dur):fmtDur(dur);
+  }
+  function send(){
+    if(st!=="preview"||!blob)return;
+    const ok=Chat.sendVoice({blob,dur,mime:blob.type});
+    if(!ok)return;                       /* tetap di pratinjau; tidak ada yang terkirim */
+    dropPreview();st="idle";render();
+  }
+  function onDown(e){
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    e.preventDefault();if(st!=="idle")return;
+    pid=e.pointerId;sx=e.clientX;sy=e.clientY;released=false;
+    try{mic().setPointerCapture(pid)}catch(_){}
+    clearTimeout(holdT);holdT=setTimeout(()=>{holdT=0;begin()},HOLD);
+  }
+  function onMove(e){
+    if(e.pointerId!==pid||st!=="hold")return;
+    const dx=sx-e.clientX,dy=sy-e.clientY;
+    $("#vnLock").classList.toggle("hot",dy>LOCK_PX*.6);
+    const h=$("#vnHint");if(h)h.classList.toggle("hot",dx>CANCEL_PX*.6);
+    if(dy>LOCK_PX){st="locked";pid=null;haptic();render();return}
+    if(dx>CANCEL_PX){pid=null;haptic();discard()}
+  }
+  function onUp(e){
+    if(e.pointerId!==pid)return;pid=null;
+    if(holdT){clearTimeout(holdT);holdT=0;toast("Tahan tombol mikrofon untuk merekam. Geser ke atas untuk mengunci.");return}
+    if(st==="starting"){released=true;return}
+    if(st==="hold")finish();            /* lepas = berhenti ke pratinjau. TIDAK pernah langsung terkirim. */
+  }
+  mic().addEventListener("pointerdown",onDown);
+  mic().addEventListener("pointermove",onMove);
+  mic().addEventListener("pointerup",onUp);
+  mic().addEventListener("pointercancel",onUp);
+  mic().addEventListener("contextmenu",e=>e.preventDefault());
+  bar().addEventListener("click",e=>{
+    const b=e.target.closest("[data-vn]");if(!b)return;const a=b.dataset.vn;
+    if(a==="cancel"||a==="del")discard();else if(a==="stop")finish();else if(a==="play")playPrev();else if(a==="send")send();
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&(st==="hold"||st==="locked"))finish()});
+  window.addEventListener("pagehide",()=>{if(st!=="idle")discard()});
+  return {reset:discard,active:()=>st!=="idle"};
+})();
 
 const Chat=(()=>{
   let gen=0,me=null,fb=null;
@@ -2133,7 +2533,7 @@ const Chat=(()=>{
     const c=list.find(x=>x.id===cid)||null;
     room={cid,peer,conv:c,known:!!c,store:chatStore(),err:null,u:[],stick:true,fresh:false,newest:null,marking:false,loadingOld:false,typing:false,typingTimer:0,typingOff:null,typingRetry:0,dead:new Set(),quotes:new Map(),reply:replies.get(cid)||null,flash:null};
     needProfile(peer);
-    $("#crText").value=drafts.get(cid)||"";
+    $("#crText").value=drafts.get(cid)||"";syncComp();
     go("chatroom");
     autoGrow();renderHead();renderNet();renderReply();renderMsgs();
     if(!unsubHidden)startHidden();
@@ -2163,10 +2563,11 @@ const Chat=(()=>{
     clearTimeout(r.typingTimer);clearTimeout(r.typingRetry);r.typing=false;
   }
   function closeRoom(){
+    VN.reset();VNPlay.stop();
     if(!room)return;
     stopTyping();closeActions();endGesture();clearTimeout(flashTimer);
     drafts.set(room.cid,$("#crText").value);detach(room);room=null;$("#crReply").hidden=true;
-    $("#crMsgs").innerHTML="";$("#crText").value="";$("#crDown").hidden=true;fitKeyboard();
+    $("#crMsgs").innerHTML="";$("#crText").value="";syncComp();$("#crDown").hidden=true;fitKeyboard();
   }
   function retryRoom(){
     const r=room;if(!r)return;detach(r);
@@ -2197,7 +2598,7 @@ const Chat=(()=>{
     $("#crSend").disabled=locked||!$("#crText").value.trim();
     if(r.err){box.innerHTML=emptyBlock(ERRI,"Percakapan gagal dimuat",esc(errText(r.err)),'<div style="margin-top:14px"><button class="btn" data-crretry="1">Coba lagi</button></div>');$("#crDown").hidden=true;return}
     const items=chatSorted(r.store),ob=outbox.get(r.cid);
-    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true})});
+    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true,audio:o.kind==="voice"?{url:null,dur:o.dur}:null})});
     const shown=items.filter(m=>!isHidden(r.cid,m.id));
     if(!hiddenReady||(!r.store.synced&&!items.length)){box.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>'+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
     let day="",html=r.store.hasMore?`<button type="button" class="chip crold" data-crold="1" ${r.loadingOld?"disabled":""}>${r.loadingOld?"Memuat...":"Muat pesan sebelumnya"}</button>`:"";
@@ -2212,10 +2613,10 @@ const Chat=(()=>{
         else st=chatIsRead(m,r.conv&&r.conv.peerRead)?'<span class="rd">✓✓ Dibaca</span>':"<span>✓ Terkirim</span>";
       }
       const gone=isGone(r,m);if(gone)st="";
-      const body=gone?`<div class="mtx gone">${mine?DEL_MINE:DEL_PEER}</div>`:`${m.replyTo?quoteHTML(r,m.replyTo):""}<div class="mtx">${esc(m.text)}</div>`;
+      const body=gone?`<div class="mtx gone">${mine?DEL_MINE:DEL_PEER}</div>`:`${m.replyTo?quoteHTML(r,m.replyTo):""}${m.audio?vnHTML(m,o):`<div class="mtx">${esc(m.text)}</div>`}`;
       html+=`<div class="msg${mine?" me":""}${r.flash===m.id?" flash":""}" data-mid="${esc(m.id)}">${RPI}<div class="bub" tabindex="0" aria-haspopup="menu">${body}<div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
     });
-    box.innerHTML=html;
+    box.innerHTML=html;VNPlay.refresh();
     if(prepend)box.scrollTop=top+(box.scrollHeight-height);
     else if(r.stick)box.scrollTop=box.scrollHeight;
     else box.scrollTop=top;
@@ -2381,6 +2782,16 @@ const Chat=(()=>{
     o.failed=false;
     const done=()=>{if(!alive(g))return;box(cid).delete(id);if(room&&room.cid===cid)renderMsgs()};
     const fail=e=>{if(!alive(g))return;console.warn("kirim pesan",e);o.failed=true;toast(errText(e));if(room&&room.cid===cid)renderMsgs()};
+    if(o.kind==="voice"){
+      o.progress=0;
+      (async()=>{
+        try{
+          if(!o.up)o.up=await VoiceService.upload(fb,o.blob,o.mime,o.dur,p=>{o.progress=p;const el=document.querySelector(`#crMsgs [data-vnprog="${CSS.escape(id)}"]`);if(el)el.textContent="Mengunggah "+(p==null?"...":p+"%")});
+          await ChatService.sendVoice(fb,cid,me,peer,id,o.up,o.dur,o.mime,o.size,o.replyTo);done();
+        }catch(e){fail(e)}
+      })();
+      return;
+    }
     try{ChatService.send(fb,cid,me,peer,id,o.text,o.replyTo).then(done,fail)}catch(e){fail(e)}
   }
   function send(){
@@ -2390,7 +2801,7 @@ const Chat=(()=>{
     const id=ChatService.newMessageId(fb,r.cid);
     box(r.cid).set(id,{text,replyTo:r.reply,at:new Date(),failed:false});
     clearReply();
-    el.value="";drafts.delete(r.cid);autoGrow();stopTyping();r.stick=true;r.fresh=false;
+    el.value="";syncComp();drafts.delete(r.cid);autoGrow();stopTyping();r.stick=true;r.fresh=false;
     commit(r.cid,r.peer,id);renderMsgs();toBottom();
   }
   async function resend(id){
@@ -2402,6 +2813,21 @@ const Chat=(()=>{
       if(await ChatService.messageSaved(fb,r.cid,id))box(r.cid).delete(id);else commit(r.cid,r.peer,id);
     }catch(e){toast(errText(e))}
     finally{o.checking=false;if(room===r)renderMsgs()}
+  }
+  const syncComp=()=>{const c=document.querySelector(".crcomp");if(c)c.classList.toggle("typing",!!$("#crText").value.trim())};
+  function vnHTML(m,o){
+    const d=Math.max(0,m.audio.dur||0);
+    if(!m.audio.url)return `<div class="vn${o&&o.failed?" bad":""}"><span class="vnpl dis" aria-hidden="true">${VNPlay.PLAY}</span><div class="vnmid"><div class="vnbar"><i></i></div><span class="vnt" data-vnprog="${esc(m.id)}">${o&&o.failed?"Gagal diunggah":"Mengunggah "+(!o||o.progress==null?"...":o.progress+"%")} · ${fmtDur(d)}</span></div></div>`;
+    const bad=VNPlay.isBad(m.id);
+    return `<div class="vn${bad?" bad":""}" data-vn="${esc(m.id)}" data-dur="${d}"><button type="button" class="vnpl" data-vnplay="${esc(m.id)}" aria-label="Putar pesan suara">${VNPlay.PLAY}</button><div class="vnmid"><div class="vnbar" data-vnseek="${esc(m.id)}"><i></i></div><span class="vnt">${bad?"Gagal dimuat · ketuk untuk coba lagi":fmtDur(d)}</span></div></div>`;
+  }
+  function canVoice(){return !!(room&&!room.err&&room.known&&me&&fb)}
+  function sendVoice(v){
+    const r=room;if(!canVoice()||!v||!v.blob){toast("Percakapan belum siap");return false}
+    if(!navigator.onLine){toast("Tidak ada koneksi internet");return false}
+    const id=ChatService.newMessageId(fb,r.cid);
+    box(r.cid).set(id,{kind:"voice",blob:v.blob,mime:v.mime,dur:v.dur,size:v.blob.size,text:VN_LABEL,replyTo:r.reply,at:new Date(),failed:false,progress:0});
+    clearReply();r.stick=true;r.fresh=false;commit(r.cid,r.peer,id);renderMsgs();toBottom();return true;
   }
   function autoGrow(){const t=$("#crText");t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight+4)+"px"}
 
@@ -2539,11 +2965,16 @@ const Chat=(()=>{
   $("#chQ").addEventListener("input",onSearch);
   $("#chRes").addEventListener("click",e=>{const p=e.target.closest("[data-peer]");if(p){open(p.dataset.peer);return}if(e.target.closest("[data-chsretry]"))onSearch()});
   $("#crMsgs").addEventListener("click",e=>{
+    const vp=e.target.closest("[data-vnplay]");
+    if(vp){const mm=room&&room.store.map.get(vp.dataset.vnplay);if(mm&&mm.audio){const x=vp.closest(".vn");if(x)x.classList.remove("bad");VNPlay.toggle(mm.id,mm.audio.url)}return}
+    const vs=e.target.closest("[data-vnseek]");
+    if(vs){const rc=vs.getBoundingClientRect();VNPlay.seek(vs.dataset.vnseek,(e.clientX-rc.left)/rc.width);return}
     if(e.target.closest("[data-crold]")){loadOlder();return}
     if(e.target.closest("[data-crretry]")){retryRoom();return}
     const s=e.target.closest("[data-crresend]");if(s){resend(s.dataset.crresend);return}
     const j=e.target.closest("[data-crjump]");if(j&&Date.now()-noClick>400)jumpTo(j.dataset.crjump);
   });
+  $("#crMsgs").addEventListener("pointerdown",e=>{if(e.target.closest(".vnbar,.vnpl"))e.stopPropagation()},true);
   $("#crMsgs").addEventListener("pointerdown",onDown);
   $("#crMsgs").addEventListener("pointermove",onMove);
   $("#crMsgs").addEventListener("pointerup",onUp);
@@ -2565,7 +2996,7 @@ const Chat=(()=>{
   $("#crDown").addEventListener("click",()=>{toBottom();maybeRead()});
   $("#crSend").addEventListener("pointerdown",e=>e.preventDefault());   /* keyboard tetap terbuka */
   $("#crSend").addEventListener("click",send);
-  $("#crText").addEventListener("input",()=>{autoGrow();$("#crSend").disabled=!room||!!room.err||!room.known||!$("#crText").value.trim();onType();if(room&&room.stick)toBottom()});
+  $("#crText").addEventListener("input",()=>{syncComp();autoGrow();$("#crSend").disabled=!room||!!room.err||!room.known||!$("#crText").value.trim();onType();if(room&&room.stick)toBottom()});
   $("#crText").addEventListener("blur",stopTyping);
   $("#crText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();send()}});
   document.addEventListener("visibilitychange",()=>{if(!me)return;if(document.hidden){stopTyping();goAway()}else{goPresent();maybeRead()}});
@@ -2577,7 +3008,7 @@ const Chat=(()=>{
   window.addEventListener("resize",()=>{if(room&&room.stick)toBottom()});
   setInterval(()=>{if(!me)return;renderList();renderHead()},60000);
 
-  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open};
+  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open,sendVoice,canVoice};
 })();
 
 shell().forEach(x=>x.inert=true);
@@ -2625,6 +3056,665 @@ $("#ie").addEventListener("click",e=>{if(e.target.id==="ie")closeIE()});
 $("#cfPub").addEventListener("click",submitCF);
 $("#cfCancel").addEventListener("click",cancelCF);$("#cfBack").addEventListener("click",cancelCF);
 ["#cfName","#cfDesc"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
+/* ===== STAGE 9: RTDB bersama (dipakai Aktivitas/undangan dan Live) ===== */
+const getRT=(()=>{let p=null;return()=>p||(p=(async()=>{
+  const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+  const [A,D]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-database.js")]);
+  const rdb=D.getDatabase(A.getApp());D.goOnline(rdb);return {R:D,rdb};
+})().catch(e=>{p=null;throw e}))})();
+
+/* ===== STAGE 9A: AKTIVITAS (notifikasi Firestore: notifications/{uid}/items/{id}) ===== */
+const Act=(()=>{
+  let fb=null,me=null,gen=0,items=[],loaded=false,err=null,unsubL=null,unsubB=null,unsubI=null,limit=30,hasMore=false,badgeN=0,inv=[],busy=false;
+  const profs=new Map(),pend=new Set(),Extra=new Map();let extraUnsub=null;
+  const TXT={like:"menyukai postingan Anda",comment:"mengomentari postingan Anda",reply:"membalas komentar Anda",c_join:"bergabung ke komunitas Anda",c_request:"meminta bergabung ke komunitas Anda"};
+  const BELL='<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+  const unreadCount=()=>badgeN+inv.filter(x=>!x.read).length;
+  function badge(){
+    const n=unreadCount(),t=n>99?"99+":String(n);
+    ["#notifDot","#actDot"].forEach(s=>{const e=$(s);if(!e)return;e.hidden=!n;e.textContent=t});
+    $("#bNotif").setAttribute("aria-label",n?`Notifikasi, ${n} belum dibaca`:"Notifikasi");
+  }
+  function mapN(d){
+    const x=d.data({serverTimestamps:"estimate"});
+    return {src:"f",id:d.id,type:x.type,fromUid:x.fromUid,name:x.fromName||"Pengguna",photo:x.fromPhotoURL||null,cid:x.cid||null,postId:x.postId||null,commentId:x.commentId||null,
+      preview:typeof x.preview==="string"?x.preview:"",read:x.read===true,at:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null};
+  }
+  function need(uid){
+    if(!fb||!uid||profs.has(uid)||pend.has(uid))return;pend.add(uid);const g=gen;
+    fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid)).then(s=>{if(g!==gen)return;const x=s.exists()?s.data():{};profs.set(uid,{displayName:x.displayName||"Pengguna",photoURL:x.photoURL||null});render()})
+      .catch(e=>console.warn("profil",e)).finally(()=>pend.delete(uid));
+  }
+  const all=()=>{const a=[...items,...inv];a.sort((x,y)=>(y.at?y.at.getTime():Date.now())-(x.at?x.at.getTime():Date.now()));return a};
+  const who=i=>i.src==="r"?(profs.get(i.fromUid)||{displayName:"Seseorang"}).displayName:i.name;
+  const photo=i=>i.src==="r"?(profs.get(i.fromUid)||{}).photoURL||null:i.photo;
+  function row(i){
+    const n=who(i),line=i.type==="invite"?`mengundang Anda ke Live Room ${i.mode==="video"?"video":"suara"}`:(TXT[i.type]||"berinteraksi dengan Anda");
+    const prev=i.type==="invite"?i.room:i.preview;
+    return `<button type="button" class="act-item${i.read?"":" un"}" data-act="${esc(i.src+":"+i.id)}"><span class="av">${avatarHTML({displayName:n,photoURL:photo(i)})}</span><span class="abody"><span class="aline"><b>${esc(n)}</b> ${esc(line)}</span>${prev?`<span class="aprev">${esc(prev)}</span>`:""}<span class="atime">${esc(fmtTime(i.at))}</span></span>${i.read?"":'<i class="udot" aria-label="Belum dibaca"></i>'}</button>`;
+  }
+  function render(){
+    const v=$("#v-act");if(!v)return;
+    if(!me){v.innerHTML="";return}
+    if(!loaded){v.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+    if(err&&!items.length&&!inv.length){v.innerHTML=emptyBlock(ERRI,"Aktivitas gagal dimuat",esc(errText(err)),'<div style="margin-top:14px"><button class="btn" data-actretry="1">Coba lagi</button></div>');return}
+    const list=all();
+    if(!list.length){v.innerHTML=emptyBlock(BELL,"Belum ada aktivitas","Like, komentar, balasan, dan undangan akan muncul di sini.");return}
+    list.forEach(i=>{if(i.src==="r")need(i.fromUid)});
+    v.innerHTML=`<div class="act-top"><h2 style="margin:0;font-size:21px;font-weight:700">Aktivitas</h2>${unreadCount()?'<button type="button" class="chip" data-actall="1">Tandai semua dibaca</button>':""}</div>`
+      +list.map(row).join("")+(hasMore?'<button type="button" class="chip" style="display:block;margin:4px auto 12px" data-actmore="1">Muat lainnya</button>':"");
+  }
+  function startList(){
+    if(unsubL){unsubL();unsubL=null}const g=gen,{F,db}=fb;
+    unsubL=F.onSnapshot(F.query(F.collection(db,"notifications",me,"items"),F.orderBy("createdAt","desc"),F.limit(limit)),
+      s=>{if(g!==gen)return;items=s.docs.map(mapN);hasMore=s.size>=limit;loaded=true;err=null;render()},
+      e=>{if(g!==gen)return;console.warn("aktivitas",e);err=e;loaded=true;render()});
+  }
+  async function startInv(g){
+    try{
+      const {R,rdb}=await getRT();if(g!==gen)return;
+      unsubI=R.onValue(R.ref(rdb,`userInvites/${me}`),s=>{
+        if(g!==gen)return;const v=s.val()||{};
+        inv=Object.keys(v).filter(k=>RID_RE.test(k)&&v[k]&&typeof v[k]==="object").map(rid=>{const x=v[rid];
+          return {src:"r",id:rid,type:"invite",fromUid:x.from,mode:x.mode==="video"?"video":"voice",room:typeof x.name==="string"?x.name:"",read:x.read===true,at:typeof x.ts==="number"?new Date(x.ts):null}});
+        badge();render();
+      },e=>console.warn("undangan",e));
+    }catch(e){console.warn("Undangan tidak tersedia",e)}
+  }
+  function start(f,uid){
+    stop();fb=f;me=uid;const g=gen,{F,db}=f;
+    startList();
+    unsubB=F.onSnapshot(F.query(F.collection(db,"notifications",uid,"items"),F.where("read","==",false),F.limit(100)),
+      s=>{if(g!==gen)return;badgeN=s.size;badge();render()},e=>console.warn("badge",e));
+    startInv(g);render();
+  }
+  function stop(){
+    gen++;[unsubL,unsubB].forEach(u=>u&&u());unsubL=unsubB=null;
+    if(unsubI){try{unsubI()}catch(e){}unsubI=null}
+    items=[];inv=[];badgeN=0;loaded=false;err=null;limit=30;hasMore=false;busy=false;fb=null;me=null;profs.clear();pend.clear();dropExtra();
+    badge();const v=$("#v-act");if(v)v.innerHTML="";
+  }
+  function markOne(i){
+    if(i.read)return;
+    if(i.src==="f")fb.F.updateDoc(fb.F.doc(fb.db,"notifications",me,"items",i.id),{read:true}).catch(e=>console.warn("tandai dibaca",e));
+    else getRT().then(({R,rdb})=>R.update(R.ref(rdb,`userInvites/${me}/${i.id}`),{read:true})).catch(e=>console.warn("tandai dibaca",e));
+  }
+  async function markAll(){
+    if(busy||!fb)return;busy=true;const {F,db}=fb;
+    try{
+      const col=F.collection(db,"notifications",me,"items");
+      for(let k=0;k<5;k++){
+        const s=await F.getDocs(F.query(col,F.where("read","==",false),F.limit(400)));if(s.empty)break;
+        const b=F.writeBatch(db);s.docs.forEach(d=>b.update(d.ref,{read:true}));await b.commit();if(s.size<400)break;
+      }
+      const un=inv.filter(x=>!x.read);
+      if(un.length){const {R,rdb}=await getRT();await Promise.all(un.map(x=>R.update(R.ref(rdb,`userInvites/${me}/${x.id}`),{read:true})))}
+    }catch(e){toast(errText(e))}finally{busy=false}
+  }
+  /* ---- membuka postingan dari Aktivitas (postingan di luar daftar dimuat satu dokumen + dipantau) ---- */
+  function postFrom(d,cid){
+    const x=d.data({serverTimestamps:"estimate"});
+    return {id:d.id,cid:cid||null,authorUid:x.authorUid,authorName:x.authorName||"Pengguna",authorPhotoURL:x.authorPhotoURL||null,category:x.category||"",title:x.title||"",content:x.content||"",
+      imageURL:x.imageURL||null,imagePath:x.imagePath||null,likesCount:Math.max(0,x.likesCount||0),commentsCount:Math.max(0,x.commentsCount||0),
+      createdAt:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate():null};
+  }
+  function dropExtra(){if(extraUnsub){extraUnsub();extraUnsub=null}Extra.clear()}
+  async function openPost(f,i){
+    const {F,db}=f,cid=i.cid||null,ref=F.doc(db,...DataService._col(cid),i.postId),s=await F.getDoc(ref);
+    if(!s.exists()){toast("Postingan ini sudah dihapus");return}
+    dropExtra();const key=(cid||"")+"/"+i.postId;Extra.set(key,postFrom(s,cid));
+    extraUnsub=F.onSnapshot(ref,sn=>{
+      if(!sn.exists()){Extra.delete(key);if(state.view==="detail"&&state.detailId===i.postId)refreshDetail();return}
+      Extra.set(key,postFrom(sn,cid));
+      if(state.view==="detail"&&state.detailId===i.postId&&(state.detailCid||null)===cid){const p=curPost();if(p)renderDetail(p)}
+    },e=>console.warn("postingan",e));
+    if(cid)state.cid=cid;
+    openDetail(i.postId,cid);
+  }
+  async function open(key){
+    const i=all().find(x=>x.src+":"+x.id===key);if(!i||busy)return;
+    markOne(i);busy=true;
+    try{
+      const f=await getFB();
+      if(i.type==="invite"){await Live.openJoin(i.id);return}
+      if(i.type==="c_join"||i.type==="c_request"){
+        const s=await f.F.getDoc(f.F.doc(f.db,"communities",i.cid));
+        if(!s.exists()){toast("Komunitas ini sudah dihapus");return}
+        openCommunity(i.cid);return;
+      }
+      await openPost(f,i);
+    }catch(e){toast(e&&e.code==="permission-denied"?"Anda tidak punya akses ke konten ini":errText(e))}
+    finally{busy=false}
+  }
+  /* ---- membuat notifikasi: hanya SETELAH aksinya benar-benar berhasil; ID deterministik => tidak ada duplikat;
+          Rules di server yang memverifikasi bahwa aksinya memang terjadi (UI bukan satu-satunya pengaman). ---- */
+  async function notify(type,o){
+    try{
+      if(!fb||!me||!o||!o.toUid||o.toUid===me)return;
+      let key;
+      if(type==="like")key="like_"+o.postId+"_"+me;
+      else if(type==="comment")key="cm_"+o.commentId;
+      else if(type==="reply")key="rp_"+o.commentId;
+      else if(type==="c_join")key="cj_"+o.cid+"_"+me;
+      else if(type==="c_request")key="cr_"+o.cid+"_"+me;
+      else return;
+      const {F,db}=fb,pr=await DataService._profile(fb,me);
+      await F.setDoc(F.doc(db,"notifications",o.toUid,"items",key),{type,fromUid:me,fromName:pr.displayName,fromPhotoURL:pr.photoURL||null,toUid:o.toUid,
+        cid:o.cid||null,postId:o.postId||null,commentId:o.commentId||null,preview:String(o.preview||"").slice(0,120),read:false,createdAt:F.serverTimestamp()});
+    }catch(e){console.debug("notifikasi tidak dibuat (duplikat atau ditolak Rules)",e&&e.code)}
+  }
+  $("#v-act").addEventListener("click",e=>{
+    if(e.target.closest("[data-actretry]")){if(fb){err=null;loaded=false;render();startList()}return}
+    if(e.target.closest("[data-actall]")){markAll();return}
+    if(e.target.closest("[data-actmore]")){limit=Math.min(200,limit+30);if(fb)startList();return}
+    const b=e.target.closest("[data-act]");if(b)open(b.dataset.act);
+  });
+  return {start,stop,notify,dropExtra,extra:(id,cid)=>Extra.get((cid||"")+"/"+id)||null,sync:render};
+})();
+/* ===== STAGE 9C: COMMUNITY LIVE (WebRTC mesh + signaling Firebase Realtime Database) ===== */
+/* STUN publik gratis. TIDAK ada TURN: pada jaringan tertentu (NAT simetris / seluler ketat) koneksi bisa gagal.
+   Untuk menambah TURN, isi entri {urls,username,credential} di sini; JANGAN menaruh kredensial permanen di HTML
+   (gunakan kredensial berumur pendek dari Edge Function, lihat laporan). */
+const LIVE_ICE=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}];
+const RID_RE=/^-[A-Za-z0-9_-]{19}$/;
+const LIVE_MAX={voice:6,video:4};
+const LI={
+  mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  micoff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11 5.7M19 11a7 7 0 0 1-.6 2.8M12 18v3"/></svg>',
+  cam:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>',
+  camoff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M7 6h6a2 2 0 0 1 2 2v3m0 4v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2M15 10l7-4v12l-5-3"/></svg>',
+  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.5 4 6"/></svg>',
+  leave:'<svg viewBox="0 0 24 24"><path d="M3 14c4-4 14-4 18 0l-3 3-3-2v-2a10 10 0 0 0-6 0v2l-3 2Z"/></svg>'
+};
+const Live=(()=>{
+  let fb=null,me=null,R=null,rdb=null,gen=0,rid=null,meta=null,joined=false,joinedAt=0,micOn=false,camOn=false,busy=false,rtOn=true,blocked=false,pendingRid=null;
+  let aTrack=null,vTrack=null,lstream=null,actx=null,speakT=0,chain=Promise.resolve();
+  const lc={mode:"voice",access:"open",busy:false},cfg={mic:true,cam:true};
+  const peers=new Map(),tiles=new Map(),parts=new Map(),profs=new Map(),early=new Map(),tries=new Map(),seen=new Set();
+  let unsubs=[],invTimer=0,invSeq=0;
+  const hostId=()=>meta&&meta.hostUid;
+  const isHost=()=>!!meta&&meta.hostUid===me;
+  const linkOf=id=>location.href.split("#")[0]+"#live="+id;
+
+  async function ready(){
+    if(!fb)fb=await getFB();me=fb.auth.currentUser&&fb.auth.currentUser.uid;
+    if(!me)throw {code:"app/no-user"};
+    if(!R){const t=await getRT();R=t.R;rdb=t.rdb}
+  }
+  function profile(uid){
+    const c=profs.get(uid);if(c)return c;
+    const p={displayName:"Pengguna",photoURL:null,ok:false};profs.set(uid,p);
+    if(fb)fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid)).then(s=>{if(s.exists()){const x=s.data();p.displayName=x.displayName||"Pengguna";p.photoURL=x.photoURL||null}p.ok=true;updateTile(uid);if($("#lrSheet").classList.contains("on"))renderSheet()}).catch(e=>console.warn("profil",e));
+    return p;
+  }
+  const micMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin mikrofon ditolak. Aktifkan di pengaturan browser untuk situs ini.":n==="NotFoundError"?"Perangkat tidak memiliki mikrofon.":n==="NotReadableError"?"Mikrofon sedang dipakai aplikasi lain.":"Mikrofon tidak dapat digunakan."};
+  const camMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin kamera ditolak. Aktifkan di pengaturan browser untuk situs ini.":n==="NotFoundError"?"Perangkat tidak memiliki kamera.":n==="NotReadableError"?"Kamera sedang dipakai aplikasi lain.":"Kamera tidak dapat digunakan."};
+
+  /* ---------- pembuatan room ---------- */
+  function renderCreate(){
+    $("#lvMode").innerHTML=[["voice","Voice"],["video","Video"]].map(([k,t])=>`<button type="button" class="chip ${lc.mode===k?"on":""}" data-lm="${k}" aria-pressed="${lc.mode===k}">${t}</button>`).join("");
+    $("#lvAccess").innerHTML=[["open","Terbuka (dengan tautan)"],["invite","Hanya yang diundang"]].map(([k,t])=>`<button type="button" class="chip ${lc.access===k?"on":""}" data-la="${k}" aria-pressed="${lc.access===k}">${t}</button>`).join("");
+    $("#lvMax").textContent=`Maksimal ${LIVE_MAX[lc.mode]} peserta untuk mode ${lc.mode==="video"?"Video":"Voice"}.`;
+  }
+  function openCreate(){
+    if(joined){go("liveroom");return}
+    $("#lvName").value="";$("#lvDesc").value="";$("#lvErr").hidden=true;$("#lvNc").textContent="0/60";lc.mode="voice";lc.access="open";lc.busy=false;
+    $("#lvCreate").disabled=false;$("#lvCreate").textContent="Mulai Room";renderCreate();go("livenew");
+  }
+  async function create(){
+    if(lc.busy)return;
+    const name=$("#lvName").value.trim().replace(/\s+/g," "),desc=$("#lvDesc").value.trim(),box=$("#lvErr");
+    let err="";
+    if(!name)err="Nama room wajib diisi.";else if(name.length>60)err="Nama room maksimal 60 karakter.";
+    else if(desc.length>200)err="Topik maksimal 200 karakter.";else if(!navigator.onLine)err="Tidak ada koneksi internet.";
+    else if(!(window.RTCPeerConnection&&navigator.mediaDevices))err="Browser ini tidak mendukung WebRTC.";
+    if(err){box.textContent=err;box.hidden=false;return}
+    box.hidden=true;lc.busy=true;$("#lvCreate").disabled=true;$("#lvCreate").textContent="Membuat...";
+    try{
+      await ready();
+      const key=R.push(R.ref(rdb,"rooms")).key,m={hostUid:me,name,mode:lc.mode,access:lc.access,status:"active",createdAt:R.serverTimestamp(),max:LIVE_MAX[lc.mode]};
+      if(desc)m.desc=desc;
+      await R.set(R.ref(rdb,`rooms/${key}/meta`),m);
+      lc.busy=false;await openJoin(key);
+    }catch(e){
+      box.textContent=e&&e.code==="PERMISSION_DENIED"?"Room ditolak server. Pasang Realtime Database Rules terbaru (lihat panduan).":"Gagal membuat room. Periksa koneksi lalu coba lagi.";box.hidden=false;
+    }finally{lc.busy=false;$("#lvCreate").disabled=false;$("#lvCreate").textContent="Mulai Room"}
+  }
+
+  /* ---------- halaman konfirmasi gabung ---------- */
+  function renderJoin(o){
+    const b=$("#ljBody");
+    if(o.loading){b.innerHTML='<div class="sk"></div><div class="sk"></div>';return}
+    if(o.err){b.innerHTML=emptyBlock(ERRI,esc(o.title||"Tidak bisa bergabung"),esc(o.err),`<div style="margin-top:14px">${o.retry?`<button class="btn" data-lj="retry" data-rid="${esc(o.retry)}">Coba lagi</button>`:'<button class="btn alt" data-lj="back">Kembali</button>'}</div>`);return}
+    const m=o.m,video=m.mode==="video",hp=profile(m.hostUid);
+    b.innerHTML=`<div class="lrbox"><h3>${esc(m.name)}</h3>${m.desc?`<p>${esc(m.desc)}</p>`:""}<p>Room ${video?"video":"suara"} · ${o.count} peserta di dalam · maks ${m.max}</p><p>Host: <b id="ljHost">${esc(hp.displayName)}</b>${o.host?" (Anda)":""}</p></div>
+      <span class="lbl">Sebelum bergabung</span>
+      <div class="chips wrap"><button type="button" class="chip ${cfg.mic?"on":""}" data-lj="mic" aria-pressed="${cfg.mic}">Mikrofon ${cfg.mic?"aktif":"mati"}</button>${video?`<button type="button" class="chip ${cfg.cam?"on":""}" data-lj="cam" aria-pressed="${cfg.cam}">Kamera ${cfg.cam?"aktif":"mati"}</button>`:""}</div>
+      <div class="cnt" style="text-align:left">Izin ${video?"mikrofon dan kamera":"mikrofon"} baru diminta setelah Anda menekan Gabung. Suara${video?" dan video":""} tersambung langsung antar perangkat peserta.</div>
+      <p class="errbox" id="ljErr" role="alert" hidden></p>
+      <div class="acts" style="margin-top:16px"><button class="btn" id="ljGo" data-lj="go">Gabung</button><button class="btn alt" data-lj="back">Batal</button></div>`;
+    b._ctx=o;
+  }
+  async function openJoin(id){
+    if(typeof id!=="string"||!RID_RE.test(id)){go("livejoin");renderJoin({err:"Tautan room tidak valid."});return}
+    if(joined){if(rid===id)go("liveroom");else toast("Anda sedang berada di room lain. Keluar dulu.");return}
+    pendingRid=id;go("livejoin");renderJoin({loading:true});
+    try{
+      await ready();
+      const m=(await R.get(R.ref(rdb,`rooms/${id}/meta`))).val();
+      if(pendingRid!==id)return;
+      if(!m||typeof m!=="object"||typeof m.name!=="string")return renderJoin({err:"Room tidak ditemukan atau sudah dihapus.",title:"Room tidak ada"});
+      if(m.status!=="active")return renderJoin({err:"Room ini sudah berakhir dan tidak bisa dimasuki lagi.",title:"Room berakhir"});
+      if(typeof m.createdAt==="number"&&Date.now()-m.createdAt>864e5)return renderJoin({err:"Room ini sudah kedaluwarsa (lebih dari 24 jam).",title:"Room kedaluwarsa"});
+      const host=m.hostUid===me;
+      if(!host&&m.access==="invite"){
+        const iv=(await R.get(R.ref(rdb,`rooms/${id}/invited/${me}`))).val();
+        if(iv!==true)return renderJoin({err:"Room ini hanya untuk pengguna yang diundang host.",title:"Tidak diundang"});
+      }
+      let count=0;
+      try{const ps=await R.get(R.ref(rdb,`rooms/${id}/participants`));count=ps.exists()?ps.numChildren():0}catch(e){console.warn("peserta",e)}
+      if(!host&&count===0)return renderJoin({err:"Room belum memiliki peserta aktif. Minta host untuk memulainya.",title:"Room kosong"});
+      if(count>=m.max)return renderJoin({err:`Room penuh (${m.max} peserta).`,title:"Room penuh"});
+      cfg.mic=true;cfg.cam=m.mode==="video";
+      renderJoin({m,host,count,id});
+    }catch(e){
+      if(pendingRid!==id)return;
+      renderJoin({err:e&&e.code==="PERMISSION_DENIED"?"Anda tidak punya akses ke room ini (atau Rules belum dipasang).":"Gagal memuat room. Periksa koneksi lalu coba lagi.",retry:id});
+    }
+  }
+  function joinErr(t){const e=$("#ljErr");if(e){e.textContent=t;e.hidden=false}}
+  async function join(){
+    const ctx=$("#ljBody")._ctx;if(!ctx||!ctx.m||busy)return;
+    const m=ctx.m,id=ctx.id;busy=true;const g=++gen;
+    const btn=$("#ljGo");btn.disabled=true;btn.textContent="Meminta izin perangkat...";$("#ljErr").hidden=true;
+    const pref=R.ref(rdb,`rooms/${id}/participants/${me}`);
+    let notice="";
+    try{
+      aTrack=vTrack=null;
+      if(!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)||!window.isSecureContext)throw {code:"app/live-unsupported"};
+      if(cfg.mic){try{aTrack=(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})).getAudioTracks()[0]}catch(e){notice=micMsg(e)+" Anda bergabung sebagai pendengar."}}
+      if(m.mode==="video"&&cfg.cam){try{vTrack=(await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})).getVideoTracks()[0]}catch(e){notice+=(notice?" ":"")+camMsg(e)}}
+      if(g!==gen){stopLocal();return}
+      micOn=!!aTrack;camOn=!!vTrack;
+      await R.onDisconnect(pref).remove();      /* peserta hilang otomatis bila koneksi putus */
+      await R.set(pref,{mic:micOn,cam:camOn,joinedAt:R.serverTimestamp()});
+      const js=(await R.get(pref)).val();
+      if(!js||typeof js.joinedAt!=="number")throw {code:"app/live-join"};
+      joinedAt=js.joinedAt;rid=id;meta=m;joined=true;pendingRid=null;
+      blocked=false;parts.clear();seen.clear();early.clear();tries.clear();
+      renderRoomShell();startRoomListeners(g);
+      go("liveroom");
+      if(notice)toast(notice,5000);
+    }catch(e){
+      stopLocal();try{await R.onDisconnect(pref).cancel()}catch(_){}
+      joined=false;
+      joinErr(e&&e.code==="PERMISSION_DENIED"?"Tidak bisa bergabung: room penuh, sudah berakhir, atau Anda tidak diundang.":e&&e.code==="app/live-unsupported"?(window.isSecureContext?"Browser ini tidak mendukung WebRTC.":"Live Room butuh koneksi aman (HTTPS)."):"Gagal bergabung. Periksa koneksi lalu coba lagi.");
+      const b2=$("#ljGo");if(b2){b2.disabled=false;b2.textContent="Gabung"}
+    }finally{busy=false}
+  }
+
+  /* ---------- tampilan room ---------- */
+  function renderRoomShell(){
+    const v=$("#v-liveroom");v.classList.toggle("video",meta.mode==="video");
+    $("#lrGrid").innerHTML="";$("#lrMedia").innerHTML="";tiles.clear();
+    $("#lrTitle").textContent=meta.name;
+    ensureTile(me);renderCount();renderCtl();renderInfo();
+  }
+  function renderCount(){
+    const n=parts.size+(parts.has(me)?0:1);
+    $("#lrSub").textContent=`${n} peserta · ${meta.mode==="video"?"Video":"Voice"}${meta.access==="invite"?" · Undangan":""}`;
+    $("#lrGrid").classList.toggle("one",tiles.size<=1);
+  }
+  function renderCtl(){
+    const v=meta.mode==="video";
+    $("#lrCtl").innerHTML=`<button type="button" class="ibtn ${micOn?"":"off"}" data-lc="mic" aria-label="${micOn?"Matikan mikrofon":"Nyalakan mikrofon"}" aria-pressed="${!micOn}">${micOn?LI.mic:LI.micoff}</button>`
+      +(v?`<button type="button" class="ibtn ${camOn?"":"off"}" data-lc="cam" aria-label="${camOn?"Matikan kamera":"Nyalakan kamera"}" aria-pressed="${!camOn}">${camOn?LI.cam:LI.camoff}</button>`:"")
+      +`<button type="button" class="ibtn" data-lc="people" aria-label="Peserta, undangan, dan tautan">${LI.users}</button><button type="button" class="ibtn leave" data-lc="leave" aria-label="Keluar dari room">${LI.leave}</button>`;
+  }
+  function renderInfo(){
+    const i=$("#lrInfo");let t="",btn="";
+    if(!rtOn)t="Koneksi ke server terputus. Mencoba tersambung kembali...";
+    else if(blocked){t="Browser memblokir suara peserta.";btn='<button type="button" data-lc="unblock">Aktifkan suara</button>'}
+    else if([...peers.values()].some(p=>p.state==="failed"))t="Sebagian koneksi gagal. Jaringan Anda atau peserta lain mungkin memblokir koneksi langsung (butuh server TURN).";
+    i.hidden=!t;i.innerHTML=esc(t)+btn;
+  }
+  function ensureTile(uid){
+    let t=tiles.get(uid);if(t)return t;
+    const video=meta&&meta.mode==="video",node=document.createElement("div");
+    node.className="lvt"+(uid===me?" me":"");node.dataset.uid=uid;
+    node.innerHTML=`<span class="av"></span><span class="lvs"></span><div class="lvn"><span></span><i></i></div>`;
+    let el=null;
+    if(video||uid!==me){
+      el=document.createElement(video?"video":"audio");el.autoplay=true;el.playsInline=true;el.muted=(uid===me);
+      if(video){el.setAttribute("playsinline","");node.insertBefore(el,node.firstChild)}else $("#lrMedia").appendChild(el);
+    }
+    $("#lrGrid").appendChild(node);t={node,el,an:null,buf:null};tiles.set(uid,t);
+    if(uid===me){refreshLocal();if(aTrack)watch(me,new MediaStream([aTrack]))}
+    updateTile(uid);renderCount();return t;
+  }
+  function refreshLocal(){
+    const t=tiles.get(me);if(!t||!t.el)return;
+    lstream=new MediaStream(vTrack?[vTrack]:[]);t.el.srcObject=lstream;t.el.play().catch(()=>{});
+  }
+  function removeTile(uid){const t=tiles.get(uid);if(!t)return;if(t.el){t.el.srcObject=null;t.el.remove()}t.node.remove();tiles.delete(uid);renderCount()}
+  const STX={new:"Menghubungkan...",connecting:"Menghubungkan...",connected:"",disconnected:"Terputus...",failed:"Gagal terhubung",closed:"Terputus"};
+  function updateTile(uid){
+    const t=tiles.get(uid);if(!t||!meta)return;
+    const pr=profile(uid),v=uid===me?{mic:micOn,cam:camOn}:(parts.get(uid)||{}),p=peers.get(uid);
+    t.node.querySelector(".av").innerHTML=avatarHTML(pr);
+    t.node.querySelector(".lvn span").textContent=pr.displayName+(uid===me?" (Anda)":"")+(uid===meta.hostUid?" · Host":"");
+    t.node.querySelector(".lvn i").innerHTML=v.mic?LI.mic:`<span class="off">${LI.micoff}</span>`;
+    t.node.querySelector(".lvs").textContent=uid===me?"":(p?(STX[p.state]||""):"Menunggu koneksi...");
+    const hasVid=meta.mode==="video"&&v.cam===true&&(uid===me?!!vTrack:!!(p&&p.stream.getVideoTracks().some(x=>x.readyState==="live")));
+    t.node.classList.toggle("hasvid",hasVid);
+    if(!v.mic||(uid===me&&!micOn))t.node.classList.remove("speaking");
+  }
+  /* Indikator berbicara: dari amplitudo audio NYATA (AnalyserNode). */
+  function watch(uid,stream){
+    const t=tiles.get(uid);if(!t||t.an||!stream.getAudioTracks().length)return;
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume().catch(()=>{});
+      const an=actx.createAnalyser();an.fftSize=256;actx.createMediaStreamSource(stream).connect(an);
+      t.an=an;t.buf=new Uint8Array(an.fftSize);if(!speakT)speakT=setInterval(poll,200);
+    }catch(e){console.warn("level",e)}
+  }
+  function poll(){
+    tiles.forEach((t,uid)=>{
+      if(!t.an)return;t.an.getByteTimeDomainData(t.buf);let s=0;for(let i=0;i<t.buf.length;i++){const v=(t.buf[i]-128)/128;s+=v*v}
+      const rms=Math.sqrt(s/t.buf.length),on=rms>.04&&(uid===me?micOn:(parts.get(uid)||{}).mic===true);
+      t.node.classList.toggle("speaking",on);
+    });
+  }
+
+  /* ---------- listener room ---------- */
+  function startRoomListeners(g){
+    const base=`rooms/${rid}`,add=u=>unsubs.push(u);
+    add(R.onValue(R.ref(rdb,base+"/meta"),s=>{
+      if(g!==gen)return;const m=s.val();
+      if(!m||m.status!=="active"){toast("Room telah diakhiri");finishLocal("Room telah diakhiri oleh host.");return}
+      meta=m;
+    },e=>console.warn("meta",e)));
+    add(R.onChildAdded(R.ref(rdb,base+"/participants"),s=>{if(g===gen)onPart(s.key,s.val(),true)}));
+    add(R.onChildChanged(R.ref(rdb,base+"/participants"),s=>{if(g===gen)onPart(s.key,s.val(),false)}));
+    add(R.onChildRemoved(R.ref(rdb,base+"/participants"),s=>{if(g===gen)onGone(s.key)}));
+    add(R.onValue(R.ref(rdb,base+"/signals/"+me),s=>{
+      if(g!==gen)return;const v=s.val();if(!v)return;const a=[];
+      Object.keys(v).forEach(from=>Object.keys(v[from]||{}).forEach(k=>a.push({from,k,m:v[from][k]})));
+      a.sort((x,y)=>(x.m&&x.m.ts||0)-(y.m&&y.m.ts||0));
+      a.forEach(x=>{
+        if(seen.has(x.k))return;seen.add(x.k);
+        R.remove(R.ref(rdb,`${base}/signals/${me}/${x.from}/${x.k}`)).catch(()=>{});
+        if(x.m&&typeof x.m==="object"&&from_ok(x.from))chain=chain.then(()=>g===gen?onSig(x.from,x.m):0).catch(e=>console.warn("sinyal",e));
+      });
+    },e=>console.warn("sinyal",e)));
+    add(R.onValue(R.ref(rdb,".info/connected"),async s=>{
+      if(g!==gen)return;const on=s.val()===true;
+      if(on&&!rtOn){      /* tersambung kembali: pastikan peserta saya masih terdaftar */
+        try{
+          const pref=R.ref(rdb,`${base}/participants/${me}`);await R.onDisconnect(pref).remove();
+          const ex=(await R.get(pref)).exists();
+          if(!ex)await R.set(pref,{mic:micOn,cam:camOn,joinedAt:R.serverTimestamp()});
+          const js=(await R.get(pref)).val();if(js&&typeof js.joinedAt==="number")joinedAt=js.joinedAt;
+        }catch(e){console.warn("sambung ulang",e)}
+      }
+      rtOn=on;renderInfo();
+    }));
+  }
+  const from_ok=u=>typeof u==="string"&&/^[A-Za-z0-9]{20,40}$/.test(u)&&u!==me;
+  function onPart(uid,v,added){
+    if(!v||typeof v!=="object")return;parts.set(uid,v);
+    if(uid===me){updateTile(me);renderCount();return}
+    ensureTile(uid);
+    if(added&&!peers.has(uid)&&typeof v.joinedAt==="number"){
+      const init=joinedAt>v.joinedAt||(joinedAt===v.joinedAt&&me>uid);
+      if(init)connect(uid);
+    }
+    updateTile(uid);renderCount();
+    if($("#lrSheet").classList.contains("on"))renderSheet();
+  }
+  function onGone(uid){
+    if(uid===me){                      /* node saya dihapus server (mis. koneksi lama putus) */
+      if(joined&&rtOn)setTimeout(()=>{if(joined&&!parts.has(me)&&rtOn&&rid)R.set(R.ref(rdb,`rooms/${rid}/participants/${me}`),{mic:micOn,cam:camOn,joinedAt:R.serverTimestamp()}).catch(e=>console.warn("daftar ulang",e))},500);
+      return;
+    }
+    const pr=profile(uid);parts.delete(uid);closePeer(uid);removeTile(uid);early.delete(uid);tries.delete(uid);
+    toast(pr.displayName+" keluar");renderCount();renderInfo();
+    if($("#lrSheet").classList.contains("on"))renderSheet();
+  }
+
+  /* ---------- WebRTC ---------- */
+  const sig=(to,t,d)=>R.push(R.ref(rdb,`rooms/${rid}/signals/${to}/${me}`),{t,d:JSON.stringify(d),ts:R.serverTimestamp()}).catch(e=>console.warn("kirim sinyal",e&&e.code));
+  function setState(uid,s){const p=peers.get(uid);if(p)p.state=s;updateTile(uid);renderInfo();if($("#lrSheet").classList.contains("on"))renderSheet()}
+  function closePeer(uid){
+    const p=peers.get(uid);if(!p)return;clearTimeout(p.failT);
+    p.pc.ontrack=p.pc.onicecandidate=p.pc.onconnectionstatechange=null;try{p.pc.close()}catch(e){}
+    peers.delete(uid);const t=tiles.get(uid);if(t){t.an=null;if(t.el)t.el.srcObject=null}
+  }
+  function mkPeer(uid,init){
+    closePeer(uid);
+    const pc=new RTCPeerConnection({iceServers:LIVE_ICE}),p={uid,pc,init,n:init?Date.now():null,stream:new MediaStream(),state:"new",queue:[],remote:false,failT:0,senders:{}};
+    peers.set(uid,p);
+    if(init){pc.addTransceiver("audio",{direction:"sendrecv"});if(meta.mode==="video")pc.addTransceiver("video",{direction:"sendrecv"});attach(p)}
+    pc.ontrack=e=>{
+      if(peers.get(uid)!==p)return;
+      if(!p.stream.getTracks().includes(e.track))p.stream.addTrack(e.track);
+      const t=tiles.get(uid);if(t&&t.el){if(t.el.srcObject!==p.stream)t.el.srcObject=p.stream;t.el.play().then(()=>{if(blocked){blocked=false;renderInfo()}}).catch(()=>{blocked=true;renderInfo()})}
+      if(e.track.kind==="audio")watch(uid,p.stream);
+      e.track.onmute=e.track.onunmute=e.track.onended=()=>updateTile(uid);
+      updateTile(uid);
+    };
+    pc.onicecandidate=e=>{if(e.candidate&&peers.get(uid)===p&&p.n!=null)sig(uid,"ice",{n:p.n,c:e.candidate.toJSON()})};
+    pc.onconnectionstatechange=()=>{
+      if(peers.get(uid)!==p)return;const s=pc.connectionState;setState(uid,s);
+      if(s==="connected"){clearTimeout(p.failT);tries.delete(uid)}
+      else if(s==="failed")retry(uid);
+      else if(s==="disconnected"){clearTimeout(p.failT);p.failT=setTimeout(()=>{if(peers.get(uid)===p&&pc.connectionState!=="connected")retry(uid)},8000)}
+    };
+    updateTile(uid);return p;
+  }
+  function attach(p){
+    p.pc.getTransceivers().forEach(tr=>{
+      const k=tr.receiver&&tr.receiver.track&&tr.receiver.track.kind;if(!k)return;
+      p.senders[k]=tr.sender;tr.direction="sendrecv";
+      const tk=k==="audio"?aTrack:vTrack;tr.sender.replaceTrack(tk&&tk.readyState==="live"?tk:null).catch(()=>{});
+    });
+  }
+  function setTrackAll(kind,track){peers.forEach(p=>{const s=p.senders[kind];if(s)s.replaceTrack(track).catch(()=>{})})}
+  async function connect(uid){
+    if(!joined||!parts.has(uid))return;
+    const p=mkPeer(uid,true);
+    try{const off=await p.pc.createOffer();await p.pc.setLocalDescription(off);sig(uid,"offer",{n:p.n,sdp:{type:off.type,sdp:off.sdp}})}
+    catch(e){console.warn("offer",e);setState(uid,"failed")}
+  }
+  function retry(uid){
+    const p=peers.get(uid);if(!p||!joined)return;
+    if(!p.init){setState(uid,"failed");return}      /* responder menunggu offer baru dari initiator */
+    const n=(tries.get(uid)||0)+1;tries.set(uid,n);
+    if(n>3){setState(uid,"failed");return}
+    setTimeout(()=>{if(joined&&parts.has(uid)&&peers.get(uid)===p)connect(uid)},1500*n);
+  }
+  function flush(p){while(p.queue.length)p.pc.addIceCandidate(p.queue.shift()).catch(e=>console.warn("ice",e))}
+  async function onSig(from,m){
+    let d;try{d=JSON.parse(m.d)}catch(e){return}
+    if(!d||typeof d!=="object")return;
+    if(m.t==="offer"){
+      if(!d.sdp||typeof d.sdp.sdp!=="string"||typeof d.n!=="number")return;
+      ensureTile(from);profile(from);
+      const p=mkPeer(from,false);p.n=d.n;
+      (early.get(from)||[]).filter(x=>x.n===p.n).forEach(x=>p.queue.push(x.c));early.delete(from);
+      try{
+        await p.pc.setRemoteDescription({type:"offer",sdp:d.sdp.sdp});p.remote=true;
+        if(peers.get(from)!==p)return;
+        attach(p);
+        const ans=await p.pc.createAnswer();await p.pc.setLocalDescription(ans);
+        sig(from,"answer",{n:p.n,sdp:{type:ans.type,sdp:ans.sdp}});flush(p);
+      }catch(e){console.warn("offer",e);setState(from,"failed")}
+    }else if(m.t==="answer"){
+      const p=peers.get(from);if(!p||!p.init||d.n!==p.n||!d.sdp||typeof d.sdp.sdp!=="string")return;
+      try{await p.pc.setRemoteDescription({type:"answer",sdp:d.sdp.sdp});p.remote=true;flush(p)}catch(e){console.warn("answer",e)}
+    }else if(m.t==="ice"){
+      if(!d.c||typeof d.n!=="number")return;
+      const p=peers.get(from);
+      if(!p||p.n!==d.n){const a=early.get(from)||[];a.push({n:d.n,c:d.c});early.set(from,a.slice(-60));return}
+      if(p.remote)p.pc.addIceCandidate(d.c).catch(e=>console.warn("ice",e));else p.queue.push(d.c);
+    }
+  }
+
+  /* ---------- kontrol ---------- */
+  function syncMe(){
+    if(R&&rid&&joined)R.update(R.ref(rdb,`rooms/${rid}/participants/${me}`),{mic:micOn,cam:camOn}).catch(e=>console.warn("status",e));
+    updateTile(me);renderCtl();
+  }
+  async function toggleMic(){
+    if(!aTrack||aTrack.readyState!=="live"){
+      try{aTrack=(await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})).getAudioTracks()[0];micOn=true;setTrackAll("audio",aTrack);const t=tiles.get(me);if(t)t.an=null;watch(me,new MediaStream([aTrack]))}
+      catch(e){toast(micMsg(e));return}
+    }else{micOn=!micOn;aTrack.enabled=micOn}
+    syncMe();
+  }
+  async function toggleCam(){
+    if(vTrack){vTrack.stop();vTrack=null;camOn=false;setTrackAll("video",null)}      /* kamera benar-benar dilepas */
+    else{
+      try{vTrack=(await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})).getVideoTracks()[0];camOn=true;setTrackAll("video",vTrack)}
+      catch(e){toast(camMsg(e));return}
+    }
+    refreshLocal();syncMe();
+  }
+  function stopLocal(){
+    [aTrack,vTrack].forEach(t=>{if(t)try{t.stop()}catch(e){}});aTrack=vTrack=null;lstream=null;micOn=camOn=false;
+  }
+  /* Pembersihan lokal: tutup peer, hentikan mikrofon/kamera, lepas listener. */
+  function teardown(){
+    gen++;unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];
+    [...peers.keys()].forEach(closePeer);tiles.forEach(t=>{if(t.el){t.el.srcObject=null;t.el.remove()}});tiles.clear();
+    stopLocal();clearInterval(speakT);speakT=0;if(actx){try{actx.close()}catch(e){}actx=null}
+    parts.clear();early.clear();tries.clear();seen.clear();clearTimeout(invTimer);
+    joined=false;chain=Promise.resolve();rtOn=true;blocked=false;
+    $("#lrSheet").classList.remove("on");$("#lrGrid").innerHTML="";$("#lrMedia").innerHTML="";
+  }
+  function clearHash(){if(/^#live=/.test(location.hash)){try{history.replaceState(null,"",location.href.split("#")[0])}catch(e){}}}
+  function finishLocal(msg){
+    const id=rid;teardown();rid=null;meta=null;clearHash();
+    if(state.view==="liveroom"||state.view==="livejoin"){go("livejoin");renderJoin({err:msg,title:"Room selesai"});}
+    void id;
+  }
+  async function leave(end){
+    if(!joined||!rid)return;
+    const id=rid,wasHost=isHost(),others=[...parts.keys()].filter(u=>u!==me).length;
+    teardown();rid=null;const m=meta;meta=null;clearHash();
+    go("com");
+    try{
+      if(R){
+        if(wasHost&&(end||others===0))await R.update(R.ref(rdb,`rooms/${id}/meta`),{status:"ended"});      /* host terakhir keluar: room berakhir */
+        await R.remove(R.ref(rdb,`rooms/${id}/participants/${me}`));
+        await R.remove(R.ref(rdb,`rooms/${id}/signals/${me}`)).catch(()=>{});
+        if(wasHost&&(end||others===0)){R.remove(R.ref(rdb,`rooms/${id}/participants`)).catch(()=>{});R.remove(R.ref(rdb,`rooms/${id}/signals`)).catch(()=>{})}
+      }
+    }catch(e){console.warn("keluar room",e);toast("Anda keluar, tetapi status room belum bersih di server.")}
+    void m;
+  }
+  /* Dipanggil saat logout / pagehide: tanpa navigasi, dengan batas waktu. */
+  async function hardLeave(){
+    if(!joined||!rid||!R)return teardown();
+    const id=rid,wasHost=isHost();teardown();rid=null;meta=null;
+    await Promise.race([Promise.all([R.remove(R.ref(rdb,`rooms/${id}/participants/${me}`)),wasHost?R.update(R.ref(rdb,`rooms/${id}/meta`),{status:"ended"}).catch(()=>{}):0]).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+  }
+  function stop(){
+    if(joined){const id=rid;teardown();rid=null;meta=null;void id}
+    pendingRid=null;fb=null;me=null;profs.clear();
+  }
+
+  /* ---------- sheet: peserta, tautan, undangan ---------- */
+  function renderSheet(){
+    if(!meta)return;
+    const rows=[...new Set([me,...parts.keys()])].map(uid=>{
+      const pr=profile(uid),v=uid===me?{mic:micOn,cam:camOn}:(parts.get(uid)||{}),p=peers.get(uid);
+      const st=uid===me?"Anda":(p?(STX[p.state]||"Terhubung"):"Menunggu koneksi...");
+      return `<div class="lrp"><span class="av">${avatarHTML(pr)}</span><span class="nm"><b>${esc(pr.displayName)}</b>${uid===meta.hostUid?" · Host":""}<small>${esc(st)} · Mik ${v.mic?"aktif":"mati"}${meta.mode==="video"?` · Kamera ${v.cam?"aktif":"mati"}`:""}</small></span></div>`;
+    }).join("");
+    const share=navigator.share?'<button type="button" class="btn alt" data-ls="share">Bagikan</button>':"";
+    $("#lrSheetIn").innerHTML=`<h3>Peserta (${new Set([me,...parts.keys()]).size}/${meta.max})</h3>${rows}
+      <h3 style="margin-top:14px">Tautan room</h3><div class="cnt" style="text-align:left;margin-bottom:8px">${meta.access==="invite"?"Room ini hanya untuk yang diundang. Tautan saja tidak cukup untuk masuk.":"Siapa pun yang login dan memiliki tautan dapat bergabung."}</div>
+      <div class="acts"><button type="button" class="btn" data-ls="copy">Salin tautan</button>${share}</div>
+      ${isHost()?`<h3 style="margin-top:14px">Undang pengguna</h3><input class="fld" id="lsQ" type="search" maxlength="80" placeholder="Cari nama pengguna..." autocomplete="off"><div id="lsRes" style="margin-top:8px"></div>
+      <div class="acts" style="margin-top:14px"><button type="button" class="btn out" data-ls="end">Akhiri room untuk semua</button></div>`:""}
+      <div class="acts" style="margin-top:10px"><button type="button" class="btn alt" data-ls="close">Tutup</button></div>`;
+  }
+  async function copyLink(){
+    const url=linkOf(rid);
+    try{await navigator.clipboard.writeText(url);toast("Tautan disalin");return}catch(e){}
+    try{const t=document.createElement("textarea");t.value=url;t.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(t);t.focus();t.select();const ok=document.execCommand("copy");t.remove();toast(ok?"Tautan disalin":"Gagal menyalin. Salin manual: "+url,ok?2200:6000)}
+    catch(e){toast("Gagal menyalin. Salin manual: "+url,6000)}
+  }
+  async function shareLink(){try{await navigator.share({title:meta.name,text:"Gabung Live Room Prampass: "+meta.name,url:linkOf(rid)})}catch(e){if(e&&e.name!=="AbortError")copyLink()}}
+  function searchInv(){
+    clearTimeout(invTimer);const q=$("#lsQ").value.trim(),box=$("#lsRes"),my=++invSeq;
+    if(q.length<2){box.innerHTML="";return}
+    box.innerHTML='<div class="cnt">Mencari...</div>';
+    invTimer=setTimeout(async()=>{
+      try{
+        const r=await ChatService.search(fb,me,q);if(my!==invSeq)return;
+        box.innerHTML=r.length?r.map(u=>`<div class="lrp"><span class="av">${avatarHTML(u)}</span><span class="nm">${esc(u.displayName)}</span><button type="button" class="chip" data-inv="${esc(u.uid)}">Undang</button></div>`).join(""):'<div class="cnt">Tidak ditemukan.</div>';
+      }catch(e){if(my===invSeq)box.innerHTML='<div class="cnt">Pencarian gagal. Coba lagi.</div>'}
+    },300);
+  }
+  async function invite(uid,btn){
+    if(!isHost()||!rid||btn.disabled)return;btn.disabled=true;
+    try{
+      const up={};up[`userInvites/${uid}/${rid}`]={from:me,name:meta.name,mode:meta.mode,ts:R.serverTimestamp(),read:false};
+      if(meta.access==="invite")up[`rooms/${rid}/invited/${uid}`]=true;
+      await R.update(R.ref(rdb),up);btn.textContent="Diundang";
+    }catch(e){
+      btn.textContent=e&&e.code==="PERMISSION_DENIED"?"Sudah diundang":"Gagal";
+      if(!(e&&e.code==="PERMISSION_DENIED"))btn.disabled=false;
+    }
+  }
+  function endRoomDialog(){
+    dialog("Akhiri room untuk semua?","Semua peserta akan keluar dan room tidak bisa dimasuki lagi.",{ok:"Akhiri",cancel:"Batal",danger:true,onOk:()=>leave(true)});
+  }
+
+  function handleHash(){
+    const m=/^#live=([^&]+)$/.exec(location.hash);if(!m||!state.uid)return;
+    let id;try{id=decodeURIComponent(m[1])}catch(e){id=""}
+    if(joined&&rid===id)return;openJoin(id);
+  }
+
+  /* ---------- event ---------- */
+  $("#cLive").addEventListener("click",openCreate);
+  $("#lvBack").addEventListener("click",()=>go("com"));$("#lvCancel").addEventListener("click",()=>go("com"));
+  $("#lvName").addEventListener("input",()=>{$("#lvNc").textContent=$("#lvName").value.length+"/60"});
+  $("#lvMode").addEventListener("click",e=>{const b=e.target.closest("[data-lm]");if(b&&!lc.busy){lc.mode=b.dataset.lm;renderCreate()}});
+  $("#lvAccess").addEventListener("click",e=>{const b=e.target.closest("[data-la]");if(b&&!lc.busy){lc.access=b.dataset.la;renderCreate()}});
+  $("#lvCreate").addEventListener("click",create);
+  $("#ljBack").addEventListener("click",()=>{pendingRid=null;clearHash();go("com")});
+  $("#ljBody").addEventListener("click",e=>{
+    const b=e.target.closest("[data-lj]");if(!b)return;const a=b.dataset.lj;
+    if(a==="back"){pendingRid=null;clearHash();go("com")}
+    else if(a==="retry")openJoin(b.dataset.rid);
+    else if(a==="mic"||a==="cam"){cfg[a]=!cfg[a];const c=$("#ljBody")._ctx;if(c)renderJoin(c)}
+    else if(a==="go")join();
+  });
+  $("#v-liveroom").addEventListener("click",e=>{
+    const c=e.target.closest("[data-lc]");
+    if(c){const a=c.dataset.lc;
+      if(a==="mic")toggleMic();else if(a==="cam")toggleCam();
+      else if(a==="people"){renderSheet();$("#lrSheet").classList.add("on")}
+      else if(a==="leave")leave(false);
+      else if(a==="unblock"){blocked=false;tiles.forEach(t=>{if(t.el)t.el.play().catch(()=>{blocked=true})});if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});renderInfo()}
+      return}
+    const s=e.target.closest("[data-ls]");
+    if(s){const a=s.dataset.ls;
+      if(a==="close")$("#lrSheet").classList.remove("on");else if(a==="copy")copyLink();else if(a==="share")shareLink();else if(a==="end")endRoomDialog();
+      return}
+    const iv=e.target.closest("[data-inv]");if(iv){invite(iv.dataset.inv,iv);return}
+    if(e.target.id==="lrSheet")$("#lrSheet").classList.remove("on");
+  });
+  $("#v-liveroom").addEventListener("input",e=>{if(e.target.id==="lsQ")searchInv()});
+  window.addEventListener("hashchange",handleHash);
+  window.addEventListener("pagehide",()=>{if(joined)hardLeave()});
+  return {openCreate,openJoin,handleHash,hardLeave,stop,isActive:()=>joined};
+})();
+
 renderChips();renderCats();renderImg();renderCFChips();renderSlot("icon");renderSlot("cover");renderCList();syncNav();initAuth();
 </script>
 </body>
