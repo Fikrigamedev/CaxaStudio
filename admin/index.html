@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Prampass Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#F5D900;--dark:#381609;--border:#29251C;--bg:#FAFAF7;--surface:#FFF;--text:#29251C;--text2:#77736A;--danger:#B3261E;--ok:#1B6B3A;--bw:2px;--sh:3px 3px 0 var(--border);--sh-lg:5px 5px 0 var(--border);--font:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--primary);border-bottom:var(--bw) solid var(--border);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.brand small{display:inline-block;margin-left:8px;padding:1px 7px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--dark);color:var(--primary);border:var(--bw) solid var(--border);border-radius:6px;vertical-align:middle}
+.me{margin-left:auto;font-size:12px;font-weight:500;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:38px;padding:0 14px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:999px;font-weight:700;font-size:13px;box-shadow:2px 2px 0 var(--border)}
+.tab.on{background:var(--dark);color:var(--primary)}
+main{max-width:980px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bottom,0px) + 40px)}
+h2{margin:4px 0 12px;font-size:22px;letter-spacing:-.02em}
+.card{background:var(--surface);border:var(--bw) solid var(--border);border-radius:16px;box-shadow:var(--sh);padding:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface);border:var(--bw) solid var(--border);border-radius:16px;box-shadow:var(--sh);padding:12px 14px}
+.stat b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.03em}
+.stat span{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.stat.hl{background:var(--primary)}.stat.hl span{color:var(--dark)}
+.row{display:flex;gap:10px;align-items:center}
+.srch{display:flex;gap:8px;margin-bottom:12px}
+.fld{width:100%;min-height:44px;padding:0 12px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:12px;outline:0}
+.fld:focus{box-shadow:var(--sh)}
+textarea.fld{padding:10px 12px;min-height:84px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;background:var(--primary);border:var(--bw) solid var(--border);border-radius:12px;font-weight:700;box-shadow:var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--border)}
+.btn.alt{background:var(--surface)}.btn.dng{background:var(--danger);color:#fff}.btn.sm{min-height:36px;padding:0 12px;font-size:13px;box-shadow:2px 2px 0 var(--border)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:14px;box-shadow:var(--sh);width:100%;text-align:left}
+.item.click{cursor:pointer}
+.av{flex:none;width:42px;height:42px;display:grid;place-items:center;background:var(--primary);border:var(--bw) solid var(--border);border-radius:50%;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.bd{flex:1;min-width:0}
+.bd b{display:block;overflow-wrap:anywhere}
+.bd small{display:block;color:var(--text2);overflow-wrap:anywhere}
+.pill{display:inline-block;margin-left:6px;padding:0 8px;font-size:11px;font-weight:700;line-height:18px;border:var(--bw) solid var(--border);border-radius:999px;vertical-align:middle;background:var(--surface)}
+.pill.bad{background:var(--danger);color:#fff}.pill.good{background:var(--ok);color:#fff}.pill.warn{background:var(--primary)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.snip{margin-top:4px;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.empty,.err{padding:24px 14px;text-align:center;color:var(--text2)}
+.err{color:var(--danger);font-weight:700}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(41,37,28,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:var(--bg);border:var(--bw) solid var(--border);border-radius:20px 20px 0 0;box-shadow:var(--sh-lg);padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:10px 0;font-size:14px}
+.kv dt{color:var(--text2);font-weight:700}.kv dd{margin:0;overflow-wrap:anywhere}
+.full{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;background:var(--surface);border:var(--bw) dashed var(--border);border-radius:12px;margin-top:8px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{max-width:380px;width:100%;box-shadow:var(--sh-lg);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);z-index:99;max-width:90vw;padding:10px 16px;background:var(--dark);color:var(--primary);border:var(--bw) solid var(--border);border-radius:12px;box-shadow:var(--sh);font-weight:700}
+.sel{min-height:44px;padding:0 10px;background:var(--surface);border:var(--bw) solid var(--border);border-radius:12px}
+.skel{height:64px;border:var(--bw) solid var(--border);border-radius:14px;background:linear-gradient(90deg,#eee 25%,#f7f7f2 50%,#eee 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+<div class="login" id="vLogin" hidden>
+  <div class="card">
+    <div class="brand" style="font-size:26px">Prampass.<small>Admin</small></div>
+    <p style="color:var(--text2)">Panel khusus administrator. Masuk dengan akun Google yang telah diotorisasi.</p>
+    <p class="err" id="lgErr" hidden role="alert"></p>
+    <button class="btn" id="bLogin" style="width:100%">Masuk dengan Google</button>
+    <button class="btn alt" id="bOut2" style="width:100%;margin-top:10px" hidden>Keluar</button>
+  </div>
+</div>
+
+<div id="vApp" hidden>
+  <header class="top">
+    <div class="bar"><div class="brand">Prampass.<small>Admin</small></div><div class="me" id="meTxt"></div><button class="btn sm alt" id="bOut">Keluar</button></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-t="ov">Overview</button><button class="tab" data-t="us">Pengguna</button><button class="tab" data-t="po">Postingan</button>
+      <button class="tab" data-t="cm">Komentar</button><button class="tab" data-t="co">Komunitas</button><button class="tab" data-t="md">Moderasi</button><button class="tab" data-t="lg">Log Moderasi</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="module">
+/* Konfigurasi publik Firebase (bukan rahasia). Otorisasi admin TIDAK ada di sini: dicek ulang oleh Edge Function admin-api. */
+const firebaseConfig={apiKey:"AIzaSyBBv_37qZ7jYY8WWZ0qCD-PRxxCi1Io8do",authDomain:"prampasforum.firebaseapp.com",projectId:"prampasforum",appId:"1:619860407951:web:467fdf4d087bad533962fa"};
+const API="https://ychowmsgfvammroexqfp.supabase.co/functions/v1/admin-api";
+const V="10.14.1",base=`https://www.gstatic.com/firebasejs/${V}/`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=d=>{if(!d)return"—";const x=new Date(d);return isNaN(x)?"—":x.toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})};
+const ini=n=>(String(n||"?").trim()[0]||"?").toUpperCase();
+const av=(n,u)=>`<div class="av">${u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:esc(ini(n))}</div>`;
+let toastT;const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)};
+
+let A,Au,auth,user=null,tab="ov";
+async function init(){
+  try{
+    const [a,b]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js")]);
+    A=a;Au=b;auth=Au.getAuth(A.initializeApp(firebaseConfig));
+    Au.onAuthStateChanged(auth,onUser);
+  }catch(e){showLogin("Tidak dapat memuat Firebase. Periksa koneksi.")}
+}
+function showLogin(msg,denied){$("#vApp").hidden=true;$("#vLogin").hidden=false;const e=$("#lgErr");e.hidden=!msg;e.textContent=msg||"";$("#bOut2").hidden=!denied;$("#bLogin").hidden=!!denied}
+async function onUser(u){
+  user=u;if(!u){showLogin();return}
+  try{
+    const r=await api("me");
+    $("#meTxt").textContent=r.email;$("#vLogin").hidden=true;$("#vApp").hidden=false;go(tab);
+  }catch(e){
+    // 401/403 dari server => bukan admin. Antarmuka tidak memberi akses apa pun tanpa jawaban server.
+    showLogin(e.status===403||e.status===401?"Akun ini tidak berhak mengakses panel admin.":(e.message||"Gagal terhubung ke server"),true);
+  }
+}
+async function api(action,data={},retry){
+  const t=await user.getIdToken(!!retry);
+  let r;try{r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({action,...data})})}
+  catch(e){const x=new Error("Tidak dapat menghubungi server admin.");x.status=0;throw x}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&!retry)return api(action,data,true);
+  if(!r.ok){const x=new Error(j.error||"Permintaan gagal ("+r.status+")");x.status=r.status;throw x}
+  return j;
+}
+$("#bLogin").onclick=async()=>{
+  try{await Au.signInWithPopup(auth,new Au.GoogleAuthProvider())}
+  catch(e){if(e.code==="auth/popup-blocked")Au.signInWithRedirect(auth,new Au.GoogleAuthProvider());else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")showLogin("Login gagal: "+(e.code||e.message))}
+};
+const out=()=>Au.signOut(auth);$("#bOut").onclick=out;$("#bOut2").onclick=out;
+
+/* ---------- UI util ---------- */
+const skel=n=>'<div class="list">'+'<div class="skel"></div>'.repeat(n)+'</div>';
+const errBox=e=>`<div class="err">${esc(e.message||e)}</div>`;
+function openModal(html){$("#sheet").innerHTML=html;$("#modal").hidden=false}
+function closeModal(){$("#modal").hidden=true;$("#sheet").innerHTML=""}
+$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+function askReason(title,text,ok,danger){
+  return new Promise(res=>{
+    openModal(`<h3>${esc(title)}</h3><p style="margin:0 0 10px;color:var(--text2)">${esc(text)}</p><textarea class="fld" id="rsn" maxlength="300" placeholder="Alasan (opsional, tercatat di log)"></textarea><div class="acts"><button class="btn ${danger?"dng":""}" id="rsOk">${esc(ok)}</button><button class="btn alt" id="rsNo">Batal</button></div>`);
+    $("#rsNo").onclick=()=>{closeModal();res(null)};
+    $("#rsOk").onclick=()=>{const v=$("#rsn").value.trim();closeModal();res(v)};
+    $("#rsn").focus();
+  });
+}
+async function act(btn,fn,okMsg){
+  if(btn)btn.disabled=true;
+  try{await fn();toast(okMsg||"Berhasil");return true}catch(e){toast(e.message||"Gagal");return false}finally{if(btn)btn.disabled=false}
+}
+
+/* ---------- Router ---------- */
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(b)go(b.dataset.t)});
+function go(t,arg){
+  tab=t;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  ({ov:vOverview,us:vUsers,po:vPosts,cm:vComments,co:vComms,md:vMod,lg:vLogs})[t](arg);
+  window.scrollTo(0,0);
+}
+const M=()=>$("#main");
+
+/* ---------- Overview ---------- */
+async function vOverview(){
+  M().innerHTML="<h2>Overview</h2>"+skel(3);
+  try{
+    const s=await api("stats");
+    const c=(n,l,hl)=>`<div class="stat ${hl?"hl":""}"><b>${Number(n).toLocaleString("id-ID")}</b><span>${l}</span></div>`;
+    M().innerHTML=`<h2>Overview</h2><div class="stats">${c(s.users,"Pengguna terdaftar",1)}${c(s.posts,"Postingan umum")}${c(s.allPosts,"Semua postingan (termasuk komunitas)")}${c(s.communities,"Komunitas")}${c(s.comments,"Komentar")}${c(s.banned,"Pengguna dibanned")}${c(s.takedowns,"Konten ditakedown")}</div>
+    <p class="empty" style="text-align:left">Angka dihitung langsung dari database memakai agregasi <i>count</i> (satu pembacaan per ±1000 entri indeks). Statistik Premium dan Payment Orders akan ditambahkan pada Tahap C. Laporan (reports) belum ada karena aplikasi belum memiliki sistem laporan.</p>`;
+  }catch(e){M().innerHTML="<h2>Overview</h2>"+errBox(e)}
+}
+
+/* ---------- Pengguna ---------- */
+let uq="";
+function vUsers(){
+  M().innerHTML=`<h2>Pengguna</h2><form class="srch" id="uf"><input class="fld" id="uq" placeholder="Cari nama tampilan (awalan) atau UID" value="${esc(uq)}" maxlength="60"><button class="btn">Cari</button></form><div id="ul"></div>`;
+  $("#uf").onsubmit=e=>{e.preventDefault();uq=$("#uq").value.trim();loadUsers()};loadUsers();
+}
+async function loadUsers(cursor,append){
+  const box=$("#ul");if(!append)box.innerHTML=skel(4);
+  try{
+    const r=await api("users_list",{q:uq,cursor});
+    const html=r.users.map(u=>`<button class="item click" data-u="${esc(u.uid)}">${av(u.displayName,u.photoURL)}<div class="bd"><b>${esc(u.displayName)}${u.banned?'<span class="pill bad">Banned</span>':""}</b><small>${esc(u.uid)}</small></div></button>`).join("");
+    if(append){$("#ul .list").insertAdjacentHTML("beforeend",html);const m=$("#more");if(m)m.remove()}
+    else box.innerHTML=r.users.length?`<div class="list">${html}</div>`:'<div class="empty">Pengguna tidak ditemukan. Pencarian nama peka huruf besar/kecil dan berdasarkan awalan.</div>';
+    if(r.next)box.insertAdjacentHTML("beforeend",`<button class="btn alt" id="more" style="margin-top:12px;width:100%" data-c="${esc(r.next)}">Muat lagi</button>`);
+  }catch(e){box.innerHTML=errBox(e)}
+}
+document.addEventListener("click",e=>{
+  const m=e.target.closest("#more");if(m){loadUsers(m.dataset.c,true);return}
+  const u=e.target.closest("#ul [data-u]");if(u)userDetail(u.dataset.u);
+});
+async function userDetail(uid){
+  openModal('<div class="skel"></div>');
+  try{
+    const u=await api("user_get",{uid});
+    openModal(`<div class="row">${av(u.displayName,u.photoURL)}<div class="bd"><h3 style="margin:0">${esc(u.displayName)}${u.ban?'<span class="pill bad">Banned</span>':'<span class="pill good">Aktif</span>'}</h3></div></div>
+    <dl class="kv"><dt>UID</dt><dd>${esc(u.uid)}</dd><dt>Bio</dt><dd>${esc(u.bio||"—")}</dd><dt>Bergabung</dt><dd>${fmt(u.createdAt)}</dd><dt>Postingan</dt><dd>${u.posts}</dd>${u.ban?`<dt>Alasan ban</dt><dd>${esc(u.ban.reason||"—")}</dd><dt>Waktu ban</dt><dd>${fmt(u.ban.at)}</dd>`:""}</dl>
+    <p style="color:var(--text2);font-size:13px;margin:0">Hanya profil publik yang ditampilkan. Email pribadi tidak dibaca panel ini.</p>
+    <div class="acts">${u.ban?'<button class="btn" id="uUn">Unban</button>':'<button class="btn dng" id="uBan">Ban pengguna</button>'}<button class="btn alt" id="uClose">Tutup</button></div>`);
+    $("#uClose").onclick=closeModal;
+    if($("#uBan"))$("#uBan").onclick=async()=>{const r=await askReason("Ban "+u.displayName+"?","Akun dinonaktifkan di Firebase Auth, token dicabut, dan seluruh akses Firestore ditolak oleh Rules.","Ban",true);if(r===null)return;if(await act(null,()=>api("ban",{uid,reason:r}),"Pengguna dibanned")){loadUsers();}};
+    if($("#uUn"))$("#uUn").onclick=async()=>{const r=await askReason("Unban "+u.displayName+"?","Akun diaktifkan kembali.","Unban");if(r===null)return;if(await act(null,()=>api("unban",{uid,reason:r}),"Ban dicabut")){loadUsers();}};
+  }catch(e){openModal(errBox(e)+'<div class="acts"><button class="btn alt" id="x">Tutup</button></div>');$("#x").onclick=closeModal}
+}
+
+/* ---------- Postingan ---------- */
+let pq="",pcid="";
+function vPosts(arg){
+  if(arg&&arg.cid!==undefined){pcid=arg.cid||"";pq=""}
+  M().innerHTML=`<h2>Postingan</h2><form class="srch" id="pf" style="flex-wrap:wrap"><input class="fld" id="pq" placeholder="Cari judul, isi, nama, atau ID" value="${esc(pq)}" maxlength="60" style="flex:1 1 200px"><input class="fld" id="pc" placeholder="ID komunitas (kosong = umum)" value="${esc(pcid)}" maxlength="64" style="flex:1 1 160px"><button class="btn">Cari</button></form><p class="empty" style="padding:0 0 10px;text-align:left" id="pn"></p><div id="pl"></div>`;
+  $("#pf").onsubmit=e=>{e.preventDefault();pq=$("#pq").value.trim();pcid=$("#pc").value.trim();loadPosts()};loadPosts();
+}
+let pcache=[];
+async function loadPosts(cursor,append){
+  const box=$("#pl");if(!append)box.innerHTML=skel(4);
+  $("#pn").textContent=pq?"Pencarian memeriksa 200 postingan terbaru pada cakupan ini.":"";
+  try{
+    const r=await api("posts_list",{q:pq,cid:pcid||undefined,cursor});
+    if(!append)pcache=[];pcache.push(...r.posts);
+    const html=r.posts.map(p=>`<button class="item click" data-p="${esc(p.id)}" data-pc="${esc(p.cid||"")}"><div class="bd"><b>${esc(p.title)}${p.takedown?'<span class="pill bad">Ditakedown</span>':""}</b><small>${esc(p.authorName)} · ${esc(p.category||"")} · ${fmt(p.createdAt)}</small><div class="snip">${esc(p.takedown&&p.original?"(asli) "+p.original.content:p.content)}</div></div></button>`).join("");
+    if(append){$("#pl .list").insertAdjacentHTML("beforeend",html);const m=$("#pmore");if(m)m.remove()}
+    else box.innerHTML=r.posts.length?`<div class="list">${html}</div>`:'<div class="empty">Tidak ada postingan.</div>';
+    if(r.next)box.insertAdjacentHTML("beforeend",`<button class="btn alt" id="pmore" style="margin-top:12px;width:100%" data-c="${esc(r.next)}">Muat lagi</button>`);
+  }catch(e){box.innerHTML=errBox(e)}
+}
+document.addEventListener("click",e=>{
+  const m=e.target.closest("#pmore");if(m){loadPosts(m.dataset.c,true);return}
+  const p=e.target.closest("#pl [data-p]");if(p)postDetail(p.dataset.p,p.dataset.pc);
+});
+function postDetail(id,cid){
+  const p=pcache.find(x=>x.id===id&&(x.cid||"")===cid);if(!p)return;
+  const o=p.takedown&&p.original?p.original:p;
+  openModal(`<h3>${esc(o.title)}${p.takedown?'<span class="pill bad">Ditakedown</span>':""}</h3>
+  <dl class="kv"><dt>Penulis</dt><dd>${esc(p.authorName)}<br><small>${esc(p.authorUid)}</small></dd><dt>Waktu</dt><dd>${fmt(p.createdAt)}</dd><dt>Statistik</dt><dd>${p.likesCount} suka · ${p.commentsCount} komentar</dd><dt>ID</dt><dd>${esc((p.cid?p.cid+"/":"")+p.id)}</dd></dl>
+  <div class="full">${esc(o.content)}</div>${o.imageURL&&/^https:\/\//.test(o.imageURL)?`<img src="${esc(o.imageURL)}" alt="" style="max-width:100%;border:var(--bw) solid var(--border);border-radius:12px;margin-top:10px" referrerpolicy="no-referrer">`:""}
+  <div class="acts">${p.takedown?'<button class="btn" id="pRs">Pulihkan</button>':'<button class="btn dng" id="pTd">Takedown</button>'}<button class="btn alt" id="pCm">Lihat komentar</button><button class="btn alt" id="pX">Tutup</button></div>`);
+  $("#pX").onclick=closeModal;
+  $("#pCm").onclick=()=>{closeModal();go("cm",{postId:id,cid})};
+  if($("#pTd"))$("#pTd").onclick=async()=>{const r=await askReason("Takedown postingan?","Isi asli diarsipkan khusus admin; postingan menghilang dari feed, detail, dan pencarian pengguna.","Takedown",true);if(r===null)return;if(await act(null,()=>api("post_takedown",{postId:id,cid:cid||undefined,reason:r}),"Postingan ditakedown"))loadPosts()};
+  if($("#pRs"))$("#pRs").onclick=async()=>{const r=await askReason("Pulihkan postingan?","Isi asli dikembalikan dan tampil lagi bagi pengguna.","Pulihkan");if(r===null)return;if(await act(null,()=>api("post_restore",{postId:id,cid:cid||undefined,reason:r}),"Postingan dipulihkan"))loadPosts()};
+}
+
+/* ---------- Komentar ---------- */
+let cmPost="",cmCid="",cmq="",ccache=[];
+function vComments(arg){
+  if(arg){cmPost=arg.postId||"";cmCid=arg.cid||""}
+  M().innerHTML=`<h2>Komentar</h2><form class="srch" id="cf" style="flex-wrap:wrap"><input class="fld" id="cpost" placeholder="ID postingan (kosong = terbaru)" value="${esc(cmPost)}" maxlength="64" style="flex:1 1 180px"><input class="fld" id="ccid" placeholder="ID komunitas (jika ada)" value="${esc(cmCid)}" maxlength="64" style="flex:1 1 150px"><input class="fld" id="cq" placeholder="Filter teks/nama" value="${esc(cmq)}" maxlength="60" style="flex:1 1 150px"><button class="btn">Tampilkan</button></form><div id="cl"></div>`;
+  $("#cf").onsubmit=e=>{e.preventDefault();cmPost=$("#cpost").value.trim();cmCid=$("#ccid").value.trim();cmq=$("#cq").value.trim();loadComments()};loadComments();
+}
+async function loadComments(){
+  const box=$("#cl");box.innerHTML=skel(4);
+  try{
+    const r=await api("comments_list",{postId:cmPost||undefined,cid:cmCid||undefined});
+    ccache=r.comments.filter(c=>!cmq||[c.content,c.authorName,c.authorUid].join(" ").toLowerCase().includes(cmq.toLowerCase()));
+    box.innerHTML=ccache.length?`<div class="list">${ccache.map((c,i)=>`<div class="item"><div class="bd"><b>${esc(c.authorName)}${c.takedown?'<span class="pill bad">Ditakedown</span>':""}</b><small>${fmt(c.createdAt)} · post ${esc(c.postId)}${c.cid?" · komunitas "+esc(c.cid):""}</small><div class="snip">${esc(c.content)}</div><div class="acts">${c.takedown?`<button class="btn sm" data-cr="${i}">Pulihkan</button>`:`<button class="btn sm dng" data-ct="${i}">Takedown</button>`}</div></div></div>`).join("")}</div>`:'<div class="empty">Tidak ada komentar.</div>';
+  }catch(e){box.innerHTML=errBox(e)+(!cmPost?'<p class="empty">Daftar komentar terbaru memerlukan indeks collection-group (lihat README). Anda tetap dapat membuka komentar per postingan.</p>':"")}
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-ct]"),r=e.target.closest("[data-cr]");if(!t&&!r)return;
+  const c=ccache[Number((t||r).dataset.ct??(t||r).dataset.cr)];if(!c)return;
+  const args={postId:c.postId,cid:c.cid||undefined,commentId:c.id};
+  if(t){const x=await askReason("Takedown komentar?","Isi komentar diganti placeholder; balasan di bawahnya tetap utuh.","Takedown",true);if(x===null)return;if(await act(null,()=>api("comment_takedown",{...args,reason:x}),"Komentar ditakedown"))loadComments()}
+  else{const x=await askReason("Pulihkan komentar?","Isi asli dikembalikan.","Pulihkan");if(x===null)return;if(await act(null,()=>api("comment_restore",{...args,reason:x}),"Komentar dipulihkan"))loadComments()}
+});
+
+/* ---------- Komunitas ---------- */
+let coq="",cocache=[];
+function vComms(){
+  M().innerHTML=`<h2>Komunitas</h2><form class="srch" id="cof"><input class="fld" id="coq" placeholder="Cari nama, pemilik, kategori, atau ID" value="${esc(coq)}" maxlength="60"><button class="btn">Cari</button></form><div id="col"></div>`;
+  $("#cof").onsubmit=e=>{e.preventDefault();coq=$("#coq").value.trim();loadComms()};loadComms();
+}
+async function loadComms(){
+  const box=$("#col");box.innerHTML=skel(4);
+  try{
+    const r=await api("communities_list",{q:coq});cocache=r.communities;
+    box.innerHTML=cocache.length?`<div class="list">${cocache.map((c,i)=>`<button class="item click" data-co="${i}"><div class="bd"><b>${esc(c.name)}${c.suspended?'<span class="pill bad">Disuspend</span>':""}<span class="pill">${esc(c.visibility)}</span></b><small>${esc(c.category)} · ${c.memberCount} anggota · pemilik ${esc(c.ownerName)}</small></div></button>`).join("")}</div>`:'<div class="empty">Komunitas tidak ditemukan.</div>';
+  }catch(e){box.innerHTML=errBox(e)}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-co]");if(!b)return;const c=cocache[Number(b.dataset.co)];if(!c)return;
+  openModal(`<h3>${esc(c.name)}${c.suspended?'<span class="pill bad">Disuspend</span>':""}</h3><dl class="kv"><dt>ID</dt><dd>${esc(c.id)}</dd><dt>Kategori</dt><dd>${esc(c.category)}</dd><dt>Visibilitas</dt><dd>${esc(c.visibility)}</dd><dt>Anggota</dt><dd>${c.memberCount}</dd><dt>Pemilik</dt><dd>${esc(c.ownerName)}<br><small>${esc(c.ownerUid)}</small></dd><dt>Dibuat</dt><dd>${fmt(c.createdAt)}</dd>${c.suspended?`<dt>Alasan</dt><dd>${esc(c.suspendReason||"—")}</dd>`:""}</dl><div class="full">${esc(c.description||"Tanpa deskripsi")}</div>
+  <p style="color:var(--text2);font-size:13px">Suspend menyembunyikan komunitas dari daftar pengguna. Struktur peran, anggota, dan permintaan bergabung tidak diubah.</p>
+  <div class="acts">${c.suspended?'<button class="btn" id="coUn">Cabut suspend</button>':'<button class="btn dng" id="coSu">Suspend komunitas</button>'}<button class="btn alt" id="coPo">Lihat postingan</button><button class="btn alt" id="coX">Tutup</button></div>`);
+  $("#coX").onclick=closeModal;$("#coPo").onclick=()=>{closeModal();go("po",{cid:c.id})};
+  if($("#coSu"))$("#coSu").onclick=async()=>{const r=await askReason("Suspend "+c.name+"?","Komunitas disembunyikan dari pengguna biasa.","Suspend",true);if(r===null)return;if(await act(null,()=>api("community_suspend",{cid:c.id,reason:r}),"Komunitas disuspend"))loadComms()};
+  if($("#coUn"))$("#coUn").onclick=async()=>{const r=await askReason("Cabut suspend?","Komunitas tampil lagi.","Cabut");if(r===null)return;if(await act(null,()=>api("community_unsuspend",{cid:c.id,reason:r}),"Suspend dicabut"))loadComms()};
+});
+
+/* ---------- Moderasi (antrian aktif) ---------- */
+async function vMod(){
+  M().innerHTML="<h2>Moderasi</h2>"+skel(3);
+  try{
+    const [b,t]=await Promise.all([api("bans_list"),api("takedowns_list")]);
+    M().innerHTML=`<h2>Moderasi</h2><h3>Pengguna dibanned (${b.bans.length})</h3>${b.bans.length?`<div class="list">${b.bans.map(x=>`<div class="item"><div class="bd"><b>${esc(x.displayName)}</b><small>${esc(x.uid)} · ${fmt(x.at)}</small><div class="snip">${esc(x.reason||"Tanpa alasan")}</div><div class="acts"><button class="btn sm" data-unban="${esc(x.uid)}">Unban</button></div></div></div>`).join("")}</div>`:'<div class="empty">Tidak ada.</div>'}
+    <h3 style="margin-top:20px">Konten ditakedown (${t.items.length})</h3>${t.items.length?`<div class="list">${t.items.map(x=>`<div class="item"><div class="bd"><b>${x.kind==="post"?"Postingan":"Komentar"}</b><small>${esc(x.targetPath)} · ${fmt(x.at)}</small><div class="snip">${esc(x.preview||"")}</div><div class="snip" style="color:var(--text2)">Alasan: ${esc(x.reason||"—")}</div><div class="acts"><button class="btn sm" data-restore="${esc(x.targetPath)}" data-kind="${esc(x.kind)}">Pulihkan</button></div></div></div>`).join("")}</div>`:'<div class="empty">Tidak ada.</div>'}`;
+  }catch(e){M().innerHTML="<h2>Moderasi</h2>"+errBox(e)}
+}
+document.addEventListener("click",async e=>{
+  const u=e.target.closest("[data-unban]");
+  if(u){const r=await askReason("Unban pengguna?","Akun diaktifkan kembali.","Unban");if(r===null)return;if(await act(null,()=>api("unban",{uid:u.dataset.unban,reason:r}),"Ban dicabut"))vMod();return}
+  const x=e.target.closest("[data-restore]");if(!x)return;
+  const s=x.dataset.restore.split("/");let cid,postId,commentId;
+  if(s[0]==="communities"){cid=s[1];postId=s[3];commentId=s[5]}else{postId=s[1];commentId=s[3]}
+  const r=await askReason("Pulihkan konten?","Isi asli dikembalikan.","Pulihkan");if(r===null)return;
+  if(await act(null,()=>api(x.dataset.kind==="post"?"post_restore":"comment_restore",{postId,cid,commentId,reason:r}),"Konten dipulihkan"))vMod();
+});
+
+/* ---------- Log moderasi ---------- */
+const AL={ban_user:"Ban pengguna",unban_user:"Unban pengguna",takedown_post:"Takedown postingan",restore_post:"Pulihkan postingan",takedown_comment:"Takedown komentar",restore_comment:"Pulihkan komentar",suspend_community:"Suspend komunitas",unsuspend_community:"Cabut suspend komunitas"};
+async function vLogs(){
+  M().innerHTML="<h2>Log Moderasi</h2>"+skel(4);
+  try{
+    const r=await api("logs_list",{});
+    M().innerHTML=`<h2>Log Moderasi</h2>${r.logs.length?`<div class="list">${r.logs.map(l=>`<div class="item"><div class="bd"><b>${esc(AL[l.action]||l.action)}</b><small>${fmt(l.at)} · admin ${esc(l.adminUid)}</small><small>Target: ${esc(l.targetType||"—")} ${esc(l.targetId||"")}${l.targetUid?" · pemilik "+esc(l.targetUid):""}${l.orderId?" · order "+esc(l.orderId):""}</small>${l.reason?`<div class="snip">${esc(l.reason)}</div>`:""}</div></div>`).join("")}</div>`:'<div class="empty">Belum ada tindakan tercatat.</div>'}`;
+  }catch(e){M().innerHTML="<h2>Log Moderasi</h2>"+errBox(e)}
+}
+init();
+</script>
+</body>
+</html>
