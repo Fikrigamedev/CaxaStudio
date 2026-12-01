@@ -3313,7 +3313,7 @@ const Chat=(()=>{
     if(c==="unauthenticated")return ["Sesi berakhir","Keluar lalu masuk kembali, kemudian coba lagi."];
     if(c==="failed-precondition")return ["Indeks Firestore belum siap","Buat indeks yang diminta Firebase (lihat Console) lalu coba lagi."];
     if(c==="resource-exhausted")return ["Kuota Firestore habis","Coba lagi nanti."];
-    return ["Pencarian gagal",errText(e)];
+    return ["Pencarian gagal",errText(e)+" ["+((e&&(e.code||e.message))||"?")+"]"];
   }
   function onSearch(){
     clearTimeout(searchTimer);const q=$("#chQ").value.trim(),seq=++searchSeq,box=$("#chRes");
@@ -3986,7 +3986,7 @@ const Social=(()=>{
   const ms=t=>t&&t.toMillis?t.toMillis():typeof t==="number"?t:0;
   const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?"baru saja":s<3600?Math.floor(s/60)+" mnt":Math.floor(s/3600)+" jam"};
   const ov=()=>$("#soc-ov");
-  const fail=e=>toast(e&&e.code==="permission-denied"?"Ditolak server. Pastikan Firestore Rules Tahap 13 sudah dipasang.":errText(e),3200);
+  const fail=e=>toast(e&&e.msg?e.msg:e&&e.code==="permission-denied"?"Ditolak server. Pastikan Firestore Rules Tahap 13 sudah dipasang.":errText(e),3200);
   const act=s=>following.get(s)==="active";
   const jkt=t=>new Date(t+7*3600000).toISOString().slice(0,10);   /* hari kalender WIB */
 
@@ -4028,7 +4028,7 @@ const Social=(()=>{
       following.set(uid,st);paintAll();
       toast(priv?"Permintaan ikuti dikirim":"Anda mengikuti "+(name||"pengguna"));
       notify(priv?"follow_request":"follow",uid,priv?"fr_"+me:"fl_"+me);
-    }catch(e){fail(e&&e.code==="permission-denied"?{code:"x",message:"Tidak dapat mengikuti pengguna ini"}:e)}
+    }catch(e){fail(e&&e.code==="permission-denied"?{msg:"Ditolak server: pasang Firestore Rules v3.3.0 terbaru, atau pengguna ini memblokir Anda."}:e)}
   }
   async function unfollow(uid){
     if(!fb)return;
