@@ -659,6 +659,14 @@ nav.lg-moving button.on{color:var(--lg-act)}
 .ios-tab-refraction .ios-tab-item{background:transparent !important;border:0;box-shadow:none !important;color:var(--lg-tabtxt);min-height:0;height:100%;pointer-events:none}
 .ios-tab-refraction .ios-tab-item.is-active{color:var(--lg-act)}
 @media (prefers-reduced-motion:reduce){.ios-switch-thumb,.ios-slider-thumb{will-change:auto}}
+/* Kamera foto */
+.pfcam{position:fixed;inset:0;z-index:99991;background:#000;display:flex;flex-direction:column}
+.pfcam video{flex:1;min-height:0;width:100%;object-fit:cover;background:#000}
+.pfcam-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:20px 24px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.pfcam-b{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(40,40,44,.55);color:#fff;font-size:20px;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pfcam-b svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pfcam-shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:var(--primary,#F5D900);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 4px 14px rgba(0,0,0,.4);transition:transform .12s}
+.pfcam-shot:active{transform:scale(.9)}
 </style>
 
 </head>
@@ -2892,13 +2900,35 @@ const ChatService={
       return true;
     });
   },
-  /* Cari berdasarkan awalan nama di profiles (publik, tanpa email). */
+  /* Cari pengguna di profiles (publik, tanpa email). "Username" = displayName.
+     1) awalan nama (indeks Firestore, tahan variasi huruf besar/kecil)
+     2) cocok di bagian mana pun dari nama (kata ke-2 dst), dicari lokal pada daftar profil terbaru (cache 60 dtk).
+     Salah satu sumber boleh gagal; error baru dilempar bila SEMUA gagal, dengan kode aslinya. */
+  _scan:{t:0,p:null},
+  _scanAll(fb){
+    const n=Date.now(),c=this._scan;
+    if(c.p&&n-c.t<60000)return c.p;
+    const {F,db}=fb;
+    c.t=n;c.p=F.getDocs(F.query(F.collection(db,"profiles"),F.orderBy("createdAt","desc"),F.limit(500))).catch(e=>{c.p=null;throw e});
+    return c.p;
+  },
   async search(fb,me,term){
     const {F,db}=fb,col=F.collection(db,"profiles");
-    const snaps=await Promise.all(chatVariants(term).map(v=>F.getDocs(F.query(col,F.orderBy("displayName"),F.startAt(v),F.endAt(v+""),F.limit(10)))));
+    const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+    const q=nz(term);if(!q)return [];
+    const words=q.split(" ");
+    const jobs=[...chatVariants(String(term).trim()).map(v=>F.getDocs(F.query(col,F.orderBy("displayName"),F.startAt(v),F.endAt(v+"\uf8ff"),F.limit(10)))),this._scanAll(fb)];
+    const res=await Promise.allSettled(jobs);
+    const ok=res.filter(r=>r.status==="fulfilled");
+    if(!ok.length)throw res[0].reason||{code:"unavailable"};
     const out=new Map();
-    snaps.forEach(s=>s.docs.forEach(d=>{const x=d.data();if(d.id!==me&&typeof x.displayName==="string")out.set(d.id,{uid:d.id,displayName:x.displayName,photoURL:x.photoURL||null})}));
-    return [...out.values()].sort((a,b)=>a.displayName.localeCompare(b.displayName,"id")).slice(0,20);
+    ok.forEach(r=>r.value.docs.forEach(d=>{
+      const x=d.data();if(d.id===me||typeof x.displayName!=="string")return;
+      const n=nz(x.displayName);
+      if(!words.every(w=>n.includes(w)))return;      /* semua kata yang diketik harus ada di nama */
+      out.set(d.id,{uid:d.id,displayName:x.displayName,photoURL:x.photoURL||null,rank:n.startsWith(q)?0:1});
+    }));
+    return [...out.values()].sort((a,b)=>a.rank-b.rank||a.displayName.localeCompare(b.displayName,"id")).slice(0,20);
   }
 };
 
@@ -2974,7 +3004,7 @@ const VN=(()=>{
   const haptic=()=>{try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}};
   function micErr(e){
     const n=e&&e.name;
-    if(n==="NotAllowedError"||n==="PermissionDeniedError")return "Izin mikrofon ditolak. Aktifkan izin mikrofon untuk situs ini di pengaturan browser.";
+    if(n==="NotAllowedError"||n==="PermissionDeniedError")return "Izin mikrofon ditolak. Aktifkan izin Mikrofon untuk aplikasi di Pengaturan.";
     if(n==="NotFoundError"||n==="DevicesNotFoundError")return "Perangkat ini tidak memiliki mikrofon.";
     if(n==="NotReadableError"||n==="TrackStartError")return "Mikrofon sedang dipakai aplikasi lain.";
     if(n==="SecurityError")return "Perekaman butuh koneksi aman (HTTPS).";
@@ -3200,16 +3230,26 @@ const Chat=(()=>{
 
   document.addEventListener("pinchange",()=>renderList());
   /* ---------- pencarian ---------- */
+  /* Bedakan jaringan / izin / indeks / lainnya (bukan semuanya "gagal") */
+  function searchErr(e){
+    const c=e&&e.code||"";
+    if(!navigator.onLine||c==="unavailable"||c==="app/sdk-load"||c==="deadline-exceeded"||/network|offline|fetch/i.test(String(e&&e.message)))return ["Tidak ada koneksi","Periksa internet lalu coba lagi."];
+    if(c==="permission-denied")return ["Akses pencarian ditolak","Rules Firestore menolak membaca profil. Pastikan sudah login dan Rules terbaru terpasang."];
+    if(c==="unauthenticated")return ["Sesi berakhir","Keluar lalu masuk kembali, kemudian coba lagi."];
+    if(c==="failed-precondition")return ["Indeks Firestore belum siap","Buat indeks yang diminta Firebase (lihat Console) lalu coba lagi."];
+    if(c==="resource-exhausted")return ["Kuota Firestore habis","Coba lagi nanti."];
+    return ["Pencarian gagal",errText(e)];
+  }
   function onSearch(){
     clearTimeout(searchTimer);const q=$("#chQ").value.trim(),seq=++searchSeq,box=$("#chRes");
-    if(q.length<2){box.innerHTML=emptyBlock(ICS,"Cari anggota","Ketik minimal 2 huruf awal nama.");return}
+    if(q.length<2){box.innerHTML=emptyBlock(ICS,"Cari anggota","Ketik minimal 2 huruf dari nama pengguna.");return}
     box.innerHTML=SK.card(2);
     searchTimer=setTimeout(async()=>{
       try{
         const r=await ChatService.search(fb,me,q);if(seq!==searchSeq||!me)return;
         r.forEach(u=>profiles.set(u.uid,{displayName:u.displayName,photoURL:u.photoURL}));
-        box.innerHTML=r.length?r.map(u=>`<div class="card chres"><div class="av">${avatarHTML(u)}</div><div class="body"><div class="who">${esc(u.displayName)}</div></div><button type="button" class="chip on" data-peer="${esc(u.uid)}">Chat</button></div>`).join(""):emptyBlock(ICS,"Pengguna tidak ditemukan",navigator.onLine?"Coba awalan nama lain.":"Periksa koneksi internet.");
-      }catch(e){if(seq!==searchSeq)return;console.warn("cari pengguna",e);box.innerHTML=emptyBlock(ERRI,"Pencarian gagal",esc(errText(e)),'<div style="margin-top:14px"><button class="btn" data-chsretry="1">Coba lagi</button></div>')}
+        box.innerHTML=r.length?r.map(u=>`<div class="card chres"><div class="av" data-prof="${esc(u.uid)}" data-name="${esc(u.displayName)}" data-photo="${esc(u.photoURL||"")}">${avatarHTML(u)}</div><div class="body" data-prof="${esc(u.uid)}" data-name="${esc(u.displayName)}" data-photo="${esc(u.photoURL||"")}"><div class="who">${esc(u.displayName)}</div></div><button type="button" class="chip on" data-peer="${esc(u.uid)}">Chat</button></div>`).join(""):emptyBlock(ICS,"Pengguna tidak ditemukan",navigator.onLine?"Tidak ada nama yang cocok dengan \u201c"+esc(q)+"\u201d. Coba kata lain.":"Periksa koneksi internet.");
+      }catch(e){if(seq!==searchSeq)return;console.warn("cari pengguna",e&&e.code,e);const sc=searchErr(e);box.innerHTML=emptyBlock(ERRI,sc[0],esc(sc[1]),'<div style="margin-top:14px"><button class="btn" data-chsretry="1">Coba lagi</button></div>')}
     },350);
   }
 
@@ -3656,7 +3696,7 @@ const Chat=(()=>{
     if(e.target.closest("[data-chmore]")){listMax=Math.min(CHAT_LIST_MAX,listMax+CHAT_LIST);startList()}
   });
   $("#chQ").addEventListener("input",onSearch);
-  $("#chRes").addEventListener("click",e=>{const p=e.target.closest("[data-peer]");if(p){open(p.dataset.peer);return}if(e.target.closest("[data-chsretry]"))onSearch()});
+  $("#chRes").addEventListener("click",e=>{const pf=e.target.closest("[data-prof]");if(pf){Usr.open(pf.dataset.prof,pf.dataset.name,pf.dataset.photo||null);return}const p=e.target.closest("[data-peer]");if(p){open(p.dataset.peer);return}if(e.target.closest("[data-chsretry]"))onSearch()});
   $("#crMsgs").addEventListener("click",e=>{
     const vp=e.target.closest("[data-vnplay]");
     if(vp){const mm=room&&room.store.map.get(vp.dataset.vnplay);if(mm&&mm.audio){const x=vp.closest(".vn");if(x)x.classList.remove("bad");VNPlay.toggle(mm.id,mm.audio.url)}return}
@@ -4071,8 +4111,8 @@ const Live=(()=>{
     if(fb)fb.F.getDoc(fb.F.doc(fb.db,"profiles",uid)).then(s=>{if(s.exists()){const x=s.data();p.displayName=x.displayName||"Pengguna";p.photoURL=x.photoURL||null}p.ok=true;updateTile(uid);if($("#lrSheet").classList.contains("on"))renderSheet()}).catch(e=>console.warn("profil",e));
     return p;
   }
-  const micMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin mikrofon ditolak. Aktifkan di pengaturan browser untuk situs ini.":n==="NotFoundError"?"Perangkat tidak memiliki mikrofon.":n==="NotReadableError"?"Mikrofon sedang dipakai aplikasi lain.":"Mikrofon tidak dapat digunakan."};
-  const camMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin kamera ditolak. Aktifkan di pengaturan browser untuk situs ini.":n==="NotFoundError"?"Perangkat tidak memiliki kamera.":n==="NotReadableError"?"Kamera sedang dipakai aplikasi lain.":"Kamera tidak dapat digunakan."};
+  const micMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin mikrofon ditolak. Aktifkan izin Mikrofon untuk aplikasi di Pengaturan.":n==="NotFoundError"?"Perangkat tidak memiliki mikrofon.":n==="NotReadableError"?"Mikrofon sedang dipakai aplikasi lain.":"Mikrofon tidak dapat digunakan."};
+  const camMsg=e=>{const n=e&&e.name;return n==="NotAllowedError"||n==="PermissionDeniedError"?"Izin kamera ditolak. Aktifkan izin Kamera untuk aplikasi di Pengaturan.":n==="NotFoundError"?"Perangkat tidak memiliki kamera.":n==="NotReadableError"||n==="TrackStartError"?"Kamera sedang dipakai aplikasi lain.":n==="SecurityError"?"Kamera butuh koneksi aman (HTTPS).":n==="OverconstrainedError"?"Kamera yang dipilih tidak tersedia.":"Kamera tidak dapat digunakan."};
 
   /* ---------- pembuatan room ---------- */
   function renderCreate(){
@@ -4192,7 +4232,7 @@ const Live=(()=>{
   function renderCtl(){
     const v=meta.mode==="video";
     $("#lrCtl").innerHTML=`<button type="button" class="ibtn ${micOn?"":"off"}" data-lc="mic" aria-label="${micOn?"Matikan mikrofon":"Nyalakan mikrofon"}" aria-pressed="${!micOn}">${micOn?LI.mic:LI.micoff}</button>`
-      +(v?`<button type="button" class="ibtn ${camOn?"":"off"}" data-lc="cam" aria-label="${camOn?"Matikan kamera":"Nyalakan kamera"}" aria-pressed="${!camOn}">${camOn?LI.cam:LI.camoff}</button>`:"")
+      +(v&&camOn?`<button type="button" class="ibtn" data-lc="flip" aria-label="Balik kamera depan/belakang"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M20 16v3h-3M5 5a9 9 0 0 1 14 3M19 19a9 9 0 0 1-14-3"/></svg></button>`:"")+(v?`<button type="button" class="ibtn ${camOn?"":"off"}" data-lc="cam" aria-label="${camOn?"Matikan kamera":"Nyalakan kamera"}" aria-pressed="${!camOn}">${camOn?LI.cam:LI.camoff}</button>`:"")
       +`<button type="button" class="ibtn" data-lc="people" aria-label="Peserta, undangan, dan tautan">${LI.users}</button><button type="button" class="ibtn leave" data-lc="leave" aria-label="Keluar dari room">${LI.leave}</button>`;
   }
   function renderInfo(){
@@ -4396,16 +4436,29 @@ const Live=(()=>{
     }else{micOn=!micOn;aTrack.enabled=micOn}
     syncMe();
   }
+  let camFace="user";
+  const camC=f=>({video:{facingMode:f,width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
+  async function flipCam(){
+    if(!vTrack)return;
+    const old=camFace,nf=old==="user"?"environment":"user";
+    vTrack.stop();vTrack=null;   /* banyak perangkat tidak bisa membuka dua kamera sekaligus */
+    let t=null,err=null;
+    try{t=(await navigator.mediaDevices.getUserMedia(camC({exact:nf}))).getVideoTracks()[0]}
+    catch(e){err=e;try{t=(await navigator.mediaDevices.getUserMedia(camC(nf))).getVideoTracks()[0];if(t&&t.getSettings&&t.getSettings().facingMode===old){t.stop();t=null}}catch(e2){err=e2}}
+    if(!t){try{t=(await navigator.mediaDevices.getUserMedia(camC(old))).getVideoTracks()[0]}catch(_){}toast(err&&err.name==="NotAllowedError"?camMsg(err):"Kamera "+(nf==="user"?"depan":"belakang")+" tidak tersedia.");}
+    else camFace=nf;
+    vTrack=t;camOn=!!t;setTrackAll("video",vTrack);refreshLocal();syncMe();
+  }
   async function toggleCam(){
     if(vTrack){vTrack.stop();vTrack=null;camOn=false;setTrackAll("video",null)}      /* kamera benar-benar dilepas */
     else{
-      try{vTrack=(await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}})).getVideoTracks()[0];camOn=true;setTrackAll("video",vTrack)}
+      try{vTrack=(await navigator.mediaDevices.getUserMedia(camC(camFace))).getVideoTracks()[0];camOn=true;setTrackAll("video",vTrack)}
       catch(e){toast(camMsg(e));return}
     }
     refreshLocal();syncMe();
   }
   function stopLocal(){
-    [aTrack,vTrack].forEach(t=>{if(t)try{t.stop()}catch(e){}});aTrack=vTrack=null;lstream=null;micOn=camOn=false;
+    [aTrack,vTrack].forEach(t=>{if(t)try{t.stop()}catch(e){}});aTrack=vTrack=null;lstream=null;micOn=camOn=false;camFace="user";
   }
   /* Pembersihan lokal: tutup peer, hentikan mikrofon/kamera, lepas listener. */
   function teardown(){
@@ -4521,7 +4574,7 @@ const Live=(()=>{
   $("#v-liveroom").addEventListener("click",e=>{
     const c=e.target.closest("[data-lc]");
     if(c){const a=c.dataset.lc;
-      if(a==="mic")toggleMic();else if(a==="cam")toggleCam();
+      if(a==="mic")toggleMic();else if(a==="cam")toggleCam();else if(a==="flip")flipCam();
       else if(a==="people"){renderSheet();$("#lrSheet").classList.add("on")}
       else if(a==="leave")leave(false);
       else if(a==="unblock"){blocked=false;tiles.forEach(t=>{if(t.el)t.el.play().catch(()=>{blocked=true})});if(actx&&actx.state==="suspended")actx.resume().catch(()=>{});renderInfo()}
@@ -4659,7 +4712,7 @@ const Call=(()=>{
 
 /* ===== V3: Mention, Siaran, background profil Premium, popup Premium ===== */
 window.V2=(()=>{
-  const APP_VER="3.2.1";
+  const APP_VER="3.2.2";
   let fb=null,me=null,wal=null,unsubs=[],castId="",castT=0,eraseT=0,busy=false,claimed=false;
   const ts=t=>t&&t.toMillis?t.toMillis():0;
   const dRef=(...p)=>fb.F.doc(fb.db,...p);
@@ -5363,6 +5416,105 @@ function init(){
 }
 window.LG={Switch:Switch,Slider:Slider,TabBar:TabBar,wake:wake,upgrade:upgrade};
 if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
+<script id="pf-cam">
+/* Kamera untuk foto (profil, postingan, banner, dll.) + pilihan kamera depan/belakang.
+   Setiap <input type=file accept=image/*> yang diklik menampilkan pilihan "Kamera / Galeri"; hasil kamera dimasukkan
+   ke input yang sama lalu event "change" dikirim, jadi seluruh alur unggah lama (validasi, kompres, upload) tidak berubah.
+   Izin Android diminta oleh pembungkus getUserMedia di native.js (dialog sistem + panduan Buka Pengaturan). */
+(function(){
+"use strict";
+var busy=false;
+function toast(t){var e=document.getElementById("toast");if(!e)return;e.textContent=t;e.classList.add("show");setTimeout(function(){e.classList.remove("show")},2600)}
+function canCam(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext&&window.DataTransfer)}
+function errMsg(e){
+  var n=e&&e.name;
+  if(n==="NotAllowedError"||n==="PermissionDeniedError")return "Izin kamera ditolak. Aktifkan izin Kamera untuk aplikasi di Pengaturan.";
+  if(n==="NotFoundError"||n==="DevicesNotFoundError")return "Perangkat ini tidak memiliki kamera.";
+  if(n==="NotReadableError"||n==="TrackStartError")return "Kamera sedang dipakai aplikasi lain.";
+  if(n==="SecurityError")return "Kamera butuh koneksi aman (HTTPS).";
+  if(n==="OverconstrainedError")return "Kamera yang dipilih tidak tersedia.";
+  return "Kamera tidak dapat digunakan.";
+}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+async function open(facing){
+  var stream=null;
+  async function start(f){
+    if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+    var c=function(fm){return {video:{facingMode:fm,width:{ideal:1920},height:{ideal:1080}},audio:false}};
+    try{stream=await navigator.mediaDevices.getUserMedia(c({ideal:f}))}
+    catch(e){if(e&&(e.name==="OverconstrainedError"||e.name==="NotFoundError")){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}else throw e}
+    var tr=stream.getVideoTracks()[0],st=(tr.getSettings&&tr.getSettings())||{};
+    return st.facingMode||f;
+  }
+  var face=facing||"environment";
+  try{face=await start(face)}catch(e){toast(errMsg(e));return null}
+  return new Promise(function(done){
+    var ov=el("div","pfcam");
+    ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Ambil foto");
+    ov.innerHTML='<video playsinline muted autoplay></video><div class="pfcam-bar"><button type="button" class="pfcam-b" data-a="x" aria-label="Tutup">&#10005;</button><button type="button" class="pfcam-shot" data-a="shot" aria-label="Ambil foto"></button><button type="button" class="pfcam-b" data-a="flip" aria-label="Balik kamera depan/belakang"><svg viewBox="0 0 24 24"><path d="M4 8V5h3M20 16v3h-3M5 5a9 9 0 0 1 14 3M19 19a9 9 0 0 1-14-3"/></svg></button></div>';
+    var v=ov.querySelector("video");
+    function attach(){v.srcObject=stream;v.style.transform=face==="user"?"scaleX(-1)":"none";v.play().catch(function(){})}
+    function finish(file){
+      document.removeEventListener("keydown",key,true);
+      if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+      v.srcObject=null;ov.remove();done(file||null);
+    }
+    function key(e){if(e.key==="Escape"){e.preventDefault();finish(null)}}
+    document.addEventListener("keydown",key,true);
+    ov.addEventListener("click",async function(e){
+      var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
+      if(a==="x")finish(null);
+      else if(a==="flip"){
+        b.disabled=true;
+        var next=face==="user"?"environment":"user";
+        try{face=await start(next);attach()}
+        catch(er){toast("Kamera "+(next==="user"?"depan":"belakang")+" tidak tersedia.");try{face=await start(face==="user"?"user":"environment");attach()}catch(_){finish(null)}}
+        b.disabled=false;
+      }else if(a==="shot"){
+        if(!v.videoWidth){return}
+        var w=v.videoWidth,h=v.videoHeight,m=Math.min(1,1920/Math.max(w,h));
+        var cv=document.createElement("canvas");cv.width=Math.round(w*m);cv.height=Math.round(h*m);
+        var cx=cv.getContext("2d");
+        if(face==="user"){cx.translate(cv.width,0);cx.scale(-1,1)}   /* hasil selfie sama seperti pratinjau */
+        cx.drawImage(v,0,0,cv.width,cv.height);
+        cv.toBlob(function(bl){
+          if(!bl){toast("Gagal mengambil foto.");return}
+          finish(new File([bl],"foto-"+Date.now()+".jpg",{type:"image/jpeg"}));
+        },"image/jpeg",.92);
+      }
+    });
+    document.body.appendChild(ov);attach();
+  });
+}
+function chooser(input){
+  if(busy)return;busy=true;
+  var sc=el("div","scrim on");sc.style.cssText="position:fixed;z-index:99990";
+  sc.innerHTML='<div class="dlg" role="dialog" aria-label="Pilih foto"><h3>Pilih foto</h3><div class="acts" style="flex-direction:column;align-items:stretch"><button type="button" class="btn" data-c="cam">Ambil dengan kamera</button><button type="button" class="btn alt" data-c="gal">Pilih dari galeri</button><button type="button" class="btn alt" data-c="x">Batal</button></div></div>';
+  function close(){sc.remove();busy=false}
+  sc.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-c]");
+    if(!b){if(e.target===sc)close();return}
+    var c=b.dataset.c;close();
+    if(c==="gal"){input.__pfBypass=true;try{input.click()}finally{input.__pfBypass=false}}
+    else if(c==="cam"){
+      var f=await open("environment");if(!f)return;
+      try{var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))}
+      catch(er){toast("Foto tidak dapat dilampirkan.")}
+    }
+  });
+  document.body.appendChild(sc);
+}
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||t.tagName!=="INPUT"||t.type!=="file"||t.__pfBypass)return;
+  var acc=t.getAttribute("accept")||"";
+  if(!/image\/(\*|jpeg)/.test(acc)||t.disabled)return;   /* hanya input foto (bukan GIF saja / berkas lain) */
+  if(!canCam())return;                                    /* tanpa kamera/HTTPS: galeri bawaan */
+  e.preventDefault();e.stopPropagation();chooser(t);
+},true);
+window.PFCam={open:open};
 })();
 </script>
 </body>
