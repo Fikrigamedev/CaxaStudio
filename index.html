@@ -605,67 +605,62 @@ input[type=checkbox]{accent-color:#30D158}
   nav,.toast,.crcomp{-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
   nav{background:color-mix(in srgb,var(--lg-glass) 92%,transparent)}
 }
-/* ===== Switch Liquid Glass (semua toggle) ===== */
-.lgsw,.chip[data-lj]{--w:54px;--h:32px}
-.lgsw{position:relative;flex:none;width:var(--w);height:var(--h);margin-left:auto;padding:0;border:0;border-radius:999px;cursor:pointer;
-  background:rgba(120,120,128,.34);box-shadow:inset 0 1px 2.5px rgba(0,0,0,.38),inset 0 0 0 .5px rgba(255,255,255,.1);
-  transition:background-color .26s ease,box-shadow .26s ease;touch-action:manipulation}
-.lgsw[aria-checked="true"]{background:var(--primary);box-shadow:inset 0 1px 2px rgba(120,95,0,.35),inset 0 0 0 .5px rgba(255,255,255,.3)}
-.lgsw i{position:absolute;top:50%;left:3px;width:34px;height:26px;margin-top:-13px;border-radius:999px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(244,244,248,.9));
-  box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(0,0,0,.1);
-  transition:transform .28s cubic-bezier(.3,1.35,.5,1),width .18s ease,box-shadow .18s ease}
-.lgsw i::after{content:"";position:absolute;left:12%;right:12%;top:2px;height:36%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
-.lgsw[aria-checked="true"] i{transform:translateX(calc(var(--w) - 34px - 6px))}
-.lgsw:active i{width:40px}
-.lgsw:active[aria-checked="true"] i{transform:translateX(calc(var(--w) - 40px - 6px))}
-.lgsw:focus-visible{outline:2px solid #0A84FF;outline-offset:3px}
-.lgsw:disabled{opacity:.45}
-/* chip bertombol aria-pressed pada Live Room (mic/kamera) tampil sebagai switch */
-.chip[data-lj]{display:inline-flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:var(--surface);color:var(--text)}
-.chip[data-lj].on{background:var(--surface);color:var(--text);box-shadow:var(--lg-hi)}
-.chip[data-lj]::after{content:"";flex:none;width:46px;height:28px;border-radius:999px;background:rgba(120,120,128,.34);
-  background-image:radial-gradient(circle at 12px 14px,#fff 0 11px,transparent 11.5px);background-repeat:no-repeat;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.35);transition:background-color .26s,background-position .28s cubic-bezier(.3,1.35,.5,1)}
-.chip[data-lj].on::after{background-color:var(--primary);background-image:radial-gradient(circle at 12px 14px,#fff 0 11px,transparent 11.5px);background-position:18px 0}
 
-/* ===== Slider Liquid Glass ===== */
+/* ===== Liquid Glass: komponen interaktif (port CSS demo; JS ada di #lg-engine) ===== */
+:root{--lg-trk:#D1D1D6;--lg-sl:rgba(120,120,128,.28);--lg-slr:rgba(160,160,168,.78);--lg-act:#8A6D00;--lg-tabtxt:#1C1C1E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--lg-tabtxt:#fff}}
+:root[data-theme="dark"]{--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--lg-tabtxt:#fff}
+
+.lgsw{position:relative;flex:none;margin-left:auto;padding:0;border:0;background:none;width:63px;height:31px;border-radius:999px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.lgsw:not(.ios-switch){background:rgba(120,120,128,.34)}
+.lgsw-in{margin-left:4px;width:50px;height:30px;touch-action:pan-y}
+.ios-switch{display:inline-flex;align-items:center;outline:0}
+.ios-switch:focus-visible{box-shadow:0 0 0 3.5px rgba(245,217,0,.5)}
+.ios-switch-track{position:relative;width:100%;height:100%;border-radius:9999px;overflow:hidden;background-color:var(--lg-trk);
+  box-shadow:inset 0 1px 2.5px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.08)}
+.ios-track-active{position:absolute;inset:0;border-radius:9999px;pointer-events:none;opacity:0;will-change:opacity;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 60%);
+  box-shadow:inset 0 1px 2px rgba(120,95,0,.3),inset 0 0 0 .5px rgba(255,255,255,.25)}
+.ios-switch-thumb,.ios-slider-thumb{position:absolute;top:50%;left:0;border-radius:9999px;overflow:hidden;pointer-events:none;
+  will-change:transform,width,height;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ios-thumb-refraction{position:absolute;top:50%;left:0;border-radius:9999px;pointer-events:none;opacity:0;will-change:transform,opacity;
+  box-shadow:inset 0 2px 2.5px rgba(255,255,255,.85),inset 0 -2px 2.5px rgba(255,255,255,.72),0 0 0 1px rgba(0,0,0,.3)}
+.ios-refraction-active{position:absolute;inset:0;border-radius:9999px;opacity:0;will-change:opacity}
+.ios-thumb-chromatic{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+  box-shadow:inset 1.2px 0 1.5px rgba(140,215,255,.42),inset -1.2px 0 1.5px rgba(255,215,175,.36)}
+.ios-thumb-specular{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.22) 12%,rgba(255,255,255,0) 28%),radial-gradient(85% 36% at 50% 98%,rgba(255,255,255,.78) 0%,rgba(255,255,255,0) 65%)}
+.ios-thumb-rim{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 1.2px .8px rgba(255,255,255,1),inset 0 -1.1px .9px rgba(255,255,255,.88),inset 0 0 0 .85px rgba(255,255,255,.82),inset 0 0 0 1.65px rgba(0,0,0,.16)}
+
 .lgr{gap:10px}
 .lgl{flex:none;font-size:11.4px;color:var(--text2)}
-input[type=range].lgs{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:auto}
-.lgs::-webkit-slider-runnable-track{height:8px;border-radius:999px;
-  background:linear-gradient(90deg,var(--primary) 0 var(--p),rgba(120,120,128,.32) var(--p) 100%);
-  box-shadow:inset 0 1px 1.5px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(255,255,255,.08)}
-.lgs::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:24px;margin-top:-8px;border-radius:999px;border:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(240,240,246,.88));
-  box-shadow:0 2px 7px rgba(0,0,0,.32),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(0,0,0,.12);
-  transition:transform .16s cubic-bezier(.3,1.35,.5,1),box-shadow .16s}
-.lgs:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 5px 12px rgba(0,0,0,.34),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(0,0,0,.12)}
-.lgs::-moz-range-track{height:8px;border-radius:999px;background:rgba(120,120,128,.32)}
-.lgs::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
-.lgs::-moz-range-thumb{width:38px;height:24px;border-radius:999px;border:0;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.32)}
-.lgs:focus-visible{outline:2px solid #0A84FF;outline-offset:2px;border-radius:999px}
-.lgs:disabled{opacity:.4}
-.lgtone[aria-checked="true"] .lgck{color:var(--primary);font-weight:700}
-:root[data-theme="light"] .lgtone[aria-checked="true"] .lgck{color:#8A6D00}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .lgtone[aria-checked="true"] .lgck{color:#8A6D00}}
+.ios-slider{position:relative;display:flex;align-items:center;flex:1;min-width:0;cursor:pointer;touch-action:pan-y;outline:0;-webkit-tap-highlight-color:transparent}
+.ios-slider[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.ios-slider:focus-visible .ios-slider-track{box-shadow:0 0 0 3px rgba(245,217,0,.5)}
+.ios-slider-track{position:relative;width:100%;border-radius:9999px;background-color:var(--lg-sl);overflow:hidden;will-change:transform;box-shadow:inset 0 .5px 1px rgba(0,0,0,.35)}
+.ios-slider-fill{position:absolute;top:0;left:0;bottom:0;border-radius:9999px;background-color:var(--primary);pointer-events:none;will-change:width}
+.ios-slider-refraction{position:absolute;top:50%;left:0;border-radius:9999px;background-color:var(--lg-slr);overflow:hidden;pointer-events:none;opacity:0;will-change:transform,opacity;
+  box-shadow:0 0 0 .9px rgba(0,0,0,.3),inset 0 .8px 1px rgba(255,255,255,.42)}
+.ios-slider-refraction-fill{position:absolute;top:0;left:0;bottom:0;border-radius:9999px;background-color:var(--primary)}
+.lgtone[aria-checked="true"] .lgck{color:var(--lg-act);font-weight:700}
 
-/* ===== Bottom nav: indikator kaca yang bergeser (tanpa mengubah markup) ===== */
-nav{overflow:hidden;isolation:isolate}
-nav button{position:relative;z-index:1;transition:color .22s ease}
-nav::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);opacity:.9}
-@supports selector(:has(a)){
-  nav::before{content:"";position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px - 9px)/4);border-radius:999px;
-    background:var(--primary);background-image:var(--lg-spec);
-    box-shadow:var(--lg-hi),0 3px 10px -4px rgba(120,95,0,.65),inset 0 0 0 1px rgba(255,255,255,.25);
-    transform:translateX(calc(var(--i,0)*(100% + 3px)));transition:transform .34s cubic-bezier(.3,1.25,.5,1);opacity:0}
-  nav:has(button.on)::before{opacity:1}
-  nav:has(button:nth-child(1).on){--i:0}nav:has(button:nth-child(2).on){--i:1}nav:has(button:nth-child(3).on){--i:2}nav:has(button:nth-child(4).on){--i:3}
-  nav button.on,nav button:active{background:transparent;background-image:none;box-shadow:none}
-}
-@media (prefers-reduced-motion:reduce){.lgsw i,.lgs::-webkit-slider-thumb,nav::before{transition:none}}
+/* Chip Live Room (mic/kamera): tombol teks + switch kaca mini */
+.chip[data-lj]{display:inline-flex;align-items:center;gap:6px;padding:0 6px 0 14px;background:var(--surface);color:var(--text)}
+.chip[data-lj].on{background:var(--surface);color:var(--text);box-shadow:var(--lg-hi)}
+
+/* Bottom nav = tab bar kaca: kapsul aktif bisa ditarik */
+nav{overflow:visible;isolation:isolate;gap:0;padding:5px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+nav button{position:relative;z-index:2;background:transparent !important;background-image:none !important;box-shadow:none !important;color:var(--text2);transition:color .14s ease}
+nav button.on{color:var(--on-primary)}
+nav.lg-moving button.on{color:var(--lg-act)}
+.ios-tab-thumb{position:absolute;top:50%;left:0;z-index:1;border-radius:9999px;overflow:hidden;pointer-events:none;will-change:transform,width,height}
+.ios-tab-refraction{position:absolute;top:50%;left:0;display:grid;align-items:center;opacity:0;pointer-events:none;will-change:transform,opacity}
+.ios-tab-refraction .ios-tab-item{background:transparent !important;border:0;box-shadow:none !important;color:var(--lg-tabtxt);min-height:0;height:100%;pointer-events:none}
+.ios-tab-refraction .ios-tab-item.is-active{color:var(--lg-act)}
+@media (prefers-reduced-motion:reduce){.ios-switch-thumb,.ios-slider-thumb{will-change:auto}}
 </style>
+
 </head>
 <body>
 <div id="pfSplash"><style>#pfSplash{position:fixed;inset:0;z-index:100000;background:#000;transition:opacity .3s}#pfSplash img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .7s ease}</style><img src="splash-1.png" alt=""><img src="splash-2.png" alt=""></div>
@@ -4664,7 +4659,7 @@ const Call=(()=>{
 
 /* ===== V3: Mention, Siaran, background profil Premium, popup Premium ===== */
 window.V2=(()=>{
-  const APP_VER="3.2";
+  const APP_VER="3.2.1";
   let fb=null,me=null,wal=null,unsubs=[],castId="",castT=0,eraseT=0,busy=false,claimed=false;
   const ts=t=>t&&t.toMillis?t.toMillis():0;
   const dRef=(...p)=>fb.F.doc(fb.db,...p);
@@ -4921,5 +4916,454 @@ window.V2=(()=>{
 renderChips();renderCats();renderImg();renderCFChips();renderSlot("icon");renderSlot("cover");renderCList();syncNav();initAuth();
 </script>
 <script src="native.js"></script>
+<script id="lg-engine">
+/* ===== Liquid Glass engine — port dari IOSLiquidGlassSwitch / Slider / TabBar (demo iOS Liquid Glass Switch.html) =====
+   Mekanisme asli: pointer events + pointer capture, drag 1:1, overscroll teredam, fisika pegas (stiffness/damping),
+   glassLevel (kenop memuai), refraksi, chromatic edge, specular, rim. Disambungkan ke state/handler Prampass lewat
+   atribut ARIA dan klik sintetis (handler lama tetap satu-satunya sumber kebenaran). Loop rAF hanya jalan saat ada gerakan. */
+(function(){
+"use strict";
+if(window.LG)return;
+var CL=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var ctrls=new Set(),raf=0,last=0,MEM={};
+function haptic(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function loop(now){
+  raf=0;var dt=Math.min((now-last)/1000,.033);last=now;
+  var SUB=3,sd=dt/SUB,busy=false;
+  ctrls.forEach(function(c){
+    if(!c.el.isConnected){c.destroy();ctrls.delete(c);return}
+    for(var i=0;i<SUB;i++)c.step(sd);
+    c.render();
+    if(!c.settled())busy=true;
+  });
+  if(busy)raf=requestAnimationFrame(loop);
+}
+function mk(cls,parent){var d=document.createElement("div");d.className=cls;if(parent)parent.appendChild(d);return d}
+function thumbLayers(th){
+  var ch=mk("ios-thumb-chromatic",th),sp=mk("ios-thumb-specular",th),rim=mk("ios-thumb-rim",th);
+  return {ch:ch,sp:sp,rim:rim};
+}
+function glassStyle(th,g,w,h,left,offY){
+  var a=Math.max(0,1-g).toFixed(3);
+  th.style.width=w.toFixed(2)+"px";th.style.height=h.toFixed(2)+"px";
+  th.style.transform="translate3d("+left.toFixed(2)+"px,calc(-50% + "+offY.toFixed(2)+"px),0)";
+  th.style.background="linear-gradient(180deg,rgba(255,255,255,"+a+") 0%,rgba(248,250,253,"+a+") 100%)";
+  var sy=2+g*3.5,sb=5+g*8;
+  th.style.boxShadow="0 "+sy.toFixed(1)+"px "+sb.toFixed(1)+"px rgba(0,0,0,"+(.26+g*.14).toFixed(2)+"),0 .5px 1.5px rgba(0,0,0,.2)";
+}
+function blockNativeClick(el){
+  /* klik asli dari sentuhan/mouse ditelan; yang lolos hanya klik sintetis (detail 0: keyboard, TalkBack, .click()) */
+  el.addEventListener("click",function(e){if(e.isTrusted&&e.detail>0){e.stopImmediatePropagation();e.preventDefault()}},true);
+}
+
+/* ================= SWITCH ================= */
+function Switch(el,o){
+  this.el=el;el.__lg=this;this.o=o||{};this.key=this.o.key||"";
+  var mini=this.o.mini;
+  this.trackW=mini?50:63;this.trackH=mini?30:31;this.pad=3;this.restThumbW=mini?32:38;this.restThumbH=mini?24:25;this.maxOverscroll=mini?1.1:1.3;
+  this.travel=this.trackW-this.pad*2-this.restThumbW;
+  this.checked=this.read();this.pos=this.checked?1:0;this.vel=0;this.fill=this.pos;
+  this.glassLevel=0;this.glassVel=0;this.overscrollAmount=0;this.offsetY=0;
+  this.isPressed=false;this.isDragging=false;this.dragStartX=0;this.dragStartY=0;this.dragStartPos=0;
+  this.lastPointerX=0;this.lastPointerTime=0;this.pointerVel=0;this.pendingUntil=0;
+  var m=this.key&&MEM[this.key];
+  if(m&&performance.now()-m.t<900){this.pos=m.pos;this.vel=m.vel;this.fill=m.fill;this.glassLevel=m.glass;this.glassVel=m.gv}
+  this.build();this.bind();this.render();ctrls.add(this);wake();
+}
+Switch.prototype.read=function(){
+  var s=this.o.stateEl||this.el;
+  var v=s.getAttribute("aria-checked");if(v===null)v=s.getAttribute("aria-pressed");
+  return v==="true";
+};
+Switch.prototype.build=function(){
+  var el=this.el;el.classList.add("ios-switch");el.textContent="";
+  el.style.width=this.trackW+"px";el.style.height=this.trackH+"px";
+  this.trackEl=mk("ios-switch-track",el);
+  this.trackActive=mk("ios-track-active",this.trackEl);this.trackActive.style.backgroundColor="var(--primary)";
+  this.thumbEl=mk("ios-switch-thumb",el);
+  this.refEl=mk("ios-thumb-refraction",this.thumbEl);
+  this.refEl.style.width=this.trackW+"px";this.refEl.style.height=this.trackH+"px";this.refEl.style.backgroundColor="var(--lg-trk)";
+  this.refAct=mk("ios-refraction-active",this.refEl);this.refAct.style.backgroundColor="var(--primary)";
+  var L=thumbLayers(this.thumbEl);this.chEl=L.ch;this.spEl=L.sp;this.rimEl=L.rim;
+};
+Switch.prototype.request=function(next){
+  this.save();
+  var t=this.o.clickEl||this.el;
+  this.pendingUntil=performance.now()+450;
+  t.click();   /* klik sintetis -> handler pengaturan Prampass yang sudah ada (state, penyimpanan, render ulang) */
+};
+Switch.prototype.save=function(){if(this.key)MEM[this.key]={pos:this.pos,vel:this.vel,fill:this.fill,glass:this.glassLevel,gv:this.glassVel,t:performance.now()}};
+Switch.prototype.commit=function(next){
+  var changed=next!==this.read();
+  this.checked=next;
+  if(changed){haptic(8);this.request(next)}
+};
+Switch.prototype.bind=function(){
+  var self=this,el=this.el;
+  blockNativeClick(this.o.clickEl&&this.o.clickEl!==el?el:el);
+  el.addEventListener("pointerdown",function(e){
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    if(self.o.disabled&&self.o.disabled())return;
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    self.isPressed=true;self.isDragging=false;self.dragStartX=e.clientX;self.dragStartY=e.clientY;self.dragStartPos=self.pos;
+    self.lastPointerX=e.clientX;self.lastPointerTime=performance.now();self.pointerVel=0;wake();
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!self.isPressed)return;
+    var now=performance.now(),dtm=Math.max(1,now-self.lastPointerTime)/1000;
+    var dx=e.clientX-self.dragStartX,dy=e.clientY-self.dragStartY;
+    var iv=((e.clientX-self.lastPointerX)/self.travel)/dtm;
+    self.pointerVel=self.pointerVel*.55+iv*.45;self.lastPointerX=e.clientX;self.lastPointerTime=now;
+    self.offsetY=CL(dy*.08,-.85,.85);
+    if(Math.abs(dx)>2)self.isDragging=true;
+    if(self.isDragging){
+      var raw=self.dragStartPos+dx/self.travel;
+      if(raw<0){var d1=-raw*self.travel,dp=self.maxOverscroll*(1-Math.exp(-d1/16));self.overscrollAmount=-dp;self.pos=-dp/self.travel}
+      else if(raw>1){var d2=(raw-1)*self.travel,dq=self.maxOverscroll*(1-Math.exp(-d2/16));self.overscrollAmount=dq;self.pos=1+dq/self.travel}
+      else{self.overscrollAmount=0;self.pos=raw}
+    }
+    wake();
+  });
+  function end(e){
+    if(!self.isPressed)return;
+    self.isPressed=false;
+    try{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId)}catch(_){}
+    var idle=performance.now()-self.lastPointerTime,rv=idle>55?0:self.pointerVel;
+    if(e.type==="pointercancel"){self.isDragging=false;self.overscrollAmount=0;self.pointerVel=0;wake();return}
+    var next;
+    if(self.isDragging){
+      var proj=self.pos+CL(rv*.085,-.38,.38);
+      self.vel=CL(rv*.78,-18,18);next=proj>=.5;
+    }else{
+      next=!self.checked;self.vel=next?5.2:-5.2;self.glassLevel=Math.max(self.glassLevel,.65);
+    }
+    self.isDragging=false;self.overscrollAmount=0;self.pointerVel=0;
+    self.commit(next);wake();
+  }
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+};
+Switch.prototype.step=function(dt){
+  var target=this.checked?1:0;
+  if(!this.isPressed&&!this.isDragging&&performance.now()>this.pendingUntil){
+    var a=this.read();if(a!==this.checked)this.checked=a;   /* ikuti state aplikasi (sumber kebenaran) */
+    target=this.checked?1:0;
+  }
+  if(!this.isDragging){
+    var f=(target-this.pos)*680;
+    this.vel=(this.vel+f*dt)*Math.exp(-36*dt);this.pos+=this.vel*dt;
+    this.overscrollAmount*=Math.exp(-38*dt);
+  }
+  if(!this.isPressed)this.offsetY*=Math.exp(-32*dt);
+  var tf=this.isDragging?(this.pos>=.5?1:0):target;
+  this.fill+=(tf-this.fill)*(1-Math.exp(-42*dt));
+  var sr=Math.min(Math.abs(this.vel)/3.8,1),tg=this.isPressed?1:sr*.92;
+  var fg=(tg-this.glassLevel)*620;
+  this.glassVel=(this.glassVel+fg*dt)*Math.exp(-30*dt);
+  this.glassLevel=CL(this.glassLevel+this.glassVel*dt,0,1.06);
+};
+Switch.prototype.settled=function(){
+  var t=this.checked?1:0;
+  return !this.isPressed&&!this.isDragging&&Math.abs(this.vel)<.01&&Math.abs(this.pos-t)<.002&&this.glassLevel<.003&&Math.abs(this.glassVel)<.02&&Math.abs(this.fill-t)<.003&&Math.abs(this.offsetY)<.02&&performance.now()>this.pendingUntil;
+};
+Switch.prototype.render=function(){
+  var g=Math.min(1,this.glassLevel),vp=CL(this.fill,0,1);
+  this.trackActive.style.opacity=vp.toFixed(3);this.refAct.style.opacity=vp.toFixed(3);
+  var vs=Math.min(Math.abs(this.vel)*.55,2.8),es=Math.abs(this.overscrollAmount)*.35;
+  var ew=7*g+vs+es,eh=11.5*g-vs*.08;
+  var cw=this.restThumbW+ew,ch=this.restThumbH+eh;
+  var rcx=this.pad+this.restThumbW/2+this.pos*this.travel,left=rcx-cw/2;
+  glassStyle(this.thumbEl,g,cw,ch,left,this.offsetY);
+  this.refEl.style.opacity=g.toFixed(3);
+  this.refEl.style.transform="translate3d("+(-left).toFixed(2)+"px,calc(-50% - "+this.offsetY.toFixed(2)+"px),0) scale("+(1+.025*g).toFixed(3)+","+(1+.055*g).toFixed(3)+")";
+  this.refEl.style.transformOrigin=rcx.toFixed(1)+"px 50%";
+  this.chEl.style.opacity=(g*.95).toFixed(2);this.spEl.style.opacity=(.25+g*.75).toFixed(2);this.rimEl.style.opacity=(.18+g*.82).toFixed(2);
+  this.save();
+};
+Switch.prototype.destroy=function(){this.save()};
+
+/* ================= SLIDER ================= */
+function Slider(input){
+  var el=document.createElement("div");el.className="ios-slider";el.setAttribute("role","slider");el.tabIndex=input.disabled?-1:0;
+  el.setAttribute("aria-label",input.getAttribute("aria-label")||"");
+  this.input=input;this.el=el;el.__lg=this;
+  this.min=+input.min||0;this.max=+input.max||100;this.stp=+input.step||1;
+  el.setAttribute("aria-valuemin",this.min);el.setAttribute("aria-valuemax",this.max);
+  this.value=CL((+input.value-this.min)/(this.max-this.min),0,1);
+  if(input.disabled)el.setAttribute("aria-disabled","true");
+  this.trackH=8;this.restThumbW=36;this.restThumbH=24;this.maxOverscroll=2.6;
+  this.trackW=200;this.travel=this.trackW-this.restThumbW;
+  this.pos=this.value;this.vel=0;this.glassLevel=0;this.glassVel=0;this.overscrollAmount=0;this.offsetY=0;
+  this.isPressed=false;this.grabOffsetX=0;this.dragStartY=0;this.lastW=null;
+  input.hidden=true;input.parentNode.insertBefore(el,input.nextSibling);
+  this.build();this.measure();this.bind();this.render();ctrls.add(this);wake();
+}
+Slider.prototype.build=function(){
+  var el=this.el;el.style.height="40px";
+  this.trackEl=mk("ios-slider-track",el);this.trackEl.style.height=this.trackH+"px";
+  this.fillEl=mk("ios-slider-fill",this.trackEl);
+  this.thumbEl=mk("ios-slider-thumb",el);
+  this.refEl=mk("ios-slider-refraction",this.thumbEl);this.refEl.style.height=(this.trackH+3)+"px";
+  this.refFill=mk("ios-slider-refraction-fill",this.refEl);
+  var L=thumbLayers(this.thumbEl);this.chEl=L.ch;this.spEl=L.sp;this.rimEl=L.rim;
+};
+Slider.prototype.measure=function(){
+  var r=this.el.getBoundingClientRect();
+  if(r.width>0){this.trackW=r.width;this.travel=Math.max(1,this.trackW-this.restThumbW);this.refEl.style.width=this.trackW+"px";wake()}
+};
+Slider.prototype.write=function(final){
+  var raw=this.min+this.value*(this.max-this.min),q=Math.round(raw/this.stp)*this.stp;
+  q=CL(q,this.min,this.max);
+  var ch=String(q)!==this.input.value;
+  this.input.value=q;this.el.setAttribute("aria-valuenow",String(q));
+  if(ch)this.input.dispatchEvent(new Event("input",{bubbles:true}));
+  if(final)this.input.dispatchEvent(new Event("change",{bubbles:true}));
+};
+Slider.prototype.fromPointer=function(x){
+  var r=this.el.getBoundingClientRect(),adj=x-this.grabOffsetX,c=adj-r.left-this.restThumbW/2,raw=c/this.travel;
+  if(raw<0){var d=-raw*this.travel,dp=this.maxOverscroll*(1-Math.exp(-d/22));this.overscrollAmount=-dp;this.pos=-dp/this.travel;this.value=0}
+  else if(raw>1){var d2=(raw-1)*this.travel,dq=this.maxOverscroll*(1-Math.exp(-d2/22));this.overscrollAmount=dq;this.pos=1+dq/this.travel;this.value=1}
+  else{this.overscrollAmount=0;this.pos=raw;this.value=raw}
+  this.write(false);
+};
+Slider.prototype.bind=function(){
+  var self=this,el=this.el;
+  if(window.ResizeObserver)new ResizeObserver(function(){self.measure()}).observe(el);
+  el.addEventListener("pointerdown",function(e){
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    if(self.input.disabled)return;
+    self.measure();try{el.setPointerCapture(e.pointerId)}catch(_){}
+    var r=el.getBoundingClientRect(),cx=r.left+self.restThumbW/2+self.pos*self.travel,d=e.clientX-cx;
+    self.grabOffsetX=Math.abs(d)<=self.restThumbW*.75?d:0;   /* pegangan relatif: kenop tidak melompat */
+    self.isPressed=true;self.dragStartY=e.clientY;self.fromPointer(e.clientX);wake();
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!self.isPressed)return;
+    self.offsetY=CL((e.clientY-self.dragStartY)*.08,-1.5,1.5);self.fromPointer(e.clientX);wake();
+  });
+  function end(e){
+    if(!self.isPressed)return;
+    self.isPressed=false;self.grabOffsetX=0;
+    try{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId)}catch(_){}
+    self.overscrollAmount=0;
+    if(e.type!=="pointercancel")self.write(true);
+    wake();
+  }
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+  el.addEventListener("keydown",function(e){
+    if(self.input.disabled)return;
+    var dv=0;
+    if(e.key==="ArrowRight"||e.key==="ArrowUp")dv=.05;else if(e.key==="ArrowLeft"||e.key==="ArrowDown")dv=-.05;
+    if(!dv)return;e.preventDefault();
+    self.glassLevel=.9;self.value=CL(self.value+dv,0,1);self.write(true);wake();
+  });
+};
+Slider.prototype.step=function(dt){
+  if(!this.isPressed){
+    var f=(this.value-this.pos)*580;
+    this.vel=(this.vel+f*dt)*Math.exp(-33*dt);this.pos+=this.vel*dt;
+    this.overscrollAmount*=Math.exp(-36*dt);this.offsetY*=Math.exp(-32*dt);
+  }
+  var tg=this.isPressed?1:0,fg=(tg-this.glassLevel)*580;
+  this.glassVel=(this.glassVel+fg*dt)*Math.exp(-29*dt);
+  this.glassLevel=CL(this.glassLevel+this.glassVel*dt,0,1.06);
+};
+Slider.prototype.settled=function(){return !this.isPressed&&Math.abs(this.vel)<.01&&Math.abs(this.pos-this.value)<.0015&&this.glassLevel<.003&&Math.abs(this.glassVel)<.02&&Math.abs(this.offsetY)<.02&&Math.abs(this.overscrollAmount)<.02};
+Slider.prototype.render=function(){
+  var g=Math.min(1,this.glassLevel);
+  var ew=10.5*g+Math.abs(this.overscrollAmount)*.4,eh=9*g;
+  var cw=this.restThumbW+ew,ch=this.restThumbH+eh;
+  var cx=this.restThumbW/2+this.pos*this.travel,left=cx-cw/2;
+  if(Math.abs(this.overscrollAmount)>.05){
+    var ss=1+Math.abs(this.overscrollAmount)/Math.max(120,this.trackW);
+    this.trackEl.style.transformOrigin=this.overscrollAmount<0?"100% 50%":"0% 50%";this.trackEl.style.transform="scaleX("+ss.toFixed(4)+")";
+  }else this.trackEl.style.transform="scaleX(1)";
+  var fp=CL(this.pos,0,1)*this.trackW;
+  this.fillEl.style.width=fp.toFixed(2)+"px";this.refFill.style.width=fp.toFixed(2)+"px";
+  glassStyle(this.thumbEl,g,cw,ch,left,this.offsetY);
+  this.refEl.style.opacity=g.toFixed(3);
+  this.refEl.style.transform="translate3d("+(-left).toFixed(2)+"px,calc(-50% - "+this.offsetY.toFixed(2)+"px),0) scaleY("+(1+g*.32).toFixed(3)+")";
+  this.chEl.style.opacity=(g*.95).toFixed(2);this.spEl.style.opacity=(.25+g*.75).toFixed(2);this.rimEl.style.opacity=(.18+g*.82).toFixed(2);
+};
+Slider.prototype.destroy=function(){};
+
+/* ================= TAB BAR (nav bawah Prampass) ================= */
+function TabBar(nav){
+  var self=this;
+  this.el=nav;this.btns=Array.prototype.filter.call(nav.children,function(c){return c.tagName==="BUTTON"});
+  this.count=this.btns.length;
+  var cs=getComputedStyle(nav);this.pad=parseFloat(cs.paddingLeft)||5;this.maxOverscroll=2.2;
+  this.barW=320;this.barH=58;this.slotW=(this.barW-this.pad*2)/this.count;
+  this.activeIndex=Math.max(0,this.appIndex());this.hoverIndex=this.activeIndex;
+  this.cur=this.activeIndex;this.velIndex=0;this.glassLevel=0;this.glassVel=0;this.overscrollAmount=0;this.offsetY=0;
+  this.isPressed=false;this.isDragging=false;this.grabOffsetX=0;this.dragStartX=0;this.dragStartY=0;this.lastPointerX=0;this.lastPointerTime=0;this.pointerVelX=0;
+  this.tapIdx=-1;this.masked=false;
+  this.build();this.measure();this.bind();this.render();ctrls.add(this);wake();
+  var mo=new MutationObserver(function(){self.syncFromApp()});
+  this.btns.forEach(function(b){mo.observe(b,{attributes:true,attributeFilter:["class"]})});
+}
+TabBar.prototype.appIndex=function(){for(var i=0;i<this.btns.length;i++)if(this.btns[i].classList.contains("on"))return i;return -1};
+TabBar.prototype.build=function(){
+  var nav=this.el;nav.classList.add("ios-tabbar");
+  this.thumbEl=mk("ios-tab-thumb");
+  this.refEl=mk("ios-tab-refraction",this.thumbEl);
+  this.refEl.style.padding="0 "+this.pad+"px";this.refEl.style.gridTemplateColumns="repeat("+this.count+",minmax(0,1fr))";
+  this.refItems=[];
+  for(var i=0;i<this.count;i++){
+    var c=this.btns[i].cloneNode(true);
+    c.removeAttribute("id");c.removeAttribute("aria-current");c.removeAttribute("data-v");c.tabIndex=-1;c.setAttribute("aria-hidden","true");c.className="ios-tab-item";
+    var all=c.querySelectorAll("[id]");for(var j=0;j<all.length;j++)all[j].removeAttribute("id");
+    var dots=c.querySelectorAll(".dot");for(var k=0;k<dots.length;k++)dots[k].remove();
+    this.refEl.appendChild(c);this.refItems.push(c);
+  }
+  var L=thumbLayers(this.thumbEl);this.chEl=L.ch;this.spEl=L.sp;this.rimEl=L.rim;
+  nav.insertBefore(this.thumbEl,nav.firstChild);
+  this.updateActive(this.activeIndex);
+};
+TabBar.prototype.measure=function(){
+  var r=this.el.getBoundingClientRect();
+  if(r.width>0){this.barW=r.width;this.barH=r.height;this.slotW=(this.barW-this.pad*2)/this.count;
+    this.refEl.style.width=this.barW+"px";this.refEl.style.height=this.barH+"px";wake()}
+};
+TabBar.prototype.updateActive=function(idx){
+  this.refItems.forEach(function(el,i){el.classList.toggle("is-active",i===idx)});
+};
+TabBar.prototype.go=function(idx){var b=this.btns[idx];if(b)b.click()};   /* navigasi ASLI Prampass (go(view)) */
+TabBar.prototype.syncFromApp=function(){
+  var i=this.appIndex();
+  if(i<0||this.isPressed)return;
+  if(i!==this.activeIndex){this.activeIndex=i;this.hoverIndex=i;this.updateActive(i);wake()}
+};
+TabBar.prototype.setActive=function(idx,cb){
+  idx=CL(idx,0,this.count-1);
+  var ch=idx!==this.activeIndex;
+  this.activeIndex=idx;this.hoverIndex=idx;this.updateActive(idx);
+  if(ch){haptic(8);if(cb)this.go(idx)}
+};
+TabBar.prototype.bind=function(){
+  var self=this,el=this.el;
+  if(window.ResizeObserver)new ResizeObserver(function(){self.measure()}).observe(el);
+  window.addEventListener("resize",function(){self.measure()});
+  blockNativeClick(el);
+  el.addEventListener("pointerdown",function(e){
+    if(e.button!==0&&e.pointerType==="mouse")return;
+    self.measure();try{el.setPointerCapture(e.pointerId)}catch(_){}
+    var r=el.getBoundingClientRect(),lx=e.clientX-r.left-self.pad;
+    var ci=CL(Math.floor(lx/self.slotW),0,self.count-1);
+    var pc=r.left+self.pad+(self.cur+.5)*self.slotW;
+    self.grabOffsetX=Math.abs(e.clientX-pc)<=self.slotW*.55?e.clientX-pc:0;
+    self.isPressed=true;self.isDragging=false;self.dragStartX=e.clientX;self.dragStartY=e.clientY;
+    self.lastPointerX=e.clientX;self.lastPointerTime=performance.now();self.pointerVelX=0;
+    self.tapIdx=ci;self.sameTab=(ci===self.activeIndex);
+    if(!self.sameTab)self.setActive(ci,true);
+    wake();
+  });
+  el.addEventListener("pointermove",function(e){
+    if(!self.isPressed)return;
+    var now=performance.now(),dtm=Math.max(1,now-self.lastPointerTime)/1000;
+    var dx=e.clientX-self.dragStartX,dy=e.clientY-self.dragStartY;
+    self.offsetY=CL(dy*.07,-.8,.8);
+    if(Math.abs(dx)>2.5)self.isDragging=true;
+    if(self.isDragging){
+      var iv=((e.clientX-self.lastPointerX)/Math.max(1,self.slotW))/dtm;
+      self.pointerVelX=self.pointerVelX*.55+iv*.45;self.lastPointerX=e.clientX;self.lastPointerTime=now;
+      var r=el.getBoundingClientRect(),adj=e.clientX-self.grabOffsetX;
+      var raw=(adj-r.left-self.pad-self.slotW/2)/self.slotW,mx=self.count-1;
+      if(raw<0){var d=-raw*self.slotW,dp=self.maxOverscroll*(1-Math.exp(-d/26));self.overscrollAmount=-dp;self.cur=-dp/self.slotW}
+      else if(raw>mx){var d2=(raw-mx)*self.slotW,dq=self.maxOverscroll*(1-Math.exp(-d2/26));self.overscrollAmount=dq;self.cur=mx+dq/self.slotW}
+      else{self.overscrollAmount=0;self.cur=raw}
+      var nr=CL(Math.round(self.cur),0,mx);
+      if(nr!==self.hoverIndex){self.hoverIndex=nr;self.activeIndex=nr;self.updateActive(nr);haptic(5);self.go(nr)}
+    }
+    wake();
+  });
+  function end(e){
+    if(!self.isPressed)return;
+    self.isPressed=false;self.grabOffsetX=0;
+    try{if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId)}catch(_){}
+    var idle=performance.now()-self.lastPointerTime,rv=idle>55?0:self.pointerVelX;
+    if(e.type!=="pointercancel"){
+      if(self.isDragging){
+        var proj=self.cur+CL(rv*.085,-.42,.42),ti=CL(Math.round(proj),0,self.count-1);
+        self.velIndex=CL(rv*.72,-18,18);
+        if(ti!==self.activeIndex||ti!==self.appIndex()){self.activeIndex=ti;self.hoverIndex=ti;self.updateActive(ti);haptic(8);self.go(ti)}
+      }else if(self.sameTab){self.go(self.activeIndex)}   /* ketuk tab aktif: perilaku lama dipertahankan */
+    }
+    self.isDragging=false;self.overscrollAmount=0;self.pointerVelX=0;
+    setTimeout(function(){var i=self.appIndex();if(i>=0&&i!==self.activeIndex&&!self.isPressed){self.activeIndex=i;self.hoverIndex=i;self.updateActive(i);wake()}},420);
+    wake();
+  }
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+};
+TabBar.prototype.step=function(dt){
+  if(!this.isDragging){
+    var f=(this.activeIndex-this.cur)*620;
+    this.velIndex=(this.velIndex+f*dt)*Math.exp(-34*dt);this.cur+=this.velIndex*dt;
+    this.overscrollAmount*=Math.exp(-36*dt);
+  }
+  if(!this.isPressed)this.offsetY*=Math.exp(-32*dt);
+  var sr=Math.min(Math.abs(this.velIndex)/4,1),tg=this.isPressed?1:sr*.94,fg=(tg-this.glassLevel)*580;
+  this.glassVel=(this.glassVel+fg*dt)*Math.exp(-29*dt);
+  this.glassLevel=CL(this.glassLevel+this.glassVel*dt,0,1.06);
+};
+TabBar.prototype.settled=function(){return !this.isPressed&&!this.isDragging&&Math.abs(this.velIndex)<.01&&Math.abs(this.cur-this.activeIndex)<.002&&this.glassLevel<.003&&Math.abs(this.glassVel)<.02&&Math.abs(this.offsetY)<.02&&Math.abs(this.overscrollAmount)<.02};
+TabBar.prototype.render=function(){
+  var g=Math.min(1,this.glassLevel),restW=this.slotW,restH=this.barH-this.pad*2;
+  var vs=Math.min(Math.abs(this.velIndex)*1.1,4.5),es=Math.abs(this.overscrollAmount)*.4;
+  var ew=6.5*g+vs+es,eh=9*g-vs*.1,cw=restW+ew,ch=restH+eh;
+  var cx=this.pad+(this.cur+.5)*this.slotW,left=cx-cw/2,act=g>.03;
+  this.thumbEl.style.zIndex=act?"3":"1";
+  var al=(.96*(1-g)+.14*g).toFixed(3);
+  this.thumbEl.style.width=cw.toFixed(2)+"px";this.thumbEl.style.height=ch.toFixed(2)+"px";
+  this.thumbEl.style.transform="translate3d("+left.toFixed(2)+"px,calc(-50% + "+this.offsetY.toFixed(2)+"px),0)";
+  this.thumbEl.style.background="rgba(245,217,0,"+al+")";
+  if(act){
+    var rx=(cw*.48).toFixed(1),ry=(ch*.54).toFixed(1),ia=Math.max(0,1-g*1.25).toFixed(2);
+    for(var i=0;i<this.count;i++){
+      var b=this.btns[i],m="radial-gradient("+rx+"px "+ry+"px at "+(cx-b.offsetLeft).toFixed(1)+"px "+(this.barH/2-b.offsetTop).toFixed(1)+"px,rgba(0,0,0,"+ia+") 74%,rgba(0,0,0,1) 100%)";
+      b.style.webkitMaskImage=m;b.style.maskImage=m;
+    }
+    this.masked=true;
+  }else if(this.masked){
+    for(var j=0;j<this.count;j++){this.btns[j].style.webkitMaskImage="none";this.btns[j].style.maskImage="none"}
+    this.masked=false;
+  }
+  this.el.classList.toggle("lg-moving",act||Math.abs(this.cur-this.activeIndex)>.04);
+  this.refEl.style.opacity=g.toFixed(3);
+  this.refEl.style.transform="translate3d("+(-left).toFixed(2)+"px,calc(-50% - "+this.offsetY.toFixed(2)+"px),0) scale("+(1+.125*g).toFixed(3)+")";
+  this.refEl.style.transformOrigin=cx.toFixed(1)+"px 50%";
+  this.chEl.style.opacity=(g*.92).toFixed(2);this.spEl.style.opacity=(.18+g*.82).toFixed(2);this.rimEl.style.opacity=(.16+g*.84).toFixed(2);
+  var sy=2+g*4,sb=6+g*10;
+  this.thumbEl.style.boxShadow="0 "+sy.toFixed(1)+"px "+sb.toFixed(1)+"px rgba(0,0,0,"+(.18+g*.22).toFixed(2)+"),inset 0 .5px 0 rgba(255,255,255,"+(.22*(1-g)).toFixed(2)+")";
+};
+TabBar.prototype.destroy=function(){};
+
+/* ================= pemasangan otomatis ke komponen Prampass ================= */
+var uid=0;
+function upgrade(root){
+  if(!root||root.nodeType!==1)return;
+  var q=function(sel){var a=root.matches&&root.matches(sel)?[root]:[];return a.concat(Array.prototype.slice.call(root.querySelectorAll(sel)))};
+  q("button.lgsw:not([data-lg])").forEach(function(b){
+    b.setAttribute("data-lg","1");
+    new Switch(b,{key:b.id?"sw:"+b.id:"",disabled:function(){return b.disabled}});
+  });
+  q(".chip[data-lj]:not([data-lg])").forEach(function(c){
+    c.setAttribute("data-lg","1");
+    var s=document.createElement("span");s.className="lgsw lgsw-in";s.setAttribute("aria-hidden","true");c.appendChild(s);
+    new Switch(s,{mini:true,stateEl:c,clickEl:c,key:"ch:"+(c.getAttribute("data-lj")||"")});
+  });
+  q("input.lgs:not([data-lg])").forEach(function(i){i.setAttribute("data-lg","1");new Slider(i)});
+  q("#nav:not([data-lg])").forEach(function(n){n.setAttribute("data-lg","1");new TabBar(n)});
+}
+function init(){
+  upgrade(document.body);
+  new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)upgrade(a[j])}
+  }).observe(document.body,{childList:true,subtree:true});
+}
+window.LG={Switch:Switch,Slider:Slider,TabBar:TabBar,wake:wake,upgrade:upgrade};
+if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
+})();
+</script>
 </body>
 </html>
