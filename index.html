@@ -605,6 +605,66 @@ input[type=checkbox]{accent-color:#30D158}
   nav,.toast,.crcomp{-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
   nav{background:color-mix(in srgb,var(--lg-glass) 92%,transparent)}
 }
+/* ===== Switch Liquid Glass (semua toggle) ===== */
+.lgsw,.chip[data-lj]{--w:54px;--h:32px}
+.lgsw{position:relative;flex:none;width:var(--w);height:var(--h);margin-left:auto;padding:0;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(120,120,128,.34);box-shadow:inset 0 1px 2.5px rgba(0,0,0,.38),inset 0 0 0 .5px rgba(255,255,255,.1);
+  transition:background-color .26s ease,box-shadow .26s ease;touch-action:manipulation}
+.lgsw[aria-checked="true"]{background:var(--primary);box-shadow:inset 0 1px 2px rgba(120,95,0,.35),inset 0 0 0 .5px rgba(255,255,255,.3)}
+.lgsw i{position:absolute;top:50%;left:3px;width:34px;height:26px;margin-top:-13px;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(244,244,248,.9));
+  box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.8),inset 0 0 0 1.5px rgba(0,0,0,.1);
+  transition:transform .28s cubic-bezier(.3,1.35,.5,1),width .18s ease,box-shadow .18s ease}
+.lgsw i::after{content:"";position:absolute;left:12%;right:12%;top:2px;height:36%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.lgsw[aria-checked="true"] i{transform:translateX(calc(var(--w) - 34px - 6px))}
+.lgsw:active i{width:40px}
+.lgsw:active[aria-checked="true"] i{transform:translateX(calc(var(--w) - 40px - 6px))}
+.lgsw:focus-visible{outline:2px solid #0A84FF;outline-offset:3px}
+.lgsw:disabled{opacity:.45}
+/* chip bertombol aria-pressed pada Live Room (mic/kamera) tampil sebagai switch */
+.chip[data-lj]{display:inline-flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:var(--surface);color:var(--text)}
+.chip[data-lj].on{background:var(--surface);color:var(--text);box-shadow:var(--lg-hi)}
+.chip[data-lj]::after{content:"";flex:none;width:46px;height:28px;border-radius:999px;background:rgba(120,120,128,.34);
+  background-image:radial-gradient(circle at 12px 14px,#fff 0 11px,transparent 11.5px);background-repeat:no-repeat;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35);transition:background-color .26s,background-position .28s cubic-bezier(.3,1.35,.5,1)}
+.chip[data-lj].on::after{background-color:var(--primary);background-image:radial-gradient(circle at 12px 14px,#fff 0 11px,transparent 11.5px);background-position:18px 0}
+
+/* ===== Slider Liquid Glass ===== */
+.lgr{gap:10px}
+.lgl{flex:none;font-size:11.4px;color:var(--text2)}
+input[type=range].lgs{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:36px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:auto}
+.lgs::-webkit-slider-runnable-track{height:8px;border-radius:999px;
+  background:linear-gradient(90deg,var(--primary) 0 var(--p),rgba(120,120,128,.32) var(--p) 100%);
+  box-shadow:inset 0 1px 1.5px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(255,255,255,.08)}
+.lgs::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:24px;margin-top:-8px;border-radius:999px;border:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(240,240,246,.88));
+  box-shadow:0 2px 7px rgba(0,0,0,.32),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(0,0,0,.12);
+  transition:transform .16s cubic-bezier(.3,1.35,.5,1),box-shadow .16s}
+.lgs:active::-webkit-slider-thumb{transform:scale(1.18);box-shadow:0 5px 12px rgba(0,0,0,.34),inset 0 -1.1px .9px rgba(255,255,255,.9),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(0,0,0,.12)}
+.lgs::-moz-range-track{height:8px;border-radius:999px;background:rgba(120,120,128,.32)}
+.lgs::-moz-range-progress{height:8px;border-radius:999px;background:var(--primary)}
+.lgs::-moz-range-thumb{width:38px;height:24px;border-radius:999px;border:0;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.32)}
+.lgs:focus-visible{outline:2px solid #0A84FF;outline-offset:2px;border-radius:999px}
+.lgs:disabled{opacity:.4}
+.lgtone[aria-checked="true"] .lgck{color:var(--primary);font-weight:700}
+:root[data-theme="light"] .lgtone[aria-checked="true"] .lgck{color:#8A6D00}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .lgtone[aria-checked="true"] .lgck{color:#8A6D00}}
+
+/* ===== Bottom nav: indikator kaca yang bergeser (tanpa mengubah markup) ===== */
+nav{overflow:hidden;isolation:isolate}
+nav button{position:relative;z-index:1;transition:color .22s ease}
+nav::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);opacity:.9}
+@supports selector(:has(a)){
+  nav::before{content:"";position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px - 9px)/4);border-radius:999px;
+    background:var(--primary);background-image:var(--lg-spec);
+    box-shadow:var(--lg-hi),0 3px 10px -4px rgba(120,95,0,.65),inset 0 0 0 1px rgba(255,255,255,.25);
+    transform:translateX(calc(var(--i,0)*(100% + 3px)));transition:transform .34s cubic-bezier(.3,1.25,.5,1);opacity:0}
+  nav:has(button.on)::before{opacity:1}
+  nav:has(button:nth-child(1).on){--i:0}nav:has(button:nth-child(2).on){--i:1}nav:has(button:nth-child(3).on){--i:2}nav:has(button:nth-child(4).on){--i:3}
+  nav button.on,nav button:active{background:transparent;background-image:none;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){.lgsw i,.lgs::-webkit-slider-thumb,nav::before{transition:none}}
 </style>
 </head>
 <body>
@@ -1141,6 +1201,8 @@ const Bdg=(()=>{
 })();
 /* ===== STAGE 12: Pin chat, banner GIF, bingkai avatar (hanya Premium aktif atau Developer; divalidasi Firestore Rules) ===== */
 /* ===== STAGE 12: efek suara (Web Audio, tanpa file audio) ===== */
+const lgSw=(id,on,lbl)=>`<button type="button" role="switch" class="lgsw" id="${id}" aria-checked="${!!on}" aria-label="${lbl}"><i></i></button>`;
+const lgRange=(id,max,val,en,lbl)=>`<input type="range" class="lgs" id="${id}" min="0" max="${max}" step="10" value="${val}" ${en?"":"disabled"} aria-label="${lbl}" style="--p:${Math.round(val/max*100)}%">`;
 var Snd=(()=>{
   let ctx=null,vol=100,on=true,ringT=0,ringStopT=0,comp=null;
   const MAXV=300,routes=new WeakMap();
@@ -1183,7 +1245,25 @@ var Snd=(()=>{
   }
   function applyAll(){document.querySelectorAll("audio,video").forEach(apply)}
   function set(v,o){if(v!=null)vol=Math.max(0,Math.min(MAXV,Math.round(+v)||0));if(o!=null)on=!!o;save();applyAll()}
-  return {play,gain,vol:()=>vol,on:()=>on,max:MAXV,set,apply,applyAll,ringStart,ringStop};
+  /* Nada notifikasi (file sama dengan yang dipakai channel notifikasi Android) + volume notifikasi 0-300% */
+  const TONES=[["chime","Chime"],["bell","Lonceng"],["pop","Pop"],["drop","Tetes"],["ping","Ping"]];
+  let ntone="chime",nvol=100,callN=true;const bufs={};
+  try{const t=localStorage.getItem("pf_tone");if(TONES.some(x=>x[0]===t))ntone=t;const n=localStorage.getItem("pf_nvol");if(n!==null&&!isNaN(+n))nvol=Math.max(0,Math.min(MAXV,+n));callN=localStorage.getItem("pf_callnote")!=="0"}catch(e){}
+  const ngain=()=>on?(nvol<=100?Math.pow(nvol/100,1.5):nvol/100):0;
+  function pfPrefs(){try{localStorage.setItem("pf_tone",ntone);localStorage.setItem("pf_nvol",String(nvol));localStorage.setItem("pf_callnote",callN?"1":"0")}catch(e){}window.dispatchEvent(new Event("pfprefs"))}
+  async function notif(k,force){
+    try{
+      const c=ac(),g=ngain();if(!c||(g<=0&&!force))return;k=k||ntone;
+      if(!bufs[k]){const r=await fetch("sounds/nt_"+k+".wav");bufs[k]=await c.decodeAudioData(await r.arrayBuffer())}
+      const s=c.createBufferSource(),gn=c.createGain();s.buffer=bufs[k];gn.gain.value=Math.max(0,g);
+      s.connect(gn);gn.connect(comp||c.destination);s.start();
+    }catch(e){console.warn("nada",e)}
+  }
+  window.__pfNotifSound=()=>notif();
+  const setTone=k=>{if(TONES.some(x=>x[0]===k)){ntone=k;pfPrefs()}};
+  const setNvol=v=>{nvol=Math.max(0,Math.min(MAXV,Math.round(+v)||0));pfPrefs()};
+  const setCallN=o=>{callN=!!o;pfPrefs()};
+  return {play,gain,vol:()=>vol,on:()=>on,max:MAXV,set,apply,applyAll,ringStart,ringStop,TONES,tone:()=>ntone,setTone,nvol:()=>nvol,setNvol,callN:()=>callN,setCallN,notif};
 })();
 var Pin=(()=>{
   let set=new Set(),unsub=null,owner=null;
@@ -2458,9 +2538,10 @@ function renderSettings(){
   $("#psBody").innerHTML=`<div class="setg"><h3>Profil</h3><button class="srow" id="psEdit"><span>Edit profil<small>Nama, bio, dan foto profil</small></span><span class="v">›</span></button></div>
 <div class="setg"><h3>Tampilan</h3><div class="chips wrap" role="group" aria-label="Tema">${th.map(([k,l])=>`<button type="button" class="chip ${m===k?"on":""}" data-th="${k}" aria-pressed="${m===k}">${l}</button>`).join("")}</div><div class="cnt" style="text-align:left">Pilihan tersimpan di perangkat ini.</div></div>
 <div class="setg"><h3>Tampilan Profil<span class="plb">Plus</span></h3><button type="button" class="srow" data-bnpick="1"><span>Ganti banner<small>GIF animasi, maks. 500 KB</small></span><span class="v">›</span></button><button type="button" class="srow" data-bndel="1"><span>Hapus banner</span><span class="v">›</span></button><button type="button" class="srow" data-bgpick="1"><span>Ganti background<small>Gambar latar kartu profil</small></span><span class="v">›</span></button><button type="button" class="srow" data-bgdel="1"><span>Hapus background</span><span class="v">›</span></button><input type="file" id="bnFile" accept="image/gif" hidden><input type="file" id="bgFile" accept="image/jpeg,image/png,image/webp" hidden></div>
-<div class="setg"><h3>Suara</h3><div class="srow"><span>Suara aplikasi<small>Efek, nada dering, pesan suara, telepon, dan Live Room</small></span><button type="button" class="chip ${Snd.on()?"on":""}" id="sndOn" aria-pressed="${Snd.on()}" style="margin-left:auto">${Snd.on()?"Hidup":"Mati"}</button></div><div class="srow" style="gap:10px"><span style="flex:none;font-size:11.4px">Kecil</span><input type="range" id="sndVol" min="0" max="${Snd.max}" step="10" value="${Snd.vol()}" ${Snd.on()?"":"disabled"} aria-label="Volume suara" style="flex:1;accent-color:var(--text)"><span style="flex:none;font-size:11.4px">Besar</span></div><div class="cnt" style="text-align:left"><span id="sndVal">${Snd.vol()}%</span> · 100% = normal, di atasnya diperkeras (maks. 300%). Pesan suara dibatasi 100%. Tersimpan di perangkat ini.</div><button type="button" class="srow" id="sndTest"><span>Uji suara</span><span class="v">▶</span></button></div>
+<div class="setg"><h3>Suara</h3><div class="srow"><span>Suara aplikasi<small>Efek, nada dering, pesan suara, telepon, dan Live Room</small></span>${lgSw("sndOn",Snd.on(),"Suara aplikasi")}</div><div class="srow lgr"><span class="lgl">Kecil</span>${lgRange("sndVol",Snd.max,Snd.vol(),Snd.on(),"Volume suara")}<span class="lgl">Besar</span></div><div class="cnt" style="text-align:left"><span id="sndVal">${Snd.vol()}%</span> · 100% = normal, di atasnya diperkeras (maks. 300%). Pesan suara dibatasi 100%. Tersimpan di perangkat ini.</div><button type="button" class="srow" id="sndTest"><span>Uji suara</span><span class="v">▶</span></button></div>
+<div class="setg"><h3>Notifikasi</h3><div role="radiogroup" aria-label="Nada notifikasi">${Snd.TONES.map(([k,l])=>`<button type="button" class="srow lgtone" role="radio" aria-checked="${Snd.tone()===k}" data-tone="${k}"><span>${l}<small>Ketuk untuk memilih &amp; mendengarkan</small></span><span class="v lgck">${Snd.tone()===k?"✓":""}</span></button>`).join("")}</div><div class="srow lgr"><span class="lgl">Kecil</span>${lgRange("ntVol",Snd.max,Snd.nvol(),Snd.on(),"Volume notifikasi")}<span class="lgl">Besar</span></div><div class="cnt" style="text-align:left"><span id="ntVal">${Snd.nvol()}%</span> · Volume nada notifikasi saat app terbuka. Saat app tertutup, volume mengikuti volume notifikasi Android (tidak bisa diubah app); nada tetap sesuai pilihan.</div><div class="srow"><span>Panggilan masuk<small>Notifikasi &amp; popup telepon saat app di luar. Kategori lain tidak terpengaruh.</small></span>${lgSw("callOn",Snd.callN(),"Panggilan masuk")}</div></div>
 <div class="setg"><h3>Privasi</h3><button class="srow" id="psBlk"><span>Pengguna diblokir<small>${Blk.list().length?Blk.list().length+" pengguna diblokir":"Kelola daftar blokir"}</small></span><span class="v">›</span></button></div>
-<div class="setg"><h3>Tentang</h3><div class="srow"><span>Versi aplikasi</span><span class="v">${esc(window.V2?V2.APP_VER:"3.1")}</span></div><div class="srow"><span>Dikembangkan oleh</span><span class="v">CaxaStudio</span></div></div>
+<div class="setg"><h3>Tentang</h3><div class="srow"><span>Versi aplikasi</span><span class="v">${esc(window.V2?V2.APP_VER:"3.2")}</span></div><div class="srow"><span>Dikembangkan oleh</span><span class="v">CaxaStudio</span></div></div>
 <div class="setg"><h3>Akun</h3><div class="srow"><span>Masuk dengan</span><span class="v">${esc(prov)}</span></div><div class="srow"><span>Email<small>Hanya terlihat oleh Anda</small></span><span class="v">${esc(u&&u.email||"—")}</span></div>${hasPw?`<button class="srow" id="psPw"><span>Ganti password<small>Perlu password saat ini</small></span><span class="v">›</span></button><div id="pwForm" hidden style="margin:8px 0"><input class="fld" id="pwCur" type="password" autocomplete="current-password" placeholder="Password saat ini" aria-label="Password saat ini"><input class="fld" id="pwNew" type="password" autocomplete="new-password" placeholder="Password baru (min. 6 karakter)" aria-label="Password baru" style="margin-top:10px"><input class="fld" id="pwNew2" type="password" autocomplete="new-password" placeholder="Ulangi password baru" aria-label="Ulangi password baru" style="margin-top:10px"><p class="errbox" id="pwErr" role="alert" hidden></p><button class="btn" id="pwSave" style="margin-top:10px">Simpan password</button></div>`:'<div class="srow"><span>Password<small>Akun ini dikelola oleh Google. Ubah password lewat pengaturan akun Google Anda.</small></span></div>'}<button class="btn out" id="psOut" style="margin-top:8px">Keluar</button></div>`;
 }
 const confirmLogout=()=>dialog("Keluar dari akun?","Anda perlu masuk lagi untuk memakai Prampass Forum.",{ok:"Keluar",cancel:"Batal",onOk:logout});
@@ -2478,11 +2559,16 @@ $("#peRm").addEventListener("click",()=>{if(pe.posting)return;const had=!!pe.ite
 $("#peName").addEventListener("input",()=>{peUpd();if(!pe.item)peRender()});$("#peBio").addEventListener("input",peUpd);
 ["#peName","#peBio"].forEach(s=>$(s).addEventListener("focus",e=>setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)));
 $("#psBack").addEventListener("click",()=>go("pro"));
-$("#v-pset").addEventListener("input",e=>{if(e.target&&e.target.id==="sndVol"){Snd.set(e.target.value);const v=$("#sndVal");if(v)v.textContent=Snd.vol()+"%"}});
-$("#v-pset").addEventListener("change",e=>{if(e.target&&e.target.id==="sndVol")Snd.play("join")});
+$("#v-pset").addEventListener("input",e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("lgs"))return;t.style.setProperty("--p",Math.round(t.value/t.max*100)+"%");
+  if(t.id==="sndVol"){Snd.set(t.value);const v=$("#sndVal");if(v)v.textContent=Snd.vol()+"%"}
+  else if(t.id==="ntVol"){Snd.setNvol(t.value);const v=$("#ntVal");if(v)v.textContent=Snd.nvol()+"%"}});
+$("#v-pset").addEventListener("change",e=>{if(e.target&&e.target.id==="sndVol")Snd.play("join");else if(e.target&&e.target.id==="ntVol")Snd.notif()});
 $("#v-pset").addEventListener("click",e=>{
   if(e.target.closest("#sndOn")){Snd.set(null,!Snd.on());renderSettings();if(Snd.on())Snd.play("join");return}
   if(e.target.closest("#sndTest")){Snd.play("vn");return}
+  if(e.target.closest("#callOn")){Snd.setCallN(!Snd.callN());renderSettings();return}
+  const tn=e.target.closest("[data-tone]");
+  if(tn){Snd.setTone(tn.dataset.tone);renderSettings();Snd.notif(tn.dataset.tone,true);return}
   const t=e.target.closest("[data-th]");
   if(t){if(!Theme.set(t.dataset.th))toast("Pilihan tema tidak dapat disimpan di browser ini");renderSettings();return}
   if(e.target.closest("#psEdit"))openPE();
@@ -4541,8 +4627,9 @@ const Call=(()=>{
       try{const p=await DataService._profile(fb,d.caller);n=p.displayName||n;av=avatarHTML({displayName:p.displayName,photoURL:p.photoURL})}catch(_){}
       show(n,av,"Panggilan masuk...",{acc:true});Snd.ringStart();
       g("clAcc").onclick=()=>answer(id,d);
+      if(pendAct&&pendAct.id===id&&Date.now()-pendAct.t<60000){const a=pendAct.a;pendAct=null;if(a==="accept")answer(id,d);else if(a==="decline"){fb.F.updateDoc(fb.F.doc(fb.db,"calls",id),{status:"declined"}).catch(()=>{});ended=true;ui.hidden=true;clean();Snd.ringStop();return}}
       g("clEnd").onclick=()=>{if(g("clAcc").hidden)end();else{fb.F.updateDoc(fb.F.doc(fb.db,"calls",id),{status:"declined"}).catch(()=>{});ended=true;ui.hidden=true;clean()}};
-      const w=fb.F.onSnapshot(fb.F.doc(fb.db,"calls",id),s=>{const x=s.data();if(x&&(x.status==="missed"||x.status==="ended")){if(!g("clAcc").hidden){ended=true;ui.hidden=true;clean()}try{w()}catch(_){}}});
+      const w=fb.F.onSnapshot(fb.F.doc(fb.db,"calls",id),s=>{const x=s.data();if(x&&(x.status==="missed"||x.status==="ended"||x.status==="declined")){if(!g("clAcc").hidden){ended=true;ui.hidden=true;clean()}try{w()}catch(_){}}});
     })();
   }
   function listen(uid){
@@ -4555,6 +4642,14 @@ const Call=(()=>{
         incoming(ch.doc.id,d)}),e=>console.warn("telepon masuk",e));
     }).catch(()=>{});
   }
+  let pendAct=null;
+  window.addEventListener("pfcall",e=>{
+    const d=e.detail||{};if(d.a!=="accept"&&d.a!=="decline")return;
+    pendAct=d;
+    /* Tolak saat UI belum tampil: tolak langsung lewat Firestore */
+    if(d.a==="decline")setTimeout(async()=>{if(!pendAct||pendAct.id!==d.id)return;try{const f=fb||await getFB();await f.F.updateDoc(f.F.doc(f.db,"calls",d.id),{status:"declined"});pendAct=null}catch(_){}try{window.Capacitor&&Capacitor.Plugins.App&&Capacitor.Plugins.App.minimizeApp()}catch(_){}},1500);
+  });
+  if(window.__pfCallAct)window.dispatchEvent(new CustomEvent("pfcall",{detail:window.__pfCallAct}));
   function stopListen(){if(unIn){try{unIn()}catch(_){}unIn=null}if(!ended)end("Sesi berakhir",true)}
   g("clEnd").onclick=()=>end();
   g("clMute").onclick=()=>{if(!stream)return;const t=stream.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;g("clMute").textContent=t.enabled?"Mute":"Unmute"};
@@ -4569,7 +4664,7 @@ const Call=(()=>{
 
 /* ===== V3: Mention, Siaran, background profil Premium, popup Premium ===== */
 window.V2=(()=>{
-  const APP_VER="3.1";
+  const APP_VER="3.2";
   let fb=null,me=null,wal=null,unsubs=[],castId="",castT=0,eraseT=0,busy=false,claimed=false;
   const ts=t=>t&&t.toMillis?t.toMillis():0;
   const dRef=(...p)=>fb.F.doc(fb.db,...p);
