@@ -5079,7 +5079,7 @@ const Live=(()=>{
     box.innerHTML='<div class="cnt">Mencari...</div>';
     invTimer=setTimeout(async()=>{
       try{
-        const r=await ChatService.search(fb,me,q);if(my!==invSeq)return;
+        let r=await ChatService.search(fb,me,q);if(my!==invSeq)return;
         box.innerHTML=(r=r.filter(u=>!Blk.has(u.uid))).length?r.map(u=>`<div class="lrp"><span class="av">${avatarHTML(u)}</span><span class="nm">${esc(u.displayName)}</span><button type="button" class="chip" data-inv="${esc(u.uid)}">Undang</button></div>`).join(""):'<div class="cnt">Tidak ditemukan.</div>';
       }catch(e){if(my===invSeq){console.warn("cari undang",e);box.innerHTML='<div class="cnt">Pencarian gagal ['+esc(String((e&&(e.code||e.message))||"?"))+']. Coba lagi.</div>'}}
     },300);
@@ -5261,7 +5261,7 @@ const Call=(()=>{
 
 /* ===== V3: Mention, Siaran, background profil Premium, popup Premium ===== */
 window.V2=(()=>{
-  const APP_VER="3.3.3";
+  const APP_VER="3.3.4";
   let fb=null,me=null,wal=null,unsubs=[],castId="",castT=0,eraseT=0,busy=false,claimed=false;
   const ts=t=>t&&t.toMillis?t.toMillis():0;
   const dRef=(...p)=>fb.F.doc(fb.db,...p);
