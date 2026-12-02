@@ -73,7 +73,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3.5px 14.1px 
 .note{margin:10.6px 0 0;font-size:10.6px;color:var(--text2);text-align:center}
 nav{position:absolute;left:7px;right:7px;bottom:7px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--primary);border:var(--bw) solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh);padding:4.4px;z-index:6}
 nav button{background:none;border:var(--bw) solid transparent;border-radius:var(--r-lg);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.6px;font-weight:700;color:var(--dark);min-height:45.8px;padding:3.5px 0;position:relative}
-nav button.on{background:var(--nav-active);border-color:var(--border)}
+nav button.on{background:none}
 nav .dot{top:2px;right:calc(50% - 19.4px);background:var(--danger);color:#fff}
 .toast{position:absolute;left:14.1px;right:14.1px;bottom:calc(var(--nav-h) + 19.4px);background:var(--dark);color:#fff;border:var(--bw) solid var(--border);border-radius:var(--r-md);box-shadow:var(--sh);padding:10.6px 12.3px;font-weight:500;z-index:9;opacity:0;pointer-events:none;transform:translateY(7px);transition:.2s}
 .toast.show{opacity:1;transform:none}
@@ -339,7 +339,7 @@ nav .dot{top:2px;right:calc(50% - 19.4px)}
 nav button svg,.ibtn svg{transition:transform .12s}
 nav button:active svg,.ibtn:active svg{transform:scale(.86)}
 nav button{transition:background-color .18s,border-color .18s}
-nav button:active{background:var(--nav-active)}
+nav button:active{background:none}
 @keyframes s10bob{40%{transform:translateY(-4px) scale(1.12)}}
 @keyframes s10swing{20%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}70%{transform:rotate(7deg)}}
 @keyframes s10pulse{45%{transform:scale(1.22)}}
@@ -566,7 +566,7 @@ body{background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.00
 nav{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--lg-glass);border:1px solid var(--lg-rim);border-radius:var(--r-pill);padding:5px;gap:3px;
   box-shadow:var(--lg-hi),0 10px 28px -8px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.08)}
 nav button{border:0;border-radius:var(--r-pill);color:var(--text2);font-weight:600;min-height:48px}
-nav button.on{background:var(--primary);background-image:var(--lg-spec);color:var(--on-primary);box-shadow:var(--lg-hi),0 3px 10px -4px rgba(120,95,0,.6)}
+nav button.on{background:none;box-shadow:none}
 nav button:active{background:var(--primary)}
 nav .dot{border-color:var(--surface)}
 .toast{background:rgba(28,28,30,.94);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-pill);box-shadow:var(--sh-lg);text-align:center}
@@ -607,9 +607,9 @@ input[type=checkbox]{accent-color:#30D158}
 }
 
 /* ===== Liquid Glass: komponen interaktif (port CSS demo; JS ada di #lg-engine) ===== */
-:root{--lg-trk:#D1D1D6;--lg-sl:rgba(120,120,128,.28);--lg-slr:rgba(160,160,168,.78);--lg-act:#8A6D00;--lg-tabtxt:#1C1C1E}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--lg-tabtxt:#fff}}
-:root[data-theme="dark"]{--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--lg-tabtxt:#fff}
+:root{--nav-y:#B58900;--lg-trk:#D1D1D6;--lg-sl:rgba(120,120,128,.28);--lg-slr:rgba(160,160,168,.78);--lg-act:#8A6D00;--lg-tabtxt:#1C1C1E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--nav-y:#FFD60A;--lg-tabtxt:#fff}}
+:root[data-theme="dark"]{--nav-y:#FFD60A;--lg-trk:#39393D;--lg-sl:rgba(120,120,128,.36);--lg-slr:rgba(128,128,138,.64);--lg-act:#FFD60A;--lg-tabtxt:#fff}
 
 .lgsw{position:relative;flex:none;margin-left:auto;padding:0;border:0;background:none;width:63px;height:31px;border-radius:999px;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .lgsw:not(.ios-switch){background:rgba(120,120,128,.34)}
@@ -652,8 +652,8 @@ input[type=checkbox]{accent-color:#30D158}
 /* Bottom nav = tab bar kaca: kapsul aktif bisa ditarik */
 nav{overflow:visible;isolation:isolate;gap:0;padding:5px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 nav button{position:relative;z-index:2;background:transparent !important;background-image:none !important;box-shadow:none !important;color:var(--text2);transition:color .14s ease}
-nav button.on{color:var(--on-primary)}
-nav.lg-moving button.on{color:var(--lg-act)}
+nav button.on{color:var(--nav-y)}
+nav.lg-moving button.on{color:var(--nav-y)}
 .ios-tab-thumb{position:absolute;top:50%;left:0;z-index:1;border-radius:9999px;overflow:hidden;pointer-events:none;will-change:transform,width,height}
 .ios-tab-refraction{position:absolute;top:50%;left:0;display:grid;align-items:center;opacity:0;pointer-events:none;will-change:transform,opacity}
 .ios-tab-refraction .ios-tab-item{background:transparent !important;border:0;box-shadow:none !important;color:var(--lg-tabtxt);min-height:0;height:100%;pointer-events:none}
@@ -790,9 +790,12 @@ nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-e
   background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),radial-gradient(110% 80% at 50% 130%,rgba(245,217,0,.16),transparent 62%)}
 nav button{color:#5F594A;text-shadow:0 0 8px rgba(255,255,255,.55)}
 nav button svg{width:22px;height:22px;stroke-width:1.9;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
-nav button.on{color:#2A1305;text-shadow:none}
+nav button{transition:color .32s var(--ease),transform .18s var(--ease);-webkit-tap-highlight-color:transparent}
+nav button:active{transform:scale(.92)}
+nav button.on{color:var(--nav-y);text-shadow:none}
+.ios-tab-thumb{-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);border:1px solid rgba(255,255,255,.45)}
 nav button.on svg{stroke-width:2.2;filter:none;animation:navpop .55s var(--spring)}
-nav.lg-moving button.on{color:#6B5300}
+nav.lg-moving button.on{color:var(--nav-y)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:rgba(34,34,38,.42);border-color:rgba(255,255,255,.16);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.08),0 14px 30px -10px rgba(0,0,0,.7)}
   :root:not([data-theme="light"]) nav::before{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 46%),radial-gradient(110% 80% at 50% 130%,rgba(245,217,0,.14),transparent 62%)}
@@ -804,9 +807,77 @@ nav.lg-moving button.on{color:#6B5300}
 :root[data-theme="dark"] nav button{color:#B9B4A4;text-shadow:none}
 :root[data-theme="dark"] nav button svg{filter:none}
 nav button.on{font-weight:700}
-:root[data-theme="dark"] nav button.on{color:#2A1305}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button.on{color:#2A1305}}
+:root[data-theme="dark"] nav button.on{color:#FFD60A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav button.on{color:#FFD60A}}
 .ios-tab-thumb{will-change:transform,width,height}
+/* ===== STAGE 15 CSS (mulai) ===== */
+/* ===== STAGE 15: STIKER ===== */
+.stkbub,.msg.me .stkbub{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px 2px;color:var(--text)}
+.stkbub{display:flex!important;flex-direction:column;align-items:flex-start}
+.msg.me .stkbub{align-items:flex-end}
+.stkbub .mmeta{align-self:flex-end;justify-content:flex-end;color:var(--text2);padding:2px 4px 0}
+.stkbub .mmeta *{color:var(--text2)!important}
+.stk-m{display:block;background:none;border:0;padding:0;border-radius:14px;transition:transform .2s var(--spring,var(--ease))}
+.stk-m:active{transform:scale(.94)}
+.stk-img{display:block;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));-webkit-user-drag:none}
+.stk-card{display:flex;align-items:center;gap:10px;min-width:210px;padding:8px 10px;border-radius:16px;background:var(--surface);border:1px solid var(--lg-line,var(--border));box-shadow:0 4px 14px -8px rgba(0,0,0,.4)}
+.stk-cov{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:rgba(127,127,127,.14)}
+.stk-cov img{width:100%;height:100%;object-fit:contain}.stk-cov svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.stk-ci{display:flex;flex-direction:column;min-width:0;flex:1;text-align:left}.stk-ci b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stk-ci span{font-size:12px;color:var(--text2)}
+
+#crSticker svg,.stk-h svg,.stk-chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#crSticker{transition:color .25s var(--ease),transform .2s var(--ease)}#crSticker.act{color:var(--nav-y)}#crSticker:active{transform:scale(.88)}
+
+.stkp{display:flex;flex-direction:column;height:0;opacity:0;overflow:hidden;visibility:hidden;
+  background:var(--lg-glass,var(--surface));-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  border-top:1px solid var(--lg-line,var(--border));box-shadow:inset 0 1px 0 var(--lg-rim,rgba(255,255,255,.6));
+  transition:height .32s var(--ease),opacity .22s var(--ease),visibility 0s .32s}
+.stkp.on{height:min(330px,46vh);opacity:1;visibility:visible;transition:height .32s var(--ease),opacity .22s var(--ease),visibility 0s}
+.stkp-tabs{display:flex;align-items:center;gap:6px;padding:8px 10px 4px;flex:none}
+.stkp-tabs [data-stkt]{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid transparent;background:none;color:var(--text2);font-weight:600;font-size:13.5px;transition:color .25s var(--ease),background .25s var(--ease),transform .15s}
+.stkp-tabs [data-stkt].on{color:var(--text);background:rgba(127,127,127,.16);border-color:var(--lg-line,var(--border))}.stkp-tabs [data-stkt]:active{transform:scale(.94)}
+.stkp-tabs .sp,.stk-h .sp{flex:1}
+.stkp-s{padding:2px 10px 4px;flex:none}.stkp-s .fld{padding:7px 12px;min-height:36px;border-radius:999px}
+.stkp-pv{display:flex;align-items:center;gap:12px;padding:6px 12px;flex:none;border-top:1px solid var(--lg-line,var(--border));animation:stkin .26s var(--ease)}
+.stkp-pv img{width:64px;height:64px;object-fit:contain}.stk-pva{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stkp-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 10px 10px;-webkit-overflow-scrolling:touch}
+.stk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.stkc{position:relative;aspect-ratio:1;display:grid;place-items:center;padding:4px;border-radius:14px;background:none;border:1px solid transparent;content-visibility:auto;contain-intrinsic-size:72px;transition:transform .18s var(--spring,var(--ease)),background .2s,border-color .2s}
+.stkc img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.stkc:active{transform:scale(.9)}.stkc.sel{background:rgba(245,217,0,.18);border-color:var(--nav-y);transform:scale(1.04)}
+.stk-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.stk-chips::-webkit-scrollbar{display:none}
+.stk-chip{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;overflow:hidden;background:rgba(127,127,127,.14);border:1.5px solid transparent;padding:3px;color:var(--text2);transition:transform .18s var(--ease),border-color .2s}
+.stk-chip img{width:100%;height:100%;object-fit:contain}.stk-chip.on{border-color:var(--nav-y)}.stk-chip:active{transform:scale(.9)}
+.stk-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 12px;color:var(--text2);font-size:13.5px}.stk-empty b{color:var(--text);font-size:15px}
+.stk-sub{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);margin:12px 2px 6px}
+.stk-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}.stk-rb{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:4px;border-radius:14px;color:inherit;text-align:left}.stk-rb:active{background:rgba(127,127,127,.12)}
+
+.stk-ov,.stk-pvo,.stk-cro{position:fixed;inset:0;z-index:950;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .26s var(--ease),backdrop-filter .26s var(--ease),-webkit-backdrop-filter .26s var(--ease)}
+.stk-ov[hidden],.stk-pvo[hidden],.stk-cro[hidden]{display:none}
+.stk-ov.on,.stk-pvo.on,.stk-cro.on{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.stk-sheet{width:100%;max-width:560px;height:min(86vh,720px);display:flex;flex-direction:column;background:var(--lg-glass,var(--surface));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--lg-line,var(--border));border-radius:24px 24px 0 0;box-shadow:inset 0 1px 0 var(--lg-rim,rgba(255,255,255,.6)),0 -10px 40px -12px rgba(0,0,0,.5);transform:translate3d(0,100%,0);transition:transform .36s var(--spring,var(--ease));will-change:transform}
+.stk-ov.on .stk-sheet,.stk-cro.on .stk-sheet{transform:none}
+.stk-h{display:flex;align-items:center;gap:6px;padding:10px 10px 6px;flex:none}.stk-h b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.stk-new{display:flex;gap:8px;margin-bottom:6px}.stk-new .btn{width:auto;flex:none}
+.stk-sw{display:flex;gap:10px;align-items:center;font-size:14px;margin:6px 0}.stk-sw input{width:20px;height:20px;accent-color:var(--nav-y)}
+.stk-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.stk-acts .btn{width:auto}.chip.dng{color:var(--danger)}
+.stkc.ed{aspect-ratio:1;padding:4px 4px 22px}.stkc.ed.cv{border-color:var(--nav-y)}
+.stk-ctl{position:absolute;left:2px;right:2px;bottom:2px;display:flex;justify-content:space-between;gap:2px}
+.stk-ctl button{flex:1;height:22px;border-radius:8px;border:0;background:rgba(127,127,127,.22);color:var(--text);font-size:13px;line-height:1;display:grid;place-items:center;padding:0}.stk-ctl button:disabled{opacity:.3}.stk-ctl svg{width:12px;height:12px}
+.stk-pvo{align-items:center}.stk-pvo .stk-pvin{width:min(92vw,420px);max-height:90vh;overflow:auto;padding:18px;border-radius:24px;background:var(--lg-glass,var(--surface));-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--lg-line,var(--border));text-align:center;transform:scale(.88);opacity:0;transition:transform .3s var(--spring,var(--ease)),opacity .2s}
+.stk-pvo.on .stk-pvin{transform:none;opacity:1}
+.stk-big{display:block;margin:0 auto 14px;max-width:100%;max-height:48vh;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
+.stk-pvin .stk-pva{justify-content:center}.stk-pvin select.fld{width:auto;min-height:36px;padding:4px 10px;border-radius:999px;max-width:160px}
+.stk-cv{display:block;width:min(100%,340px);aspect-ratio:1;margin:6px auto 12px;border-radius:18px;border:1px solid var(--lg-line,var(--border));touch-action:none;
+  background-color:#fff;background-image:linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%),linear-gradient(45deg,#d9d9d9 25%,transparent 25%,transparent 75%,#d9d9d9 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.stk-ctr{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:13px}.stk-ctr label{color:var(--text2)}.stk-ctr input[type=range]{width:100%;accent-color:var(--nav-y)}
+.stk-ctr input[type=color]{width:40px;height:30px;padding:0;border:1px solid var(--lg-line,var(--border));border-radius:8px;background:none}
+.stk-err{color:var(--danger);font-size:13px;min-height:18px;margin:6px 0}
+@keyframes stkin{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stkp,.stk-sheet,.stk-pvin,.stkc,.stk-m,.stkp-pv{transition:none!important;animation:none!important}}
+/* ===== STAGE 15 CSS (akhir) ===== */
 @media (prefers-reduced-motion:reduce){.view.on,.view.vin .card,.msg-in .bub,.menu,.mnpop,.soc-ov,.soc-sheet,nav button.on svg{animation:none!important}.scrim,.scrim .dlg,.toast{transition:none!important}}
 </style>
 
@@ -946,7 +1017,8 @@ nav button.on{font-weight:700}
       <div class="crnet" id="crNet" role="status" hidden></div>
       <div class="crwrap"><div class="crmsgs" id="crMsgs" role="log" aria-label="Pesan"></div><button type="button" class="chip on crdown" id="crDown" hidden>Pesan baru ↓</button></div>
       <div class="crreply" id="crReply" hidden><button type="button" class="qt" id="crReplyGo"><b id="crReplyName"></b><span id="crReplyText"></span></button><button type="button" class="ibtn" id="crReplyX" aria-label="Batal balas"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div class="crcomp"><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><div class="vnlock" id="vnLock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></div><div id="vnBar" role="group" aria-label="Perekam pesan suara"></div><button type="button" class="ibtn" id="crMic" aria-label="Tahan untuk merekam pesan suara"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
+      <div class="crcomp"><button type="button" class="ibtn" id="crSticker" aria-label="Stiker" aria-haspopup="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8.5 14c.9 1.3 2 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button><textarea class="fld" id="crText" maxlength="2000" rows="1" placeholder="Tulis pesan..." aria-label="Tulis pesan"></textarea><div class="vnlock" id="vnLock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg></div><div id="vnBar" role="group" aria-label="Perekam pesan suara"></div><button type="button" class="ibtn" id="crMic" aria-label="Tahan untuk merekam pesan suara"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="button" class="ibtn pri" id="crSend" aria-label="Kirim" disabled><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg></button></div>
+      <div class="stkp" id="stkPanel" aria-hidden="true"><div class="stkp-tabs" role="tablist"><button type="button" role="tab" data-stkt="recent">Terbaru</button><button type="button" role="tab" data-stkt="favs">Favorit</button><button type="button" role="tab" data-stkt="packs">Paket Saya</button><span class="sp"></span><button type="button" class="ibtn" id="stkMgrBtn" aria-label="Kelola stiker"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div><div class="stkp-s" id="stkS" hidden><input class="fld" id="stkQ" type="search" placeholder="Cari paket stiker..." aria-label="Cari paket stiker" autocomplete="off"></div><div class="stkp-pv" id="stkPv" hidden></div><div class="stkp-body" id="stkBody"></div></div>
     </section>
     <section class="view" id="v-livenew">
       <div class="subhead"><button class="ibtn" id="lvBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h2>Buat Live Room</h2></div>
@@ -2761,13 +2833,13 @@ function enterApp(u,p,fb){
   $("#greet").innerHTML="Halo, "+esc(first)+"!";
   renderProfile(u,p);
   $("#login").hidden=true;$("#boot").hidden=true;shell().forEach(x=>x.inert=false);
-  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);Blk.start(fb,u.uid);Social.start(fb,u.uid);Bdg.start(fb);setTimeout(()=>Live.handleHash(),0);
+  setBusy(false);go("forum");startFeed(fb);Chat.start(fb,u.uid);Act.start(fb,u.uid);Blk.start(fb,u.uid);Social.start(fb,u.uid);Stk.start(fb,u.uid);Bdg.start(fb);setTimeout(()=>Live.handleHash(),0);
   setTimeout(()=>{ImageService.flush().catch(()=>{})},5000);   /* coba ulang pembersihan file yang tertunda (hanya file milik sendiri) */
 }
 async function onUser(fb,user){
-  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();Act.stop();Blk.stop();Social.stop();Bdg.stop();Live.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
+  if(!user){sessionUid=null;state.uid=null;state.detailId=null;Chat.stop();Act.stop();Blk.stop();Social.stop();Stk.stop();Bdg.stop();Live.stop();closeMenu();stopDetail();stopCList();stopCCtx();stopFeed();resetCompose();resetCF();resetPE();Prof.stop();FB=null;$("#v-pro").innerHTML="";state.posts=[];CS.list=[];CS.loading=true;CS.err=null;CS.q="";CS.cat="";$("#cQ").value="";closeIE(true);closeDialog();$("#lb").hidden=true;showLogin();return}
   if(sessionUid===user.uid)return;
-  Chat.stop();Act.stop();Blk.stop();Social.stop();Bdg.stop();Live.stop();stopFeed();stopDetail();stopCList();stopCCtx();
+  Chat.stop();Act.stop();Blk.stop();Social.stop();Stk.stop();Bdg.stop();Live.stop();stopFeed();stopDetail();stopCList();stopCCtx();
   sessionUid=user.uid;
   let prof;
   try{prof=await ProfileService.ensure(fb,user)}
@@ -2938,7 +3010,9 @@ function chatMapMsg(d){
   if(!x||typeof x.text!=="string"||typeof x.senderUid!=="string"||!x.createdAt||!x.createdAt.toDate)return null;
   const q=x.replyTo,deleted=x.deleted===true,a=x.audio;
   const audio=!deleted&&a&&typeof a==="object"&&safeVoice(a.url)&&Number.isFinite(a.dur)?{url:a.url,path:typeof a.path==="string"?a.path:"",dur:Math.max(0,Math.round(a.dur)),mime:typeof a.mime==="string"?a.mime:"",size:Number(a.size)||0}:null;
-  return {id:d.id,senderUid:x.senderUid,text:deleted?"":x.text,deleted,audio,
+  const sk=!deleted&&x.sticker,sticker=sk&&typeof sk==="object"&&typeof sk.url==="string"&&sk.url.indexOf(SUPA.url+"/storage/v1/object/public/stickers/")===0&&!/[\s"'<>]/.test(sk.url)&&Number.isFinite(sk.w)&&Number.isFinite(sk.h)&&sk.w>0&&sk.h>0?{url:sk.url,sid:String(sk.sid||""),pid:String(sk.pid||""),w:Math.min(1024,sk.w),h:Math.min(1024,sk.h)}:null;
+  const pk=!deleted&&x.pack,pack=pk&&typeof pk==="object"&&typeof pk.id==="string"&&/^[A-Za-z0-9]{10,40}$/.test(pk.id)?{id:pk.id,name:String(pk.name||"Paket stiker").slice(0,40)}:null;
+  return {id:d.id,senderUid:x.senderUid,text:deleted?"":x.text,deleted,audio,sticker,pack,
     replyTo:q&&typeof q.id==="string"&&typeof q.senderUid==="string"?{id:q.id,senderUid:q.senderUid}:null,
     ts:x.createdAt,pending:d.metadata.hasPendingWrites};
 }
@@ -3014,6 +3088,15 @@ const ChatService={
     if(replyTo)data.replyTo={id:replyTo.id,senderUid:replyTo.senderUid};
     b.set(F.doc(this._msgs(fb,cid),mid),data);
     b.update(this._conv(fb,cid),{lastMessage:{id:mid,text:VN_LABEL,senderUid:me,createdAt:F.serverTimestamp()},lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
+    return b.commit();
+  },
+  /* [STAGE 15] stiker / paket stiker: tipe pesan sendiri (field sticker / pack), bukan URL di teks */
+  sendRich(fb,cid,me,peer,mid,text,payload,kind,replyTo){
+    const {F,db}=fb,b=F.writeBatch(db),data={senderUid:me,text,createdAt:F.serverTimestamp()};
+    data[kind]=payload;
+    if(replyTo)data.replyTo={id:replyTo.id,senderUid:replyTo.senderUid};
+    b.set(F.doc(this._msgs(fb,cid),mid),data);
+    b.update(this._conv(fb,cid),{lastMessage:{id:mid,text,senderUid:me,createdAt:F.serverTimestamp()},lastAt:F.serverTimestamp(),["unread."+peer]:F.increment(1)});
     return b.commit();
   },
   async messageSaved(fb,cid,mid){return (await fb.F.getDocFromServer(fb.F.doc(this._msgs(fb,cid),mid))).exists()},
@@ -3454,7 +3537,7 @@ const Chat=(()=>{
     VN.reset();VNPlay.stop();
     if(!room)return;
     stopTyping();closeActions();endGesture();clearTimeout(flashTimer);
-    drafts.set(room.cid,$("#crText").value);detach(room);room=null;$("#crReply").hidden=true;
+    drafts.set(room.cid,$("#crText").value);detach(room);room=null;if(window.Stk)Stk.close();$("#crReply").hidden=true;
     $("#crMsgs").innerHTML="";$("#crText").value="";syncComp();$("#crDown").hidden=true;fitKeyboard();
   }
   function retryRoom(){
@@ -3487,7 +3570,7 @@ const Chat=(()=>{
     $("#crSend").disabled=locked||!$("#crText").value.trim();
     if(r.err){box.innerHTML=emptyBlock(ERRI,"Percakapan gagal dimuat",esc(errText(r.err)),'<div style="margin-top:14px"><button class="btn" data-crretry="1">Coba lagi</button></div>');$("#crDown").hidden=true;return}
     const items=chatSorted(r.store),ob=outbox.get(r.cid);
-    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true,audio:o.kind==="voice"?{url:null,dur:o.dur}:null})});
+    if(ob)ob.forEach((o,id)=>{if(!r.store.map.has(id))items.push({id,senderUid:me,text:o.text,replyTo:o.replyTo,at:o.at,pending:true,audio:o.kind==="voice"?{url:null,dur:o.dur}:null,sticker:o.kind==="sticker"?o.sticker:null,pack:o.kind==="pack"?o.pack:null})});
     const shown=items.filter(m=>!isHidden(r.cid,m.id));
     if(!hiddenReady||(!r.store.synced&&!items.length)){box.innerHTML=SK.msg()+(navigator.onLine?"":'<p class="note">Menunggu koneksi internet...</p>');return}
     let day="",html=r.store.hasMore?`<button type="button" class="chip crold" data-crold="1" ${r.loadingOld?"disabled":""}>${r.loadingOld?"Memuat...":"Muat pesan sebelumnya"}</button>`:"";
@@ -3502,8 +3585,8 @@ const Chat=(()=>{
         else st=chatIsRead(m,r.conv&&r.conv.peerRead)?'<span class="rd">✓✓ Dibaca</span>':"<span>✓ Terkirim</span>";
       }
       const gone=isGone(r,m);if(gone)st="";
-      const body=gone?`<div class="mtx gone">${mine?DEL_MINE:DEL_PEER}</div>`:`${m.replyTo?quoteHTML(r,m.replyTo):""}${m.audio?vnHTML(m,o):`<div class="mtx">${esc(m.text)}</div>`}`;
-      html+=`<div class="msg${mine?" me":""}${r.flash===m.id?" flash":""}" data-mid="${esc(m.id)}">${RPI}<div class="bub" tabindex="0" aria-haspopup="menu">${body}<div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
+      const body=gone?`<div class="mtx gone">${mine?DEL_MINE:DEL_PEER}</div>`:`${m.replyTo?quoteHTML(r,m.replyTo):""}${m.audio?vnHTML(m,o):m.sticker?Stk.msgHTML(m):m.pack?Stk.packHTML(m):`<div class="mtx">${esc(m.text)}</div>`}`;
+      html+=`<div class="msg${mine?" me":""}${r.flash===m.id?" flash":""}" data-mid="${esc(m.id)}">${RPI}<div class="bub${!gone&&(m.sticker||m.pack)?" stkbub":""}" tabindex="0" aria-haspopup="menu">${body}<div class="mmeta"><time>${esc(chatClock(d))}</time>${st}</div></div></div>`;
     });
     box.innerHTML=html;VNPlay.refresh();
     if(prepend)box.scrollTop=top+(box.scrollHeight-height);
@@ -3579,7 +3662,7 @@ const Chat=(()=>{
     const r=room;if(!r)return;const m=findMsg(r,id);if(!m||(m.pending&&!m.failed))return;
     endGesture();act=id;
     const gone=!m.failed&&isGone(r,m),mine=m.senderUid===me;
-    $("#caReply").hidden=!canReply(r,m);$("#caCopy").hidden=gone;$("#caAll").hidden=!(mine&&!m.pending&&!gone);
+    $("#caReply").hidden=!canReply(r,m);$("#caCopy").hidden=gone||!!m.sticker||!!m.pack;$("#caAll").hidden=!(mine&&!m.pending&&!gone);
     $("#crAct").dataset.at=Date.now();$("#crAct").classList.add("on");
     $("#caNo").focus({preventScroll:true});
   }
@@ -3681,6 +3764,10 @@ const Chat=(()=>{
       })();
       return;
     }
+    if(o.kind==="sticker"||o.kind==="pack"){
+      try{ChatService.sendRich(fb,cid,me,peer,id,o.text,o[o.kind],o.kind,o.replyTo).then(()=>{done();if(window.V2)V2.push({kind:"chat",cid,mid:id});if(window.Social)Social.streak(cid,id)},fail)}catch(e){fail(e)}
+      return;
+    }
     try{ChatService.send(fb,cid,me,peer,id,o.text,o.replyTo).then(()=>{done();if(window.V2)V2.push({kind:"chat",cid,mid:id});if(window.Social)Social.streak(cid,id)},fail)}catch(e){fail(e)}
   }
   function send(){
@@ -3712,6 +3799,16 @@ const Chat=(()=>{
     return `<div class="vn${bad?" bad":""}" data-vn="${esc(m.id)}" data-dur="${d}"><button type="button" class="vnpl" data-vnplay="${esc(m.id)}" aria-label="Putar pesan suara">${VNPlay.PLAY}</button><div class="vnmid"><div class="vnbar" data-vnseek="${esc(m.id)}"><i></i></div><span class="vnt">${bad?"Gagal dimuat · ketuk untuk coba lagi":fmtDur(d)}</span></div></div>`;
   }
   function canVoice(){return !!(room&&!room.err&&room.known&&me&&fb)}
+  function canSend(){return !!(canVoice()&&!Blk.has(room.peer))}
+  function sendRich(kind,payload){
+    const r=room;
+    if(!canVoice()){toast("Percakapan belum siap");return false}
+    if(Blk.has(r.peer)){toast("Anda memblokir pengguna ini");return false}
+    if(!navigator.onLine){toast("Tidak ada koneksi internet");return false}
+    const id=ChatService.newMessageId(fb,r.cid),o={kind,text:kind==="sticker"?"Stiker":"Paket stiker",replyTo:r.reply,at:new Date(),failed:false};
+    o[kind]=payload;box(r.cid).set(id,o);
+    clearReply();r.stick=true;r.fresh=false;commit(r.cid,r.peer,id);renderMsgs();toBottom();Snd.play("send");return true;
+  }
   function sendVoice(v){
     const r=room;if(!canVoice()||!v||!v.blob){toast("Percakapan belum siap");return false}
     if(!navigator.onLine){toast("Tidak ada koneksi internet");return false}
@@ -3907,7 +4004,7 @@ const Chat=(()=>{
   $("#crUnblk").addEventListener("click",()=>{if(!room)return;Blk.confirmUnblock(room.peer,prof(room.peer).displayName)});
   $("#crAv").addEventListener("click",e=>{e.stopPropagation();if(!room)return;const p=prof(room.peer);Usr.open(room.peer,p.displayName,p.photoURL)});
   function refresh(){if(!me)return;try{renderList();renderHead();if(room)renderMsgs()}catch(e){console.warn(e)}}
-  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open,sendVoice,canVoice,refresh};
+  return {start,stop,sync,offline,resume(){leaving=false;goPresent()},open,sendVoice,canVoice,refresh,canSend,sendSticker:s=>sendRich("sticker",s),sendPack:p=>sendRich("pack",p),findMsg:id=>room?findMsg(room,id):null,keepBottom:()=>{if(room&&room.stick)toBottom()}};
 })();
 
 shell().forEach(x=>x.inert=true);
@@ -4538,6 +4635,491 @@ window.Social=Social;
   }).observe(box,{childList:true});
 })();
 
+/* ===== STAGE 15: STIKER (mulai) ===== */
+/* ===== STAGE 15: STIKER (picker, pembuat, paket kustom, kirim) =====
+   Firestore: sticker_packs/{pid} (+ /stickers/{sid}), user_stickers/{uid}/(packs|recent|favs); pesan: field sticker / pack.
+   Berkas: Supabase bucket "stickers" lewat Edge Function upload-sticker (nama berkas = SHA-256 isi, tanpa duplikat). */
+const Stk=(()=>{
+  const BASE=`${SUPA.url}/storage/v1/object/public/stickers/`,UPL=`${SUPA.url}/functions/v1/upload-sticker`;
+  const MAXPACK=50,MAXB=512*1024,SZ=512;
+  let fb=null,me=null,gen=0;
+  const S={packs:[],pk:new Map(),st:new Map(),recent:[],favs:[],tab:"recent",cur:null,sel:null,q:"",disc:null,loaded:false,open:false,busy:false};
+  const col=(...p)=>fb.F.collection(fb.db,...p),dref=(...p)=>fb.F.doc(fb.db,...p);
+  const okUrl=u=>typeof u==="string"&&u.length<=600&&u.indexOf(BASE)===0&&!/[\s"'<>]/.test(u);
+  const ms=t=>t&&t.toMillis?t.toMillis():0;
+  const I={
+    smile:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8.5 14c.9 1.3 2 2 3.5 2s2.6-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>',
+    x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    back:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>',
+    star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    pack:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 12.5c.9 1.2 2.2 1.8 4 1.8s3.1-.6 4-1.8"/></svg>'};
+  const clampName=v=>String(v||"").replace(/\s+/g," ").trim().slice(0,40);
+  const own=p=>p&&p.ownerUid===me;
+  const mine=()=>S.packs.map(id=>S.pk.get(id)).filter(Boolean);
+  const myOwn=()=>mine().filter(own);
+
+  /* ---------- data ---------- */
+  async function loadPk(pid,force){
+    if(!force&&S.pk.has(pid))return S.pk.get(pid);
+    try{
+      const s=await fb.F.getDoc(dref("sticker_packs",pid));
+      if(!s.exists())return null;
+      const d=s.data(),p={id:pid,ownerUid:d.ownerUid,name:String(d.name||""),cover:okUrl(d.cover)?d.cover:null,isPublic:d.isPublic===true,count:Math.max(0,Number(d.count)||0)};
+      S.pk.set(pid,p);return p;
+    }catch(e){return null}
+  }
+  async function loadSt(pid,force){
+    if(!force&&S.st.has(pid))return S.st.get(pid);
+    const F=fb.F,s=await F.getDocs(F.query(col("sticker_packs",pid,"stickers"),F.orderBy("order"),F.limit(60)));
+    const a=s.docs.map(d=>{const x=d.data();return {sid:d.id,url:x.url,path:x.path,order:Number(x.order)||0,w:Number(x.w)||SZ,h:Number(x.h)||SZ,pid}}).filter(x=>okUrl(x.url));
+    S.st.set(pid,a);return a;
+  }
+  async function loadUser(){
+    const g=gen,F=fb.F;
+    try{
+      const [a,r,f]=await Promise.all([
+        F.getDocs(F.query(col("user_stickers",me,"packs"),F.orderBy("addedAt"))),
+        F.getDocs(F.query(col("user_stickers",me,"recent"),F.orderBy("usedAt","desc"),F.limit(30))),
+        F.getDocs(F.query(col("user_stickers",me,"favs"),F.orderBy("addedAt","desc"),F.limit(100)))]);
+      if(g!==gen)return;
+      const ids=a.docs.map(d=>d.id),ps=await Promise.all(ids.map(id=>loadPk(id)));
+      if(g!==gen)return;
+      S.packs=ids.filter((id,i)=>{if(ps[i])return true;F.deleteDoc(dref("user_stickers",me,"packs",id)).catch(()=>{});return false});
+      const mp=d=>{const x=d.data();return {sid:d.id,url:x.url,pid:x.packId}};
+      S.recent=r.docs.map(mp).filter(x=>okUrl(x.url));S.favs=f.docs.map(mp).filter(x=>okUrl(x.url));
+      S.loaded=true;
+    }catch(e){console.warn("stiker",e);if(g===gen)S.loaded=true;toast("Stiker gagal dimuat: "+errText(e))}
+    if(g===gen){paintPanel();if(ov.on)paintOv()}
+  }
+
+  /* ---------- picker ---------- */
+  const panel=()=>$("#stkPanel");
+  function toggle(force){
+    if(!panel())return;
+    const on=force===undefined?!S.open:force;
+    if(on===S.open)return;
+    S.open=on;panel().classList.toggle("on",on);panel().setAttribute("aria-hidden",on?"false":"true");
+    $("#crSticker").classList.toggle("act",on);
+    if(on){const t=$("#crText");if(t)t.blur();paintPanel();if(!S.loaded)loadUser();setTimeout(()=>Chat.keepBottom&&Chat.keepBottom(),260)}
+  }
+  const close=()=>{if(S.open)toggle(false)};
+  function cell(s){
+    const sel=S.sel&&S.sel.sid===s.sid;
+    return `<button type="button" class="stkc${sel?" sel":""}" data-stks="${esc(s.sid)}" data-url="${esc(s.url)}" data-pid="${esc(s.pid||"")}" data-w="${s.w||0}" data-h="${s.h||0}" aria-label="Stiker"><img src="${esc(s.url)}" alt="" loading="lazy" decoding="async" draggable="false"></button>`;
+  }
+  const grid=(a,t,sub)=>a.length?`<div class="stk-grid">${a.map(cell).join("")}</div>`:`<div class="stk-empty"><b>${t}</b><span>${sub}</span></div>`;
+  function paintPanel(){
+    const p=panel();if(!p)return;
+    p.querySelectorAll("[data-stkt]").forEach(b=>{const on=b.dataset.stkt===S.tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+    $("#stkS").hidden=S.tab!=="packs";
+    const body=$("#stkBody");
+    if(!S.loaded){body.innerHTML='<div class="stk-empty"><span>Memuat...</span></div>';return}
+    let h="";
+    if(S.tab==="recent")h=grid(S.recent,"Belum ada stiker terbaru","Stiker yang Anda kirim akan muncul di sini.");
+    else if(S.tab==="favs")h=grid(S.favs,"Belum ada favorit","Ketuk bintang pada stiker untuk menyimpannya di sini.");
+    else h=packsTab();
+    body.innerHTML=h;paintPv();
+  }
+  function packsTab(){
+    const q=S.q.trim().toLowerCase(),ml=mine(),m=q?ml.filter(p=>p.name.toLowerCase().includes(q)):ml;
+    let h=`<div class="stk-chips">${m.map(p=>`<button type="button" class="stk-chip${S.cur===p.id?" on":""}" data-stkpk="${p.id}" aria-label="${esc(p.name)}" title="${esc(p.name)}">${p.cover?`<img src="${esc(p.cover)}" alt="" loading="lazy" draggable="false">`:I.pack}</button>`).join("")}<button type="button" class="stk-chip add" data-stkmgr="new" aria-label="Buat paket">${I.plus}</button></div>`;
+    if(q){
+      if(!S.disc)loadDisc();
+      const d=(S.disc||[]).filter(p=>p.name.toLowerCase().includes(q)&&!S.packs.includes(p.id));
+      h+=(m.length?"":`<div class="stk-sub">Tidak ada di koleksi Anda</div>`)+`<div class="stk-sub">Paket publik</div>`+(S.disc?(d.length?d.map(p=>prow(p,`<button type="button" class="chip on" data-stkadd="${p.id}">Tambah</button>`,"stkview")).join(""):'<div class="stk-empty"><span>Tidak ada paket publik yang cocok.</span></div>'):'<div class="stk-empty"><span>Mencari...</span></div>');
+      return h;
+    }
+    if(!ml.length)return h+`<div class="stk-empty"><b>Belum ada paket</b><span>Buat paket sendiri atau tambahkan paket publik.</span><button type="button" class="chip on" data-stkmgr="new">Buat paket</button><button type="button" class="chip" data-stkmgr="disc">Jelajahi paket publik</button></div>`;
+    if(!ml.some(p=>p.id===S.cur))S.cur=ml[0].id;
+    const a=S.st.get(S.cur);
+    if(!a){loadSt(S.cur).then(()=>{if(S.open)paintPanel()},e=>{S.st.set(S.cur,[]);toast(errText(e));paintPanel()});return h+'<div class="stk-empty"><span>Memuat...</span></div>'}
+    return h+grid(a,"Paket masih kosong","Buka Kelola lalu tambahkan stiker.");
+  }
+  async function loadDisc(){
+    if(S.discLoading)return;S.discLoading=true;
+    try{
+      const F=fb.F,s=await F.getDocs(F.query(col("sticker_packs"),F.where("isPublic","==",true),F.limit(40)));
+      S.disc=s.docs.map(d=>{const x=d.data(),p={id:d.id,ownerUid:x.ownerUid,name:String(x.name||""),cover:okUrl(x.cover)?x.cover:null,isPublic:true,count:Number(x.count)||0};S.pk.set(d.id,p);return p});
+    }catch(e){S.disc=[];toast("Gagal mencari paket: "+errText(e))}
+    S.discLoading=false;if(S.open)paintPanel();if(ov.on)paintOv();
+  }
+  function paintPv(){
+    const pv=$("#stkPv");if(!pv)return;
+    const s=S.sel;pv.hidden=!s;if(!s)return;
+    const fav=S.favs.some(x=>x.sid===s.sid);
+    pv.innerHTML=`<img src="${esc(s.url)}" alt="Pratinjau stiker"><div class="stk-pva"><button type="button" class="chip on" data-stksend="1">Kirim</button><button type="button" class="chip${fav?" on":""}" data-stkfav="1" aria-pressed="${fav}">${fav?"★ Favorit":"☆ Favorit"}</button><button type="button" class="ibtn" data-stkpvx="1" aria-label="Tutup pratinjau">${I.x}</button></div>`;
+  }
+  function pick(b){
+    const img=b.querySelector("img");
+    const w=Math.min(1024,Math.max(1,Number(b.dataset.w)||(img&&img.naturalWidth)||SZ)),h=Math.min(1024,Math.max(1,Number(b.dataset.h)||(img&&img.naturalHeight)||SZ));
+    const s={sid:b.dataset.stks,url:b.dataset.url,pid:b.dataset.pid||"",w:Math.round(w),h:Math.round(h)};
+    if(S.sel&&S.sel.sid===s.sid){send();return}   /* ketuk kedua = kirim */
+    S.sel=s;paintPanel();
+  }
+  function send(){
+    const s=S.sel;if(!s)return;
+    if(!Chat.canSend()){toast("Percakapan belum siap");return}
+    if(!Chat.sendSticker({url:s.url,sid:s.sid,pid:s.pid||"-",w:s.w,h:s.h}))return;
+    S.sel=null;noteRecent(s);paintPanel();
+  }
+  async function noteRecent(s){
+    S.recent=[{sid:s.sid,url:s.url,pid:s.pid},...S.recent.filter(x=>x.sid!==s.sid)].slice(0,30);
+    try{await fb.F.setDoc(dref("user_stickers",me,"recent",s.sid),{url:s.url,packId:String(s.pid||"-"),sid:s.sid,usedAt:fb.F.serverTimestamp()})}catch(e){console.warn("recent",e)}
+  }
+  async function toggleFav(s){
+    if(!s||!/^[A-Za-z0-9]{6,40}$/.test(s.sid||"")||!okUrl(s.url)){toast("Stiker tidak valid");return}
+    const has=S.favs.some(x=>x.sid===s.sid),F=fb.F;
+    try{
+      if(has){S.favs=S.favs.filter(x=>x.sid!==s.sid);await F.deleteDoc(dref("user_stickers",me,"favs",s.sid));toast("Dihapus dari favorit")}
+      else{S.favs=[{sid:s.sid,url:s.url,pid:s.pid},...S.favs];await F.setDoc(dref("user_stickers",me,"favs",s.sid),{url:s.url,packId:String(s.pid||"-"),sid:s.sid,addedAt:F.serverTimestamp()});toast("Ditambahkan ke favorit")}
+    }catch(e){S.favs=has?[s,...S.favs]:S.favs.filter(x=>x.sid!==s.sid);toast(errText(e))}
+    paintPanel();paintPvm();
+  }
+
+  /* ---------- paket ---------- */
+  async function createPack(name){
+    name=clampName(name);if(!name)throw {message:"Nama paket wajib diisi."};
+    if(myOwn().length>=30)throw {message:"Maksimal 30 paket."};
+    const F=fb.F,id=F.doc(col("sticker_packs")).id,b=F.writeBatch(fb.db);
+    b.set(dref("sticker_packs",id),{ownerUid:me,name,cover:null,isPublic:false,count:0,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()});
+    b.set(dref("user_stickers",me,"packs",id),{packId:id,addedAt:F.serverTimestamp()});
+    await b.commit();
+    S.pk.set(id,{id,ownerUid:me,name,cover:null,isPublic:false,count:0});S.st.set(id,[]);S.packs.push(id);S.cur=id;
+    return id;
+  }
+  async function installPack(pid){
+    if(S.packs.includes(pid)){toast("Paket sudah ada di koleksi Anda");return false}
+    const p=await loadPk(pid,true);if(!p){toast("Paket tidak tersedia");return false}
+    if(!p.isPublic&&!own(p)){toast("Paket ini pribadi");return false}
+    await fb.F.setDoc(dref("user_stickers",me,"packs",pid),{packId:pid,addedAt:fb.F.serverTimestamp()});
+    S.packs.push(pid);S.cur=pid;toast("Paket ditambahkan");return true;
+  }
+  async function removePack(pid){
+    await fb.F.deleteDoc(dref("user_stickers",me,"packs",pid));S.packs=S.packs.filter(x=>x!==pid);if(S.cur===pid)S.cur=null;
+  }
+  async function updatePack(pid,f){
+    const p=S.pk.get(pid);if(!p||!own(p))throw {code:"permission-denied"};
+    const d={updatedAt:fb.F.serverTimestamp()};
+    Object.keys(f).forEach(k=>d[k]=f[k]);
+    await fb.F.updateDoc(dref("sticker_packs",pid),d);
+    Object.keys(f).forEach(k=>p[k]=f[k]);
+  }
+  async function addStickerDoc(pid,up,w,h){
+    const p=S.pk.get(pid),a=await loadSt(pid),F=fb.F;
+    if(!p||!own(p))throw {code:"permission-denied"};
+    if(p.count>=MAXPACK||a.length>=MAXPACK)throw {message:"Paket penuh (maksimal "+MAXPACK+" stiker)."};
+    if(a.some(x=>x.url===up.url))return null;   /* berkas identik sudah ada di paket ini */
+    const sid=F.doc(col("sticker_packs",pid,"stickers")).id,order=a.reduce((m,x)=>Math.max(m,x.order),-1)+1,b=F.writeBatch(fb.db);
+    b.set(dref("sticker_packs",pid,"stickers",sid),{url:up.url,path:up.path,order,w,h,createdAt:F.serverTimestamp()});
+    const u={count:p.count+1,updatedAt:F.serverTimestamp()};if(!p.cover)u.cover=up.url;
+    b.update(dref("sticker_packs",pid),u);
+    await b.commit();
+    p.count++;if(!p.cover)p.cover=up.url;
+    a.push({sid,url:up.url,path:up.path,order,w,h,pid});
+    return sid;
+  }
+  async function delSticker(pid,sid){
+    const p=S.pk.get(pid),a=await loadSt(pid),x=a.find(y=>y.sid===sid),F=fb.F;
+    if(!p||!x)return;
+    const b=F.writeBatch(fb.db),rest=a.filter(y=>y.sid!==sid),u={count:Math.max(0,p.count-1),updatedAt:F.serverTimestamp()};
+    if(p.cover===x.url)u.cover=rest.length?rest[0].url:null;
+    b.delete(dref("sticker_packs",pid,"stickers",sid));b.update(dref("sticker_packs",pid),u);
+    await b.commit();
+    p.count=u.count;if("cover" in u)p.cover=u.cover;S.st.set(pid,rest);
+  }
+  async function moveSticker(pid,sid,dir){
+    const a=(await loadSt(pid)).slice(),i=a.findIndex(x=>x.sid===sid),j=i+dir;
+    if(i<0||j<0||j>=a.length)return;
+    const t=a[i];a[i]=a[j];a[j]=t;
+    const F=fb.F,b=F.writeBatch(fb.db);let n=0;
+    a.forEach((x,k)=>{if(x.order!==k){b.update(dref("sticker_packs",pid,"stickers",x.sid),{order:k});x.order=k;n++}});
+    if(n)await b.commit();
+    S.st.set(pid,a);
+  }
+  async function deletePack(pid){
+    const a=await loadSt(pid,true);
+    for(const x of a)await delSticker(pid,x.sid);
+    await fb.F.deleteDoc(dref("sticker_packs",pid));
+    try{await fb.F.deleteDoc(dref("user_stickers",me,"packs",pid))}catch(_){}
+    S.packs=S.packs.filter(x=>x!==pid);S.pk.delete(pid);S.st.delete(pid);if(S.cur===pid)S.cur=null;
+  }
+
+  /* ---------- upload ---------- */
+  async function uploadBlob(blob){
+    let tk;try{tk=await fb.auth.currentUser.getIdToken()}catch(e){throw {message:"Sesi login tidak valid."}}
+    const fd=new FormData();fd.append("file",blob,"sticker."+(blob.type==="image/png"?"png":"webp"));
+    let r;try{r=await fetch(UPL,{method:"POST",headers:{Authorization:"Bearer "+tk,apikey:SUPABASE_PUBLISHABLE_KEY},body:fd})}catch(e){throw {message:"Tidak ada koneksi ke server upload."}}
+    let d=null;try{d=await r.json()}catch(_){}
+    if(!r.ok||!d||!d.success||!okUrl(d.url))throw {message:r.status===404?"Fungsi upload-sticker belum di-deploy di Supabase (lihat README).":r.status===401?"Upload ditolak: sesi login tidak valid.":r.status===413?"Ukuran stiker terlalu besar (maks 512 KB).":"Upload gagal ("+r.status+")."};
+    return d;
+  }
+  const toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q));
+  async function encode(cv){
+    let c=cv;
+    for(const sz of [cv.width,384,256]){
+      if(sz!==c.width){const t=document.createElement("canvas");t.width=t.height=sz;t.getContext("2d").drawImage(cv,0,0,sz,sz);c=t}
+      for(const q of [.92,.8,.65,.5]){
+        const b=await toBlob(c,"image/webp",q);
+        if(b&&b.type==="image/webp"&&b.size<=MAXB)return {blob:b,w:c.width,h:c.height};
+        if(b&&b.type!=="image/webp")break;   /* browser tak mendukung WebP -> PNG */
+      }
+      const p=await toBlob(c,"image/png");
+      if(p&&p.size<=MAXB)return {blob:p,w:c.width,h:c.height};
+    }
+    throw {message:"Stiker terlalu besar. Coba perkecil gambar."};
+  }
+
+  /* ---------- overlay: kelola / edit / lihat ---------- */
+  const ov={on:false,stack:[]};
+  const OV=()=>$("#stk-ov");
+  function prow(p,extra,attr){
+    return `<div class="stk-row"><button type="button" class="stk-rb" data-${attr||"stkview"}="${p.id}"><span class="stk-cov">${p.cover?`<img src="${esc(p.cover)}" alt="" loading="lazy" draggable="false">`:I.pack}</span><span class="stk-ci"><b>${esc(p.name)}</b><span>${p.count} stiker${p.isPublic?" · Publik":""}</span></span></button>${extra||""}</div>`;
+  }
+  function openOv(v,arg){ov.stack=[{v,arg}];ov.on=true;OV().hidden=false;requestAnimationFrame(()=>OV().classList.add("on"));paintOv();if(!S.loaded)loadUser()}
+  function push(v,arg){ov.stack.push({v,arg});paintOv()}
+  function pop(){if(ov.stack.length>1){ov.stack.pop();paintOv()}else closeOv()}
+  function closeOv(){if(!ov.on)return;ov.on=false;ov.stack=[];const o=OV();o.classList.remove("on");setTimeout(()=>{if(!ov.on)o.hidden=true},260)}
+  async function paintOv(){
+    if(!ov.on)return;
+    const t=ov.stack[ov.stack.length-1],o=$("#stkOvIn");
+    const head=(title,extra)=>`<div class="stk-h"><button type="button" class="ibtn" data-stkback="1" aria-label="Kembali">${ov.stack.length>1?I.back:I.x}</button><b>${title}</b><span class="sp"></span>${extra||""}</div>`;
+    if(t.v==="mgr"){
+      const own1=myOwn(),oth=mine().filter(p=>!own(p));
+      if(!S.disc&&t.arg==="disc")loadDisc();
+      const dsc=(S.disc||[]).filter(p=>!S.packs.includes(p.id));
+      o.innerHTML=head("Stiker Saya")+`<div class="stk-sc">
+        <form class="stk-new" data-stknew="1"><input class="fld" id="stkNewName" maxlength="40" placeholder="Nama paket baru" aria-label="Nama paket baru" autocomplete="off"><button class="btn" type="submit">Buat</button></form>
+        <div class="stk-sub">Paket saya</div>${own1.length?own1.map(p=>prow(p,"","stked")).join(""):'<div class="stk-empty"><span>Belum ada paket buatan Anda.</span></div>'}
+        <div class="stk-sub">Koleksi dari pengguna lain</div>${oth.length?oth.map(p=>prow(p,`<button type="button" class="chip" data-stkrm="${p.id}">Hapus</button>`)).join(""):'<div class="stk-empty"><span>Belum ada. Tambahkan dari paket publik atau chat.</span></div>'}
+        <div class="stk-sub">Jelajahi paket publik</div>${S.disc?(dsc.length?dsc.map(p=>prow(p,`<button type="button" class="chip on" data-stkadd="${p.id}">Tambah</button>`)).join(""):'<div class="stk-empty"><span>Tidak ada paket publik baru.</span></div>'):'<button type="button" class="chip" data-stkdisc="1">Muat paket publik</button>'}
+        <div class="stk-sub">Pembuat stiker</div><button type="button" class="btn" data-stkcr="">Buat stiker baru</button></div>`;
+    }else if(t.v==="edit"){
+      const p=await loadPk(t.arg);if(!p||!own(p)){pop();return}
+      let a;try{a=await loadSt(p.id)}catch(e){toast(errText(e));a=[]}
+      if(ov.stack[ov.stack.length-1]!==t)return;
+      o.innerHTML=head("Edit paket")+`<div class="stk-sc">
+        <form class="stk-new" data-stkren="${p.id}"><input class="fld" id="stkPName" maxlength="40" value="${esc(p.name)}" aria-label="Nama paket" autocomplete="off"><button class="btn" type="submit">Simpan</button></form>
+        <label class="stk-sw"><input type="checkbox" id="stkPPub" data-stkpub="${p.id}" ${p.isPublic?"checked":""}><span>Publik — orang lain bisa melihat dan menambahkan</span></label>
+        <div class="stk-sub">${a.length}/${MAXPACK} stiker</div>
+        ${a.length?`<div class="stk-grid ed">${a.map((x,i)=>`<div class="stkc ed${p.cover===x.url?" cv":""}"><img src="${esc(x.url)}" alt="" loading="lazy" draggable="false"><div class="stk-ctl"><button type="button" data-stkmv="${x.sid}|-1" ${i?"":"disabled"} aria-label="Geser ke depan">‹</button><button type="button" data-stkmv="${x.sid}|1" ${i<a.length-1?"":"disabled"} aria-label="Geser ke belakang">›</button><button type="button" data-stkcov="${x.sid}" aria-label="Jadikan sampul">▣</button><button type="button" data-stkdel="${x.sid}" aria-label="Hapus stiker">${I.x}</button></div></div>`).join("")}</div>`:'<div class="stk-empty"><span>Paket masih kosong.</span></div>'}
+        <div class="stk-acts"><button type="button" class="btn" data-stkcr="${p.id}" ${a.length>=MAXPACK?"disabled":""}>Tambah stiker</button><button type="button" class="chip on" data-stkshare="${p.id}">Bagikan ke chat</button><button type="button" class="chip dng" data-stkdelpack="${p.id}">Hapus paket</button></div></div>`;
+    }else if(t.v==="view"){
+      const p=await loadPk(t.arg,true);
+      if(!p){o.innerHTML=head("Paket")+'<div class="stk-sc"><div class="stk-empty"><b>Paket tidak tersedia</b><span>Paket dihapus atau bersifat pribadi.</span></div></div>';return}
+      let a=[];try{a=await loadSt(p.id,true)}catch(e){toast(errText(e))}
+      if(ov.stack[ov.stack.length-1]!==t)return;
+      const has=S.packs.includes(p.id);
+      o.innerHTML=head(esc(p.name))+`<div class="stk-sc"><div class="stk-sub">${a.length} stiker${p.isPublic?" · Publik":" · Pribadi"}</div>
+        <div class="stk-acts">${own(p)?`<button type="button" class="btn" data-stked="${p.id}">Edit paket</button>`:has?`<button type="button" class="chip" data-stkrm="${p.id}">Hapus dari koleksi</button>`:`<button type="button" class="btn" data-stkadd="${p.id}">Tambah ke koleksi</button>`}</div>
+        ${a.length?`<div class="stk-grid">${a.map(x=>`<button type="button" class="stkc" data-stkopen="${esc(x.sid)}|${p.id}" aria-label="Lihat stiker"><img src="${esc(x.url)}" alt="" loading="lazy" draggable="false"></button>`).join("")}</div>`:'<div class="stk-empty"><span>Paket kosong.</span></div>'}</div>`;
+    }
+  }
+  const nextOv=()=>{if(ov.on)paintOv();paintPanel()};
+  const guard=async fn=>{if(S.busy)return;S.busy=true;try{return await fn()}catch(e){toast(e&&e.message&&!e.code?e.message:errText(e))}finally{S.busy=false}};
+
+  /* ---------- pratinjau stiker besar (dari chat / paket) ---------- */
+  let pvs=null;
+  function openPvm(s){
+    pvs=s;const o=$("#stk-pv");o.hidden=false;requestAnimationFrame(()=>o.classList.add("on"));paintPvm();
+  }
+  function closePvm(){const o=$("#stk-pv");o.classList.remove("on");pvs=null;setTimeout(()=>{if(!pvs)o.hidden=true},220)}
+  function paintPvm(){
+    if(!pvs)return;
+    const fav=S.favs.some(x=>x.sid===pvs.sid),po=myOwn();
+    $("#stkPvIn").innerHTML=`<img class="stk-big" src="${esc(pvs.url)}" alt="Stiker"><div class="stk-pva">
+      <button type="button" class="chip${fav?" on":""}" data-stkpvfav="1">${fav?"★ Favorit":"☆ Favorit"}</button>
+      ${po.length?`<select class="fld" id="stkPvPk" aria-label="Simpan ke paket">${po.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><button type="button" class="chip on" data-stkpvsave="1">Simpan ke paket</button>`:'<button type="button" class="chip on" data-stkmgr="new">Buat paket dulu</button>'}
+      ${pvs.pid&&pvs.pid!=="-"?`<button type="button" class="chip" data-stkview="${esc(pvs.pid)}">Lihat paket</button>`:""}
+      <button type="button" class="chip" data-stkpvclose="1">Tutup</button></div>`;
+  }
+  async function saveToPack(s,pid){
+    const p=S.pk.get(pid);if(!p||!own(p))throw {message:"Pilih paket milik Anda."};
+    if(p.count>=MAXPACK)throw {message:"Paket penuh."};
+    let blob;try{const r=await fetch(s.url);if(!r.ok)throw 0;blob=await r.blob()}catch(e){throw {message:"Gagal mengambil stiker."}}
+    if(!/^image\/(png|webp)$/.test(blob.type)||blob.size>MAXB)throw {message:"Format stiker tidak didukung."};
+    const up=await uploadBlob(blob),r=await addStickerDoc(pid,up,Math.min(1024,s.w||SZ),Math.min(1024,s.h||SZ));
+    toast(r?"Disimpan ke "+p.name:"Stiker sudah ada di paket itu");
+  }
+
+  /* ---------- kartu & pesan di chat ---------- */
+  function msgHTML(m){
+    const s=m.sticker,sc=Math.min(1,150/s.w,150/s.h),w=Math.max(24,Math.round(s.w*sc)),h=Math.max(24,Math.round(s.h*sc));
+    return `<button type="button" class="stk-m" data-stkmsg="${esc(m.id)}" aria-label="Stiker, ketuk untuk memperbesar"><img class="stk-img" src="${esc(s.url)}" alt="Stiker" width="${w}" height="${h}" style="width:${w}px;height:${h}px" loading="lazy" decoding="async" draggable="false"></button>`;
+  }
+  function packHTML(m){
+    const pid=m.pack.id;
+    if(!S.pk.has(pid)&&fb)loadPk(pid).then(paintCards);
+    return `<div class="stk-card" data-stkcard="${esc(pid)}">${cardInner(pid,m.pack.name)}</div>`;
+  }
+  function cardInner(pid,name){
+    const p=S.pk.get(pid),has=S.packs.includes(pid);
+    return `<span class="stk-cov">${p&&p.cover?`<img src="${esc(p.cover)}" alt="" loading="lazy" draggable="false">`:I.pack}</span><span class="stk-ci"><b>${esc(name)}</b><span>${p?p.count+" stiker":"Paket stiker"}</span></span><button type="button" class="chip on" data-stkview="${esc(pid)}">${has?"Buka":"Lihat"}</button>`;
+  }
+  function paintCards(){document.querySelectorAll("[data-stkcard]").forEach(el=>{const n=el.querySelector(".stk-ci b");el.innerHTML=cardInner(el.dataset.stkcard,n?n.textContent:"")})}
+
+  /* ---------- pembuat stiker ---------- */
+  const C={img:null,url:null,x:0,y:0,s:1,rot:0,text:"",tcol:"#ffffff",ocol:"#000000",ow:6,tsz:72,tx:SZ/2,ty:SZ*.82,busy:false,drag:null,ptr:new Map(),pinch:null};
+  const cv=()=>$("#stkCv");
+  function drawCv(){
+    const c=cv();if(!c)return;const g=c.getContext("2d");g.clearRect(0,0,SZ,SZ);
+    if(C.img){g.save();g.translate(SZ/2+C.x,SZ/2+C.y);g.rotate(C.rot*Math.PI/180);g.scale(C.s,C.s);g.drawImage(C.img,-C.img.naturalWidth/2,-C.img.naturalHeight/2);g.restore()}
+    const t=C.text.trim();
+    if(t){
+      let sz=C.tsz;g.font=`800 ${sz}px system-ui,"Segoe UI",Roboto,sans-serif`;
+      while(sz>14&&g.measureText(t).width>SZ-24){sz-=2;g.font=`800 ${sz}px system-ui,"Segoe UI",Roboto,sans-serif`}
+      g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.miterLimit=2;
+      if(C.ow>0){g.lineWidth=C.ow*2;g.strokeStyle=C.ocol;g.strokeText(t,C.tx,C.ty)}
+      g.fillStyle=C.tcol;g.fillText(t,C.tx,C.ty);
+      C.tb={w:g.measureText(t).width,h:sz*1.2};
+    }else C.tb=null;
+  }
+  function crPacks(){
+    const sel=$("#stkCrPk"),po=myOwn(),keep=sel.value||C.target||"";
+    sel.innerHTML=po.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.count}/${MAXPACK})</option>`).join("")+'<option value="__new">+ Paket baru...</option>';
+    sel.value=po.some(p=>p.id===keep)?keep:(po.length?po[0].id:"__new");
+    $("#stkCrNew").hidden=sel.value!=="__new";
+  }
+  function openCr(pid){
+    if(!S.loaded){loadUser().then(()=>openCr(pid));return}
+    Object.assign(C,{img:null,x:0,y:0,s:1,rot:0,text:"",busy:false,tx:SZ/2,ty:SZ*.82,target:pid||""});
+    if(C.url){URL.revokeObjectURL(C.url);C.url=null}
+    $("#stkTxt").value="";$("#stkZoom").value=1;$("#stkRot").value=0;$("#stkOw").value=6;$("#stkTsz").value=72;$("#stkTcol").value="#ffffff";$("#stkOcol").value="#000000";$("#stkCrErr").textContent="";$("#stkCrNew").value="";
+    C.tcol="#ffffff";C.ocol="#000000";C.ow=6;C.tsz=72;
+    crPacks();drawCv();
+    const o=$("#stk-cr");o.hidden=false;requestAnimationFrame(()=>o.classList.add("on"));
+  }
+  function closeCr(){const o=$("#stk-cr");o.classList.remove("on");setTimeout(()=>{o.hidden=true},240);if(C.url){URL.revokeObjectURL(C.url);C.url=null}C.img=null}
+  async function pickFile(f){
+    const er=$("#stkCrErr");er.textContent="";
+    if(!f)return;
+    if(!/^image\//.test(f.type)){er.textContent="Pilih file gambar.";return}
+    if(f.size>12*1024*1024){er.textContent="Gambar terlalu besar (maks 12 MB).";return}
+    const url=URL.createObjectURL(f);
+    try{
+      const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej();i.src=url});
+      if(C.url)URL.revokeObjectURL(C.url);
+      C.url=url;C.img=im;C.x=C.y=0;C.rot=0;C.s=Math.min(SZ/im.naturalWidth,SZ/im.naturalHeight);
+      const z=$("#stkZoom");z.min=(C.s*.3).toFixed(3);z.max=(C.s*5).toFixed(3);z.step="any";z.value=C.s;$("#stkRot").value=0;
+      drawCv();
+    }catch(e){URL.revokeObjectURL(url);er.textContent="Gambar tidak dapat dibaca."}
+  }
+  async function crSave(){
+    const er=$("#stkCrErr");er.textContent="";
+    if(C.busy)return;
+    if(!C.img&&!C.text.trim()){er.textContent="Tambahkan foto atau teks dulu.";return}
+    C.busy=true;const btn=$("#stkCrSave");btn.disabled=true;btn.textContent="Menyimpan...";
+    try{
+      if(!navigator.onLine)throw {message:"Tidak ada koneksi internet."};
+      let pid=$("#stkCrPk").value;
+      if(pid==="__new")pid=await createPack($("#stkCrNew").value);
+      const p=S.pk.get(pid);if(p&&p.count>=MAXPACK)throw {message:"Paket penuh (maksimal "+MAXPACK+")."};
+      const e=await encode(cv()),up=await uploadBlob(e.blob),r=await addStickerDoc(pid,up,e.w,e.h);
+      toast(r?"Stiker disimpan ke "+S.pk.get(pid).name:"Stiker identik sudah ada di paket itu");
+      S.cur=pid;closeCr();nextOv();
+    }catch(e){er.textContent=e&&e.message&&!e.code?e.message:errText(e)}
+    finally{C.busy=false;btn.disabled=false;btn.textContent="Simpan"}
+  }
+  function cvPoint(e){const r=cv().getBoundingClientRect();return {x:(e.clientX-r.left)*SZ/r.width,y:(e.clientY-r.top)*SZ/r.height}}
+  function onCvDown(e){
+    const c=cv();try{c.setPointerCapture(e.pointerId)}catch(_){}
+    const p=cvPoint(e);C.ptr.set(e.pointerId,p);
+    if(C.ptr.size===2&&C.img){const [a,b]=[...C.ptr.values()];C.pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:C.s};C.drag=null;return}
+    const onT=C.tb&&Math.abs(p.x-C.tx)<=C.tb.w/2+14&&Math.abs(p.y-C.ty)<=C.tb.h/2+14;
+    C.drag={t:onT?"text":"img",sx:p.x,sy:p.y,ox:onT?C.tx:C.x,oy:onT?C.ty:C.y};
+  }
+  function onCvMove(e){
+    if(!C.ptr.has(e.pointerId))return;const p=cvPoint(e);C.ptr.set(e.pointerId,p);
+    if(C.pinch&&C.ptr.size>=2){const [a,b]=[...C.ptr.values()],z=$("#stkZoom");C.s=Math.min(+z.max,Math.max(+z.min,C.pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/C.pinch.d));z.value=C.s;drawCv();return}
+    const d=C.drag;if(!d)return;
+    if(d.t==="text"){C.tx=Math.min(SZ,Math.max(0,d.ox+p.x-d.sx));C.ty=Math.min(SZ,Math.max(0,d.oy+p.y-d.sy))}
+    else if(C.img){C.x=d.ox+p.x-d.sx;C.y=d.oy+p.y-d.sy}
+    drawCv();
+  }
+  function onCvUp(e){C.ptr.delete(e.pointerId);if(C.ptr.size<2)C.pinch=null;if(!C.ptr.size)C.drag=null}
+
+  /* ---------- klik terdelegasi ---------- */
+  document.addEventListener("click",e=>{
+    const t=e.target;if(!fb||!t.closest)return;
+    let b;
+    if(t.closest("#crSticker")){toggle();return}
+    if((b=t.closest("[data-stkt]"))&&t.closest("#stkPanel")){S.tab=b.dataset.stkt;S.sel=null;paintPanel();return}
+    if((b=t.closest(".stkc[data-stks]"))){pick(b);return}
+    if((b=t.closest("[data-stkpk]"))){S.cur=b.dataset.stkpk;S.sel=null;paintPanel();return}
+    if(t.closest("[data-stksend]")){send();return}
+    if(t.closest("[data-stkfav]")){toggleFav(S.sel);return}
+    if(t.closest("[data-stkpvx]")){S.sel=null;paintPanel();return}
+    if(t.closest("#stkMgrBtn")){openOv("mgr");return}
+    if((b=t.closest("[data-stkmgr]"))){const v=b.dataset.stkmgr;closePvm();if(ov.on&&ov.stack.length>1)ov.stack=[ov.stack[0]];if(ov.on){ov.stack[0].arg=v;paintOv()}else openOv("mgr",v);setTimeout(()=>{if(v==="new"){const i=$("#stkNewName");if(i)i.focus()}},320);return}
+    if(t.closest("[data-stkdisc]")){loadDisc();return}
+    if(t.closest("[data-stkback]")){pop();return}
+    if((b=t.closest("[data-stked]"))){push("edit",b.dataset.stked);return}
+    if((b=t.closest("[data-stkview]"))){closePvm();const id=b.dataset.stkview;if(ov.on)push("view",id);else{openOv("view",id)}return}
+    if((b=t.closest("[data-stkadd]"))){const id=b.dataset.stkadd;guard(async()=>{if(await installPack(id))nextOv()});return}
+    if((b=t.closest("[data-stkrm]"))){const id=b.dataset.stkrm;dialog("Hapus dari koleksi?","Paket tetap ada di pemiliknya; Anda bisa menambahkannya lagi nanti.",{ok:"Hapus",cancel:"Batal",danger:true,onOk:()=>guard(async()=>{await removePack(id);nextOv()})});return}
+    if((b=t.closest("[data-stkcr]"))){openCr(b.dataset.stkcr||"");return}
+    if((b=t.closest("[data-stkmv]"))){const [sid,d]=b.dataset.stkmv.split("|"),p=ov.stack[ov.stack.length-1].arg;guard(async()=>{await moveSticker(p,sid,+d);paintOv()});return}
+    if((b=t.closest("[data-stkcov]"))){const pid=ov.stack[ov.stack.length-1].arg,x=(S.st.get(pid)||[]).find(y=>y.sid===b.dataset.stkcov);if(x)guard(async()=>{await updatePack(pid,{cover:x.url});toast("Sampul diganti");paintOv();paintPanel()});return}
+    if((b=t.closest("[data-stkdel]"))){const pid=ov.stack[ov.stack.length-1].arg,sid=b.dataset.stkdel;dialog("Hapus stiker?","Stiker dihapus dari paket ini.",{ok:"Hapus",cancel:"Batal",danger:true,onOk:()=>guard(async()=>{await delSticker(pid,sid);paintOv();paintPanel()})});return}
+    if((b=t.closest("[data-stkdelpack]"))){const pid=b.dataset.stkdelpack;dialog("Hapus paket?","Paket dan semua stiker di dalamnya dihapus permanen. Stiker yang sudah terkirim di chat tetap terlihat.",{ok:"Hapus",cancel:"Batal",danger:true,keep:true,busy:"Menghapus...",onOk:async()=>{await deletePack(pid);toast("Paket dihapus");ov.stack=[ov.stack[0]];paintOv();paintPanel()}});return}
+    if((b=t.closest("[data-stkshare]"))){const pid=b.dataset.stkshare,p=S.pk.get(pid);if(!p)return;
+      const go=()=>guard(async()=>{
+        if(!Chat.canSend())throw {message:"Buka sebuah chat dulu untuk membagikan paket."};
+        if(!p.count)throw {message:"Paket masih kosong."};
+        if(!p.isPublic)await updatePack(pid,{isPublic:true});
+        if(Chat.sendPack({id:pid,name:p.name})){toast("Paket dibagikan");closeOv();close()}
+      });
+      if(!Chat.canSend()){toast("Buka sebuah chat dulu untuk membagikan paket.");return}
+      if(!p.isPublic)dialog("Jadikan paket publik?","Agar penerima bisa melihat dan menambahkan paket, paket harus publik.",{ok:"Jadikan publik & kirim",cancel:"Batal",onOk:go});else go();
+      return}
+    if((b=t.closest("[data-stkmsg]"))){
+      if($("#crAct")&&$("#crAct").classList.contains("on"))return;
+      const m=Chat.findMsg&&Chat.findMsg(b.dataset.stkmsg);if(m&&m.sticker)openPvm({url:m.sticker.url,sid:m.sticker.sid,pid:m.sticker.pid,w:m.sticker.w,h:m.sticker.h});return}
+    if((b=t.closest("[data-stkopen]"))){const [sid,pid]=b.dataset.stkopen.split("|"),x=(S.st.get(pid)||[]).find(y=>y.sid===sid);if(x)openPvm({url:x.url,sid:x.sid,pid,w:x.w,h:x.h});return}
+    if(t.closest("[data-stkpvfav]")){toggleFav(pvs);return}
+    if(t.closest("[data-stkpvsave]")){const pid=$("#stkPvPk").value,s=pvs;guard(async()=>{await saveToPack(s,pid);nextOv()});return}
+    if(t.closest("[data-stkpvclose]")||t.id==="stk-pv"){closePvm();return}
+    if(t.id==="stk-ov"){closeOv();return}
+    if(t.closest("#stkCrBack")){closeCr();return}
+    if(t.closest("#stkCrSave")){crSave();return}
+    if(t.closest("#stkFileBtn")){$("#stkFile").click();return}
+  });
+  document.addEventListener("submit",e=>{
+    const f=e.target;if(!f.closest||!fb)return;
+    if(f.dataset.stknew){e.preventDefault();const i=$("#stkNewName");guard(async()=>{const id=await createPack(i.value);i.value="";push("edit",id);paintPanel()});return}
+    if(f.dataset.stkren){e.preventDefault();const pid=f.dataset.stkren,n=clampName($("#stkPName").value);if(!n){toast("Nama wajib diisi");return}guard(async()=>{await updatePack(pid,{name:n});toast("Nama disimpan");paintPanel()})}
+  });
+  document.addEventListener("change",e=>{
+    const t=e.target;if(!fb||!t.id&&!t.dataset)return;
+    if(t.dataset&&t.dataset.stkpub){const pid=t.dataset.stkpub,v=t.checked;guard(async()=>{try{await updatePack(pid,{isPublic:v});toast(v?"Paket kini publik":"Paket kini pribadi")}catch(x){t.checked=!v;throw x}})}
+    else if(t.id==="stkFile"){pickFile(t.files&&t.files[0]);t.value=""}
+    else if(t.id==="stkCrPk"){$("#stkCrNew").hidden=t.value!=="__new"}
+  });
+  document.addEventListener("input",e=>{
+    const t=e.target;if(!fb||!t.id)return;
+    if(t.id==="stkQ"){S.q=t.value;clearTimeout(Stk._qt);Stk._qt=setTimeout(paintPanel,160)}
+    else if(t.id==="stkTxt"){C.text=t.value.slice(0,40);drawCv()}
+    else if(t.id==="stkZoom"){C.s=+t.value;drawCv()}
+    else if(t.id==="stkRot"){C.rot=+t.value;drawCv()}
+    else if(t.id==="stkTcol"){C.tcol=t.value;drawCv()}
+    else if(t.id==="stkOcol"){C.ocol=t.value;drawCv()}
+    else if(t.id==="stkOw"){C.ow=+t.value;drawCv()}
+    else if(t.id==="stkTsz"){C.tsz=+t.value;drawCv()}
+  });
+  document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="crText")close()});
+  document.addEventListener("DOMContentLoaded",()=>{});
+  (function(){const c=document.getElementById("stkCv");if(!c)return;c.addEventListener("pointerdown",onCvDown);c.addEventListener("pointermove",onCvMove);c.addEventListener("pointerup",onCvUp);c.addEventListener("pointercancel",onCvUp)})();
+
+  function start(f,uid){stop();fb=f;me=uid;gen++;loadUser()}
+  function stop(){
+    gen++;fb=null;me=null;Object.assign(S,{packs:[],recent:[],favs:[],cur:null,sel:null,q:"",disc:null,loaded:false,open:false,tab:"recent"});S.pk.clear();S.st.clear();
+    const p=document.getElementById("stkPanel");if(p)p.classList.remove("on");
+    ["stk-ov","stk-pv","stk-cr"].forEach(i=>{const o=document.getElementById(i);if(o){o.hidden=true;o.classList.remove("on")}});ov.on=false;ov.stack=[];pvs=null;
+  }
+  return {start,stop,close,toggle,msgHTML,packHTML,_S:S};
+})();
+window.Stk=Stk;
+/* ===== STAGE 15: STIKER (akhir) ===== */
 const Act=(()=>{
   let fb=null,me=null,gen=0,items=[],loaded=false,err=null,unsubL=null,unsubB=null,unsubI=null,limit=30,hasMore=false,badgeN=0,inv=[],busy=false,manage=false;const sel=new Set();
   const profs=new Map(),pend=new Set(),Extra=new Map();let extraUnsub=null;
@@ -5363,7 +5945,7 @@ const Call=(()=>{
 
 /* ===== V3: Mention, Siaran, background profil Premium, popup Premium ===== */
 window.V2=(()=>{
-  const APP_VER="3.4.0";
+  const APP_VER="3.5.0";
   let fb=null,me=null,wal=null,unsubs=[],castId="",castT=0,eraseT=0,busy=false,claimed=false;
   const ts=t=>t&&t.toMillis?t.toMillis():0;
   const dRef=(...p)=>fb.F.doc(fb.db,...p);
@@ -5621,6 +6203,26 @@ renderChips();renderCats();renderImg();renderCFChips();renderSlot("icon");render
 </script>
 <script src="native.js"></script>
 <div class="soc-ov" id="soc-ov" hidden></div>
+<div class="stk-ov" id="stk-ov" hidden><div class="stk-sheet" role="dialog" aria-label="Stiker saya" id="stkOvIn"></div></div>
+<div class="stk-pvo" id="stk-pv" hidden><div class="stk-pvin" id="stkPvIn"></div></div>
+<div class="stk-cro" id="stk-cr" hidden><div class="stk-sheet" role="dialog" aria-label="Pembuat stiker">
+  <div class="stk-h"><button type="button" class="ibtn" id="stkCrBack" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><b>Buat Stiker</b><span class="sp"></span><button type="button" class="btn" id="stkCrSave" style="width:auto">Simpan</button></div>
+  <div class="stk-sc"><canvas id="stkCv" class="stk-cv" width="512" height="512" aria-label="Pratinjau stiker"></canvas>
+    <div class="stk-acts" style="margin-top:0"><button type="button" class="chip on" id="stkFileBtn">Foto (galeri / kamera)</button><input type="file" id="stkFile" accept="image/*" hidden></div>
+    <div class="stk-ctr">
+      <label for="stkZoom">Ukuran</label><input type="range" id="stkZoom" min="0.1" max="4" step="any" value="1">
+      <label for="stkRot">Putar</label><input type="range" id="stkRot" min="-180" max="180" value="0">
+      <label for="stkTxt">Teks</label><input class="fld" id="stkTxt" maxlength="40" placeholder="Teks stiker" autocomplete="off">
+      <label for="stkTcol">Warna teks</label><input type="color" id="stkTcol" value="#ffffff">
+      <label for="stkOcol">Warna garis</label><input type="color" id="stkOcol" value="#000000">
+      <label for="stkOw">Tebal garis</label><input type="range" id="stkOw" min="0" max="14" value="6">
+      <label for="stkTsz">Ukuran teks</label><input type="range" id="stkTsz" min="24" max="140" value="72">
+      <label for="stkCrPk">Simpan ke</label><select class="fld" id="stkCrPk"></select>
+    </div>
+    <input class="fld" id="stkCrNew" maxlength="40" placeholder="Nama paket baru" hidden style="margin-top:8px">
+    <div class="stk-err" id="stkCrErr" role="alert"></div>
+    <p class="note">Geser untuk memindah, cubit untuk memperbesar. Latar foto tidak dihapus otomatis; PNG/WebP transparan tetap transparan.</p>
+  </div></div></div>
 <script id="lg-engine">
 /* ===== Liquid Glass engine — port dari IOSLiquidGlassSwitch / Slider / TabBar (demo iOS Liquid Glass Switch.html) =====
    Mekanisme asli: pointer events + pointer capture, drag 1:1, overscroll teredam, fisika pegas (stiffness/damping),
@@ -6021,7 +6623,7 @@ TabBar.prototype.render=function(){
   var al=(.96*(1-g)+.14*g).toFixed(3);
   this.thumbEl.style.width=cw.toFixed(2)+"px";this.thumbEl.style.height=ch.toFixed(2)+"px";
   this.thumbEl.style.transform="translate3d("+left.toFixed(2)+"px,calc(-50% + "+this.offsetY.toFixed(2)+"px),0)";
-  var a2=(.74*(1-g)+.14*g).toFixed(3);this.thumbEl.style.background="linear-gradient(180deg,rgba(255,232,64,"+al+") 0%,rgba(244,204,0,"+a2+") 100%)";
+  this.thumbEl.style.background="linear-gradient(180deg,rgba(255,255,255,"+(.30*(1-g)+.10*g).toFixed(3)+") 0%,rgba(255,255,255,"+(.10*(1-g)+.04*g).toFixed(3)+") 100%)";
   if(act){
     var rx=(cw*.48).toFixed(1),ry=(ch*.54).toFixed(1),ia=Math.max(0,1-g*1.25).toFixed(2);
     for(var i=0;i<this.count;i++){
@@ -6039,7 +6641,7 @@ TabBar.prototype.render=function(){
   this.refEl.style.transformOrigin=cx.toFixed(1)+"px 50%";
   this.chEl.style.opacity=(g*.92).toFixed(2);this.spEl.style.opacity=(.18+g*.82).toFixed(2);this.rimEl.style.opacity=(.16+g*.84).toFixed(2);
   var sy=2+g*4,sb=6+g*10;
-  this.thumbEl.style.boxShadow="0 "+sy.toFixed(1)+"px "+sb.toFixed(1)+"px rgba("+(g<.03?"205,160,0":"0,0,0")+","+(g<.03?.42:(.18+g*.22)).toFixed(2)+"),inset 0 1px 0 rgba(255,255,255,"+(.75*(1-g)).toFixed(2)+"),inset 0 -1px 0 rgba(150,105,0,"+(.28*(1-g)).toFixed(2)+"),inset 0 0 0 1px rgba(255,255,255,"+(.22*(1-g)).toFixed(2)+")";
+  this.thumbEl.style.boxShadow="0 "+sy.toFixed(1)+"px "+sb.toFixed(1)+"px rgba(0,0,0,"+(.10+g*.12).toFixed(2)+"),inset 0 1px 0 rgba(255,255,255,"+(.6+g*.2).toFixed(2)+"),inset 0 -1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,"+(.38-g*.1).toFixed(2)+")";
 };
 TabBar.prototype.destroy=function(){};
 
